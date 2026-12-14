@@ -1,0 +1,220 @@
+"""Find PHI in one turn of text.
+
+Presidio does the base work. PHIZero adds what voice and chat transcripts need:
+
+* record numbers, member IDs, street addresses and dates of birth;
+* spoken digit strings ("four four seven, two nine one");
+* the previous speaker's turn as context: when the agent asked "your date of
+  birth?", the answer is a DOB even if it does not look like one
+  (presidio#2315).
+"""
+
+from __future__ import annotations
+
+import logging
+import re
+from dataclasses import dataclass
+from functools import lru_cache
+
+from presidio_analyzer import AnalyzerEngine, Pattern, PatternRecognizer
+from presidio_analyzer.nlp_engine import NlpEngineProvider
+
+from .policy import Detection
+
+_NUMW = r"(?:zero|oh|one|two|three|four|five|six|seven|eight|nine)"
+_TENS = r"(?:ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)"
+_MONTH = r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
+_STREET = r"(?:street|st|avenue|ave|road|rd|lane|ln|drive|dr|boulevard|blvd|way|court|ct|place|pl|terrace|close|crescent|parkway|highway|square)"
+
+SPOKEN_DIGITS = re.compile(rf"(?:(?:\b{_NUMW}\b|\b(?:double|triple)\s+{_NUMW}\b|\d)[\s,.\-]*){{4,}}", re.I)
+
+# What the previous turn asked for -> the label of the answer.
+ASK = [
+    (re.compile(r"date of birth|birth ?date|birthday|\bdob\b|when were you born", re.I), "DOB"),
+    (re.compile(r"record number|\bmrn\b|chart number|patient (?:id|number)", re.I), "MRN"),
+    (re.compile(r"member (?:id|number)|insurance (?:id|number)|policy number|subscriber", re.I), "MEMBER_ID"),
+    (re.compile(r"phone|number to (?:call|reach)|call you back|callback|mobile|cell", re.I), "PHONE"),
+    (re.compile(r"address|where do you live|postcode|zip code", re.I), "ADDRESS"),
+    (re.compile(r"e-?mail", re.I), "EMAIL"),
+    (re.compile(r"who am i speaking|your (?:full )?name|spell your (?:last |first )?name", re.I), "NAME"),
+]
+
+# Presidio entity -> PHIZero label. Anything not listed is ignored.
+PRESIDIO_MAP = {
+    "PERSON": "NAME",
+    "PHONE_NUMBER": "PHONE",
+    "EMAIL_ADDRESS": "EMAIL",
+    "LOCATION": "LOCATION",
+    "DATE_TIME": "DATE",
+    "US_SSN": "SSN",
+    "UK_NHS": "ID_NUMBER",
+    "CREDIT_CARD": "CARD",
+    "IBAN_CODE": "IBAN",
+    "IP_ADDRESS": "IP",
+    "URL": "URL",
+    "MEDICAL_LICENSE": "ID_NUMBER",
+    "US_PASSPORT": "ID_NUMBER",
+    "PHZ_MRN": "MRN",
+    "PHZ_MEMBER_ID": "MEMBER_ID",
+    "PHZ_ADDRESS": "ADDRESS",
+    "PHZ_DOB": "DOB",
+    "PHZ_SPOKEN_NUMBER": "ID_NUMBER",
+}
+
+# When two finds overlap, the higher one wins.
+PRIORITY = {"DOB": 9, "MRN": 9, "MEMBER_ID": 9, "PHONE": 8, "SSN": 8, "ADDRESS": 7, "EMAIL": 7,
+            "NAME": 6, "CARD": 6, "IBAN": 6, "ID_NUMBER": 5, "DATE": 4, "LOCATION": 3, "IP": 3, "URL": 2}
+
+_SPECIFIC_DATE = re.compile(rf"\d{{4}}|\d{{1,2}}[/.-]\d{{1,2}}|{_MONTH}\s+\w+|\w+\s+(?:of\s+)?{_MONTH}\b|nineteen|two thousand", re.I)
+_FILLER = re.compile(r"^(?:(?:hi|hello|hey|yes|yeah|yep|sure|ok(?:ay)?|um+|uh+|so|well|it'?s|it is|that'?s|my \w+(?: \w+)? is|this is|i'?m|i am)[\s,.:]*)+", re.I)
+
+
+@dataclass(frozen=True)
+class Span:
+    start: int
+    end: int
+    label: str
+    score: float
+
+
+def _recognizers() -> list[PatternRecognizer]:
+    return [
+        PatternRecognizer(
+            supported_entity="PHZ_MRN",
+            patterns=[Pattern("mrn_tagged", r"\b(?:mrn|mr#|chart)[\s:#-]*[a-z0-9][a-z0-9-]{4,14}\b", 0.9),
+                      Pattern("mrn_digits", r"\b\d{6,10}\b", 0.3)],
+            context=["mrn", "medical", "record", "chart", "patient", "hospital"],
+        ),
+        PatternRecognizer(
+            supported_entity="PHZ_MEMBER_ID",
+            patterns=[Pattern("member_id", r"\b[a-z]{2,4}[- ]?\d{6,12}\b", 0.45)],
+            context=["member", "insurance", "policy", "subscriber", "plan", "payer"],
+        ),
+        PatternRecognizer(
+            supported_entity="PHZ_ADDRESS",
+            patterns=[Pattern("street", rf"\b(?:\d{{1,6}}|(?:{_TENS}|{_NUMW})(?:[\s-]+(?:{_TENS}|{_NUMW})){{0,4}})\s+(?:[a-z']+\s+){{1,3}}{_STREET}\b\.?", 0.75)],
+        ),
+        PatternRecognizer(
+            supported_entity="PHZ_DOB",
+            patterns=[Pattern("numeric_date", r"\b(?:\d{1,2}[/.-]\d{1,2}[/.-](?:\d{4}|\d{2})|\d{4}-\d{2}-\d{2})\b", 0.5),
+                      Pattern("spoken_date", rf"\b{_MONTH}\s+[a-z0-9]+(?:st|nd|rd|th)?,?\s+(?:\d{{4}}|nineteen(?:[\s-]+[a-z]+){{1,2}}|two thousand(?:\s+and)?(?:[\s-]+[a-z]+){{0,2}})\b", 0.6),
+                      Pattern("day_month_year", rf"\b[a-z0-9]+(?:st|nd|rd|th)?\s+(?:of\s+)?{_MONTH},?\s+(?:\d{{4}}|nineteen(?:[\s-]+[a-z]+){{1,2}}|two thousand(?:\s+and)?(?:[\s-]+[a-z]+){{0,2}})\b", 0.6)],
+            context=["born", "birth", "dob", "birthday"],
+        ),
+        PatternRecognizer(
+            supported_entity="PHZ_SPOKEN_NUMBER",
+            patterns=[Pattern("spoken_digits", SPOKEN_DIGITS.pattern, 0.5)],
+        ),
+    ]
+
+
+@lru_cache(maxsize=4)
+def _analyzer(language: str, model: str) -> AnalyzerEngine:
+    # Presidio warns once per recognizer for languages we did not load; that is expected.
+    logging.getLogger("presidio-analyzer").setLevel(logging.ERROR)
+    provider = NlpEngineProvider(nlp_configuration={
+        "nlp_engine_name": "spacy",
+        "models": [{"lang_code": language, "model_name": model}],
+    })
+    engine = AnalyzerEngine(nlp_engine=provider.create_engine(), supported_languages=[language])
+    for r in _recognizers():
+        r.supported_language = language
+        engine.registry.add_recognizer(r)
+    return engine
+
+
+def expected_label(previous_turn: str | None) -> str | None:
+    """Label the answer will carry, judged from what the other speaker just asked."""
+    if not previous_turn:
+        return None
+    # Look at the last question only: "Thanks. And your phone number?"
+    tail = previous_turn.strip()[-160:]
+    for rx, label in ASK:
+        if rx.search(tail):
+            return label
+    return None
+
+
+def _digits(s: str) -> int:
+    words = re.findall(rf"\b{_NUMW}\b|\d", s, re.I)
+    doubles = len(re.findall(r"\b(?:double)\b", s, re.I)) + 2 * len(re.findall(r"\btriple\b", s, re.I))
+    return len(words) + doubles
+
+
+class Detector:
+    """Finds PHI spans. One instance can serve many sessions."""
+
+    def __init__(self, detection: Detection | None = None, analyzer: AnalyzerEngine | None = None):
+        self.cfg = detection or Detection()
+        self.analyzer = analyzer or _analyzer(self.cfg.language, self.cfg.spacy_model)
+
+    def find(self, text: str, previous_turn: str | None = None) -> list[Span]:
+        if not text.strip():
+            return []
+        expected = expected_label(previous_turn)
+        context = re.findall(r"[a-z]+", previous_turn.lower()) if previous_turn else None
+        results = self.analyzer.analyze(
+            text=text, language=self.cfg.language, context=context,
+            allow_list=self.cfg.allow_words or None, score_threshold=self.cfg.min_score,
+        )
+        spans: list[Span] = []
+        for r in results:
+            label = PRESIDIO_MAP.get(r.entity_type)
+            if label is None:
+                continue
+            piece = text[r.start:r.end]
+            if label == "DATE":
+                if expected == "DOB":
+                    label = "DOB"
+                elif not _SPECIFIC_DATE.search(piece):
+                    continue  # "last week", "tomorrow": not PHI, and the LLM needs it
+            if label == "ID_NUMBER" and r.entity_type == "PHZ_SPOKEN_NUMBER":
+                if expected in ("MRN", "PHONE", "MEMBER_ID", "DOB"):
+                    label = expected
+                elif _digits(piece) in (10, 11, 12):
+                    label = "PHONE"
+            if label == "MRN" and r.entity_type == "PHZ_MRN" and r.score < 0.5 and expected not in (None, "MRN"):
+                label = expected if expected in ("PHONE", "MEMBER_ID") else label
+            if expected == "ADDRESS" and label in ("LOCATION", "ID_NUMBER"):
+                label = "ADDRESS"
+            spans.append(Span(r.start, r.end, label, r.score))
+        spans += self._whole_answer(text, expected, spans)
+        return _merge([t for t in (_trim(text, s) for s in spans) if t])
+
+    @staticmethod
+    def _whole_answer(text: str, expected: str | None, spans: list[Span]) -> list[Span]:
+        """The agent asked for one item and the reply is short: the reply is that item."""
+        if expected not in ("NAME", "ADDRESS", "DOB"):
+            return []
+        if any(s.label == expected for s in spans):
+            return []
+        m = _FILLER.match(text)
+        start = m.end() if m else 0
+        body = text[start:].rstrip(" .!?")
+        limit = 5 if expected == "NAME" else 12
+        if not body or len(body.split()) > limit:
+            return []
+        return [Span(start, start + len(body), expected, 0.5)]
+
+
+def _trim(text: str, s: Span) -> Span | None:
+    """Drop separators a regex swallowed at either end ("1958." -> "1958")."""
+    a, b = s.start, s.end
+    while a < b and text[a] in " ,.;:-\t\n":
+        a += 1
+    while b > a and text[b - 1] in " ,.;:-\t\n":
+        b -= 1
+    return Span(a, b, s.label, s.score) if b > a else None
+
+
+def _merge(spans: list[Span]) -> list[Span]:
+    spans = sorted(spans, key=lambda s: (s.start, -(s.end - s.start)))
+    out: list[Span] = []
+    for s in spans:
+        if out and s.start < out[-1].end:
+            p = out[-1]
+            win = p if (PRIORITY.get(p.label, 0), p.end - p.start) >= (PRIORITY.get(s.label, 0), s.end - s.start) else s
+            out[-1] = Span(p.start, max(p.end, s.end), win.label, max(p.score, s.score))
+        else:
+            out.append(s)
+    return out
