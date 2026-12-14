@@ -119,9 +119,11 @@ class Session:
     def _unsure_spans(self, bare: str) -> list[tuple[int, int, str]]:
         out = []
         for w in self.unsure:
-            lw = w.lower()
+            lw = w.lower().replace("'", "")  # "I'm" -> "im", a stop word
+            head = w.lower().split("'")[0]   # "That's" -> "that"
             if len(w) < 3 or not w[0].isupper() or not re.fullmatch(r"[A-Za-z][A-Za-z'\-]*", w) \
-                    or lw in fuzzy.COMMON or lw in fuzzy.STOP or fuzzy.drug_like(lw):
+                    or lw in fuzzy.COMMON or lw in fuzzy.STOP or fuzzy.drug_like(lw) \
+                    or ("'" in w and (head in fuzzy.COMMON or head in fuzzy.STOP)):
                 continue
             for m in re.finditer(rf"(?<![A-Za-z]){re.escape(w)}(?![A-Za-z])", bare):
                 if not medicine_slot(bare, m.start()):
