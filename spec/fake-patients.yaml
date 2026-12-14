@@ -1,0 +1,242 @@
+about: Fake patients. Every name and number is invented (phizero.evals.fake_patients, seed 7).
+patients:
+- first: Marisol
+  last: Quentaro
+  name: Marisol Quentaro
+  dob_spoken: March seventh, nineteen sixty
+  mrn: 01815908
+  phone: '5553016613'
+  street_no: 21
+  street: Larkspur Lane
+  town: Dayton
+  address: 21 Larkspur Lane, Dayton
+  member_id: ZX860913909
+  secrets:
+  - value: Marisol
+    label: NAME
+  - value: Quentaro
+    label: NAME
+  - value: 01815908
+    label: MRN
+  - value: '5553016613'
+    label: PHONE
+  - value: Larkspur
+    label: ADDRESS
+  - value: ZX860913909
+    label: MEMBER_ID
+- first: Tobias
+  last: Lindqvar
+  name: Tobias Lindqvar
+  dob_spoken: July first, nineteen seventy seven
+  mrn: '30824628'
+  phone: '5551948219'
+  street_no: 83
+  street: Quillon Road
+  town: Harrowgate
+  address: 83 Quillon Road, Harrowgate
+  member_id: ZX351819093
+  secrets:
+  - value: Tobias
+    label: NAME
+  - value: Lindqvar
+    label: NAME
+  - value: '30824628'
+    label: MRN
+  - value: '5551948219'
+    label: PHONE
+  - value: Quillon
+    label: ADDRESS
+  - value: ZX351819093
+    label: MEMBER_ID
+- first: Ilsabet
+  last: Duvernoy
+  name: Ilsabet Duvernoy
+  dob_spoken: November ninth, nineteen seventy one
+  mrn: '65797543'
+  phone: '5552319487'
+  street_no: 53
+  street: Fennimore Street
+  town: Millbrook
+  address: 53 Fennimore Street, Millbrook
+  member_id: ZX749118625
+  secrets:
+  - value: Ilsabet
+    label: NAME
+  - value: Duvernoy
+    label: NAME
+  - value: '65797543'
+    label: MRN
+  - value: '5552319487'
+    label: PHONE
+  - value: Fennimore
+    label: ADDRESS
+  - value: ZX749118625
+    label: MEMBER_ID
+- first: Oduya
+  last: Thistlewood
+  name: Oduya Thistlewood
+  dob_spoken: August seventh, nineteen forty nine
+  mrn: 01895559
+  phone: '5557971147'
+  street_no: 99
+  street: Ashgrove Avenue
+  town: Easton
+  address: 99 Ashgrove Avenue, Easton
+  member_id: ZX104974650
+  secrets:
+  - value: Oduya
+    label: NAME
+  - value: Thistlewood
+    label: NAME
+  - value: 01895559
+    label: MRN
+  - value: '5557971147'
+    label: PHONE
+  - value: Ashgrove
+    label: ADDRESS
+  - value: ZX104974650
+    label: MEMBER_ID
+- first: Perrin
+  last: Okafremi
+  name: Perrin Okafremi
+  dob_spoken: June third, nineteen sixty nine
+  mrn: '91703423'
+  phone: '5556671276'
+  street_no: 80
+  street: Copperleaf Drive
+  town: Kingsford
+  address: 80 Copperleaf Drive, Kingsford
+  member_id: ZX426846563
+  secrets:
+  - value: Perrin
+    label: NAME
+  - value: Okafremi
+    label: NAME
+  - value: '91703423'
+    label: MRN
+  - value: '5556671276'
+    label: PHONE
+  - value: Copperleaf
+    label: ADDRESS
+  - value: ZX426846563
+    label: MEMBER_ID
+- first: Zofia
+  last: Szelmani
+  name: Zofia Szelmani
+  dob_spoken: February third, nineteen forty nine
+  mrn: '23307924'
+  phone: '5554026859'
+  street_no: 82
+  street: Larkspur Lane
+  town: Dayton
+  address: 82 Larkspur Lane, Dayton
+  member_id: ZX528907866
+  secrets:
+  - value: Zofia
+    label: NAME
+  - value: Szelmani
+    label: NAME
+  - value: '23307924'
+    label: MRN
+  - value: '5554026859'
+    label: PHONE
+  - value: Larkspur
+    label: ADDRESS
+  - value: ZX528907866
+    label: MEMBER_ID
+- first: Caelan
+  last: Moravec
+  name: Caelan Moravec
+  dob_spoken: July second, nineteen sixty five
+  mrn: '76031372'
+  phone: '5551590109'
+  street_no: 29
+  street: Quillon Road
+  town: Harrowgate
+  address: 29 Quillon Road, Harrowgate
+  member_id: ZX815901396
+  secrets:
+  - value: Caelan
+    label: NAME
+  - value: Moravec
+    label: NAME
+  - value: '76031372'
+    label: MRN
+  - value: '5551590109'
+    label: PHONE
+  - value: Quillon
+    label: ADDRESS
+  - value: ZX815901396
+    label: MEMBER_ID
+- first: Nadira
+  last: Vantorrel
+  name: Nadira Vantorrel
+  dob_spoken: November fifth, nineteen forty nine
+  mrn: '59571177'
+  phone: '5557741215'
+  street_no: 43
+  street: Fennimore Street
+  town: Millbrook
+  address: 43 Fennimore Street, Millbrook
+  member_id: ZX728038528
+  secrets:
+  - value: Nadira
+    label: NAME
+  - value: Vantorrel
+    label: NAME
+  - value: '59571177'
+    label: MRN
+  - value: '5557741215'
+    label: PHONE
+  - value: Fennimore
+    label: ADDRESS
+  - value: ZX728038528
+    label: MEMBER_ID
+- first: Ewan
+  last: Brannoch
+  name: Ewan Brannoch
+  dob_spoken: January ninth, nineteen ninety eight
+  mrn: '41485253'
+  phone: '5558885393'
+  street_no: 40
+  street: Ashgrove Avenue
+  town: Easton
+  address: 40 Ashgrove Avenue, Easton
+  member_id: ZX633875004
+  secrets:
+  - value: Ewan
+    label: NAME
+  - value: Brannoch
+    label: NAME
+  - value: '41485253'
+    label: MRN
+  - value: '5558885393'
+    label: PHONE
+  - value: Ashgrove
+    label: ADDRESS
+  - value: ZX633875004
+    label: MEMBER_ID
+- first: Liesl
+  last: Haldraker
+  name: Liesl Haldraker
+  dob_spoken: May fourth, nineteen seventy
+  mrn: '95755131'
+  phone: '5553735379'
+  street_no: 88
+  street: Copperleaf Drive
+  town: Kingsford
+  address: 88 Copperleaf Drive, Kingsford
+  member_id: ZX075116372
+  secrets:
+  - value: Liesl
+    label: NAME
+  - value: Haldraker
+    label: NAME
+  - value: '95755131'
+    label: MRN
+  - value: '5553735379'
+    label: PHONE
+  - value: Copperleaf
+    label: ADDRESS
+  - value: ZX075116372
+    label: MEMBER_ID

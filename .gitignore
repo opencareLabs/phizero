@@ -8,3 +8,9 @@ build/
 demo/models/
 demo/runs/
 demo/certs/
+dotnet/models/
+bin/
+obj/
+demo-dotnet/runs/
+demo-dotnet/certs/
+*.nupkg

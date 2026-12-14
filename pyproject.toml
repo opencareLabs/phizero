@@ -40,6 +40,9 @@ phizero = "phizero.cli:main"
 [tool.hatch.build.targets.wheel]
 packages = ["src/phizero"]
 
+[tool.hatch.build.targets.wheel.force-include]
+"spec/rules.yaml" = "phizero/data/rules.yaml"  # the shared rules file, also read by the .NET package
+
 [tool.ruff]
 line-length = 130
 target-version = "py311"

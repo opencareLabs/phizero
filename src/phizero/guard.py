@@ -17,13 +17,10 @@ from . import fuzzy
 from .detect import Detector, Span
 from .ledger import Ledger
 from .policy import Policy
+from .rules import RULES
 from .vault import TOKEN, Vault
 
-NEUTRAL = {
-    "NAME": "you", "PHONE": "the number on file", "DOB": "your date of birth",
-    "ADDRESS": "the address on file", "MRN": "your record number", "MEMBER_ID": "your member ID",
-    "EMAIL": "the email on file", "SSN": "that number", "DATE": "that date", "LOCATION": "that place",
-}
+NEUTRAL: dict[str, str] = RULES["neutral"]
 
 
 class PHIBlocked(Exception):

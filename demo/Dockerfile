@@ -9,6 +9,7 @@ RUN pip install --no-cache-dir \
       https://github.com/explosion/spacy-models/releases/download/en_core_web_md-3.8.0/en_core_web_md-3.8.0-py3-none-any.whl
 COPY pyproject.toml README.md LICENSE NOTICE /src/
 COPY src /src/src
+COPY spec /src/spec
 RUN pip install --no-cache-dir --no-deps /src
 ENV HF_HUB_OFFLINE=1 PYTHONUNBUFFERED=1 VG_SUBNET=172.31.0.0/24 VG_INTERNAL_NAMES=agent,llm,cloudtts \
     MALLOC_ARENA_MAX=2 OMP_NUM_THREADS=2
