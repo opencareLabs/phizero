@@ -121,7 +121,7 @@ class Session:
         for w in self.unsure:
             lw = w.lower()
             if len(w) < 3 or not w[0].isupper() or not re.fullmatch(r"[A-Za-z][A-Za-z'\-]*", w) \
-                    or lw in fuzzy.COMMON or lw in fuzzy.STOP:
+                    or lw in fuzzy.COMMON or lw in fuzzy.STOP or fuzzy.drug_like(lw):
                 continue
             for m in re.finditer(rf"(?<![A-Za-z]){re.escape(w)}(?![A-Za-z])", bare):
                 out.append((m.start(), m.end(), "NAME"))

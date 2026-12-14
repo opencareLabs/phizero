@@ -80,6 +80,11 @@ fuzzy:
   low: 75.0         # at or above this, and the same Metaphone or NYSIIS key: a match
   min_len: 4        # shorter known words match exactly only
   street_words: [avenue, boulevard, close, court, crescent, drive, highway, lane, parkway, place, road, square, street, terrace]
+  # A word of 7+ letters ending like a drug name (USAN stems) is never taken as a name, even when
+  # STT garbles it and is unsure of it ("Listenapril" for lisinopril). Lower-case match.
+  drug_suffixes: [pril, sartan, olol, alol, statin, dipine, prazole, azole, tidine, cillin, mycin, cycline, floxacin,
+                  formin, gliptin, gliflozin, oxetine, triptan, azepam, azolam, lukast, dronate, parin, semide, thiazide,
+                  profen, codone, setron, lamide, vudine, previr, asvir, ciclovir, mab, tinib, zumab, ximab]
   # Short words (under 4 letters, so not in the common-word list) that are never part of a name.
   stop_words: [a, all, am, an, and, any, are, as, at, be, but, by, can, did, do, for, get, got, had, has, her, hey, hi, his,
                i, im, in, is, it, its, m, may, me, my, new, 'no', not, now, of, ok, 'on', or, our, per, s, see, set, so, the,

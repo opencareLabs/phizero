@@ -168,6 +168,17 @@ cases:
         absent: [Adouvernuy]
         present: ["[NAME_1]", refill, lisinopril]
 
+  - id: unsure-garbled-drug-name-kept
+    about: whisper.cpp heard lisinopril as "Listenapril" and was unsure of it (.NET demo, 15 Dec 2026).
+    steps:
+      - unsure: [Listenapril]
+      - mask: Hello, I need a refill of my Listenapril.
+        previous_turn: ""
+        expect: Hello, I need a refill of my Listenapril.
+      - mask: Marisol Quentaro needs her Listenapril.
+        previous_turn: ""
+        expect: "[NAME_1] needs her Listenapril."
+
   - id: call-ids-kept-in-logs
     steps:
       - scrub: "call booking-p0-t0-1765723456789 heard: Hi, I would like to book."

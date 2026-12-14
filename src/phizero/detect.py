@@ -207,7 +207,7 @@ def _grow_names(text: str, spans: list[Span]) -> list[Span]:
 
     def namey(x: int, y: int) -> bool:
         w = re.sub(r"[^a-z]", "", text[x:y].lower())
-        return text[x].isupper() and w not in fuzzy.COMMON and w not in _NOT_NAME
+        return text[x].isupper() and w not in fuzzy.COMMON and w not in _NOT_NAME and not fuzzy.drug_like(w)
 
     out = []
     for s in spans:
@@ -238,7 +238,7 @@ def _trim_name_edges(tokens, a: int, b: int) -> tuple[int, int]:
 
     def drop(t) -> bool:
         w = t.text.lower()
-        return t.pos_ in _EDGE_POS and (w in fuzzy.COMMON or w in _NOT_NAME or not w.isalpha())
+        return (t.pos_ in _EDGE_POS and (w in fuzzy.COMMON or w in _NOT_NAME or not w.isalpha())) or fuzzy.drug_like(w)
 
     while inside and drop(inside[0]):
         inside.pop(0)

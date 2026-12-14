@@ -39,6 +39,13 @@ COMMON: frozenset[str] = frozenset(
     (Path(__file__).parent / "data" / "common_en.txt").read_text(encoding="utf-8").split())
 # Short words (under 4 letters, so not in COMMON) that are never part of a name.
 STOP = frozenset(_F["stop_words"])
+_DRUG = tuple(_F["drug_suffixes"])
+
+
+def drug_like(word: str) -> bool:
+    """A 7+ letter word ending like a drug name ("Listenapril"): never taken as a name."""
+    w = word.lower()
+    return len(w) >= 7 and w.endswith(_DRUG)
 
 
 @lru_cache(maxsize=8192)

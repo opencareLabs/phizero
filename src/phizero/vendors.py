@@ -72,7 +72,9 @@ class Finding:
 
 def check_engine(e: Engine) -> list[Finding]:
     out: list[Finding] = []
-    if e.phi_allowed and e.endpoint not in ("inproc", "local") and not e.settings.get("baa_or_dpa"):
+    # self_hosted: true marks a service you run yourself on your own closed network (no vendor).
+    if e.phi_allowed and e.endpoint not in ("inproc", "local") and not e.settings.get("baa_or_dpa") \
+            and e.settings.get("self_hosted") is not True:
         out.append(Finding(e.name, e.vendor or "?", "baa_or_dpa", e.settings.get("baa_or_dpa"), "fail",
                            "This remote engine is allowed PHI but no signed BAA (US) or DPA (EU/UK) is recorded. Set baa_or_dpa: true only after signing.",
                            "45 CFR 164.502(e); GDPR Art 28"))
