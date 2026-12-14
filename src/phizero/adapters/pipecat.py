@@ -44,6 +44,24 @@ def _text_of(content: Any) -> list[tuple[Any, str]]:
     return []
 
 
+def _flat(messages: list[dict]) -> str:
+    return "\n".join(m["content"] if isinstance(m.get("content"), str) else
+                     " ".join(h[k] for h, k in _text_of(m.get("content"))) for m in messages)
+
+
+def _map_text(m: dict, fn: Callable[[str], str]) -> dict:
+    m = dict(m)
+    c = m.get("content")
+    if isinstance(c, str):
+        m["content"] = fn(c)
+    elif isinstance(c, list):
+        parts = [dict(p) if isinstance(p, dict) else p for p in c]
+        for holder, key in _text_of(parts):
+            holder[key] = fn(holder[key])
+        m["content"] = parts
+    return m
+
+
 class PHIMaskProcessor(FrameProcessor):
     """Place directly before the LLM service. Every message the LLM gets is masked.
 
@@ -100,12 +118,22 @@ class PHIMaskProcessor(FrameProcessor):
             ctx = frame.context
             masked = self.mask_messages(ctx.get_messages())
             ctx.set_messages(masked)
-            flat = "\n".join(m["content"] if isinstance(m.get("content"), str) else
-                             " ".join(h[k] for h, k in _text_of(m.get("content"))) for m in masked)
-            try:
-                self.session.assert_clean(flat, self.llm_engine)
-            except PHIBlocked:
-                return  # do not call the LLM with PHI
+            s = self.session
+            if s.policy.engine(self.llm_engine).phi_allowed:
+                pass
+            elif s.learn(_flat(masked)):
+                # The final check read the whole context and found more than the per-message
+                # mask did. learn() kept those values: mask them, then check once more.
+                masked = [_map_text(m, s.mask_known) for m in masked]
+                for m in masked:
+                    _map_text(m, lambda t: (self._done.add(t), t)[1])
+                ctx.set_messages(masked)
+                try:
+                    s.assert_clean(_flat(masked), self.llm_engine)
+                except PHIBlocked:
+                    return  # do not call the LLM with PHI
+            else:
+                s.guard.ledger.add("llm", "allowed", engine=self.llm_engine, session=s.id)
         elif isinstance(frame, (TranscriptionFrame, InterimTranscriptionFrame)):
             frame.text = self.session.mask(frame.text)
         await self.push_frame(frame, direction)

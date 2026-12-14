@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+import re
 import threading
 from dataclasses import dataclass
 from typing import Any
@@ -65,14 +66,23 @@ class PHIGuard:
             return [v for s in self._sessions.values() for v in s.vault.values()]
 
     def scrub(self, text: str) -> str:
-        """One-way scrub for logs and traces: every known or detected value -> [LABEL]."""
+        """One-way scrub for logs and traces: every known or detected value -> [LABEL].
+
+        Runs the same full check as the last check before the LLM (known values,
+        sound-alike names, the detector on the text with placeholders taken out),
+        again on its own output, until that check finds nothing (at most 3 passes).
+        """
         with self._lock:
             sessions = list(self._sessions.values())
-        spans: list[tuple[int, int, str]] = []
-        for s in sessions:
-            spans += [(a, b, s.vault.label_of(t) or "PHI") for a, b, t in s.vault.find_known(text)]
-        spans += [(sp.start, sp.end, sp.label) for sp in self.detector.find(text)]
-        return _replace(text, spans, lambda lab, _v: f"[{lab}]")[0]
+        for _ in range(3):
+            spans: list[tuple[int, int, str]] = []
+            for s in sessions:
+                spans += [(a, b, s.vault.label_of(t) or "PHI") for a, b, t in s.vault.find_known(text)]
+            spans += [(sp.start, sp.end, sp.label) for sp in _bare_find(self.detector, text)]
+            text, labels = _replace(text, spans, lambda lab, _v: f"[{lab}]")
+            if not labels:
+                break
+        return text
 
 
 class Session:
@@ -102,6 +112,15 @@ class Session:
             self.guard.ledger.add(hop, "masked", labels=labels, session=self.id)
         return out
 
+    def mask_known(self, text: str, hop: str = "llm") -> str:
+        """Mask only values the vault already knows (exact and sound-alike). Tokens already
+        in the text are left alone. Used after learn() found something the first mask missed."""
+        spans = [(a, b, self.vault.label_of(t) or "PHI", t) for a, b, t in self.vault.find_known(_blank(text))]
+        out, labels = _replace(text, spans, self.vault.token_for)
+        if labels:
+            self.guard.ledger.add(hop, "masked", labels=labels, session=self.id, reason="found by the final check")
+        return out
+
     def note_agent_turn(self, text: str) -> None:
         """Remember what the agent said, so the next caller answer has context."""
         self.last_agent_turn = text
@@ -110,16 +129,39 @@ class Session:
         """Raise PHIBlocked if text still holds PHI and the engine may not have it."""
         if self.policy.engine(engine).phi_allowed:
             return
-        labels = self._raw_labels(text)
+        labels = self.learn(text)
         if labels:
             self.guard.ledger.add(hop, "blocked", engine=engine, labels=labels, reason="raw PHI to engine without phi_allowed", session=self.id)
             raise PHIBlocked(hop, labels, f"engine {engine!r} is not allowed PHI")
         self.guard.ledger.add(hop, "allowed", engine=engine, session=self.id)
 
+    def remember(self, label: str, value: str) -> str:
+        """Add a value this session should treat as known PHI, before anyone says it
+        (e.g. the record your own system looked up for this caller). Returns its token.
+        Known names then also match when STT garbles them."""
+        return self.vault.token_for(label, value)
+
+    def _raw_spans(self, text: str) -> list[tuple[int, int, str]]:
+        """The full check: known values (exact and sound-alike) and the detector,
+        on the text with tokens and placeholders blanked out."""
+        bare = _blank(text)
+        spans = [(a, b, self.vault.label_of(t) or "PHI") for a, b, t in self.vault.find_known(bare)]
+        spans += [(s.start, s.end, s.label) for s in self.guard.detector.find(bare)]
+        return spans
+
     def _raw_labels(self, text: str) -> list[str]:
-        bare = TOKEN.sub(" ", text)
+        return [lab for _, _, lab in self._raw_spans(text)]
+
+    def learn(self, text: str) -> list[str]:
+        """Run the full check and keep every value it finds in the vault, so later
+        masks, logs and traces catch it too. Returns the labels found."""
+        bare = _blank(text)
         labels = [self.vault.label_of(t) or "PHI" for _, _, t in self.vault.find_known(bare)]
-        labels += [s.label for s in self.guard.detector.find(bare)]
+        for s in self.guard.detector.find(bare):
+            labels.append(s.label)
+            piece = text[s.start:s.end].strip()
+            if piece:
+                self.vault.token_for(s.label, piece)
         return labels
 
     def unmask(self, text: str) -> str:
@@ -217,6 +259,18 @@ def _replace(text: str, spans: list[tuple], make) -> tuple[str, list[str]]:
         last = b
     out.append(text[last:])
     return "".join(out), labels
+
+
+_PLACEHOLDER = re.compile(r"\[[A-Z][A-Z_]*(?:_\d+)?\]")
+
+
+def _blank(text: str) -> str:
+    """Tokens ([NAME_1]) and scrub placeholders ([NAME]) -> spaces of the same length."""
+    return _PLACEHOLDER.sub(lambda m: " " * len(m.group(0)), text)
+
+
+def _bare_find(detector: Detector, text: str) -> list[Span]:
+    return detector.find(_blank(text))
 
 
 def contains_token(text: str) -> bool:

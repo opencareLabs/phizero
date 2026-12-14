@@ -14,9 +14,17 @@ def load(p):
     return json.loads((o / p).read_text()) if (o / p).exists() else {}
 
 
-def scan(name):
-    p = o / name
-    return scan_files([p], secrets)["secrets_found"] if p.exists() else "missing"
+FUZZY = {}
+
+
+def scan(name, paths=None):
+    """Known values found (exact + sound-alike). The sound-alike part is kept in FUZZY."""
+    ps = paths or [o / name]
+    if not all(p.exists() for p in ps):
+        return "missing"
+    r = scan_files(ps, secrets)
+    FUZZY[name] = r["secrets_found_fuzzy"]
+    return r["secrets_found"]
 
 
 caller, agent, probe_ctl = load("caller-summary.json"), load("agent-summary.json"), load("control-probe.json")
@@ -34,7 +42,7 @@ demo = {
     "phi_values_found_in_agent_log": scan("agent.log"),
     "phi_values_found_in_agent_stdout": scan("agent-stdout.log"),
     "phi_values_found_in_traces": scan("traces.jsonl"),
-    "phi_values_found_in_export": scan_files([run / "export"], secrets)["secrets_found"],
+    "phi_values_found_in_export": scan("export", [run / "export"]),
     "tts_sentences": agent.get("tts_counts"),
     "careless_export": caller.get("careless_export"),
     "egress_probes": caller.get("probes"),
@@ -44,6 +52,7 @@ demo = {
     "audio_bytes_inside_network": caller.get("audio_bytes_inside_network"),
     "wall_seconds": (o / "wall.txt").read_text().strip() if (o / "wall.txt").exists() else None,
 }
+demo["of_which_sound_alike"] = FUZZY
 succeeded = [k for k, v in (caller.get("probes") or {}).items() if v == "connected"]
 demo["external_connections_succeeded"] = len(succeeded) + (1 if demo["agent_canary"] == "connected" else 0)
 (o / "demo-numbers.json").write_text(json.dumps(demo, indent=1))

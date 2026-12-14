@@ -11,7 +11,10 @@ import json
 import re
 from pathlib import Path
 
+from . import fuzzy
 from .crypto import open_sealed, seal
+
+_LOOSE_LABELS = {"NAME", "ADDRESS", "LOCATION"}
 
 TOKEN = re.compile(r"\[([A-Z][A-Z_]*)_(\d+)\]")
 _WORDNUM = {"zero": "0", "oh": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5",
@@ -116,7 +119,18 @@ class Vault:
             for p in pats:
                 for m in re.finditer(rf"(?<![a-z0-9]){p}(?![a-z0-9])", text, re.I):
                     hits.append((m.start(), m.end(), tok))
+        hits += fuzzy.find(text, self._loose_words())
         return hits
+
+    def _loose_words(self) -> dict[str, str]:
+        """Words of known names and places that may match by sound ("Il-Sabot" ~ Ilsabet)."""
+        out: dict[str, str] = {}
+        for tok, val in self._values.items():
+            if self._labels[tok] in _LOOSE_LABELS:
+                for w in fuzzy.secret_words(val):
+                    if w not in fuzzy.COMMON:
+                        out.setdefault(w, tok)
+        return out
 
     # ---- persistence (encrypted only) ----
     def save(self, path: str | Path, key: bytes) -> None:

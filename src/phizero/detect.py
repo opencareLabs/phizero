@@ -186,15 +186,19 @@ class Detector:
         """The agent asked for one item and the reply is short: the reply is that item."""
         if expected not in ("NAME", "ADDRESS", "DOB"):
             return []
-        if any(s.label == expected for s in spans):
-            return []
         m = _FILLER.match(text)
         start = m.end() if m else 0
-        body = text[start:].rstrip(" .!?")
+        # The answer runs up to the first find of another kind ("Il- Adouvernuy one two three four").
+        others = [s.start for s in spans if s.label != expected and s.end > start]
+        stop = min(others) if others and min(others) > start else len(text)
+        body = text[start:stop].rstrip(" .!?,;:-")
         limit = 5 if expected == "NAME" else 12
         if not body or len(body.split()) > limit:
             return []
-        return [Span(start, start + len(body), expected, 0.5)]
+        end = start + len(body)
+        if any(s.label == expected and s.start <= start and s.end >= end for s in spans):
+            return []  # already found whole
+        return [Span(start, end, expected, 0.5)]
 
 
 def _trim(text: str, s: Span) -> Span | None:

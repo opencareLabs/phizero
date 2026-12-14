@@ -41,7 +41,8 @@ def to_markdown(rep: dict) -> str:
     L = [f"# PHIZero proof report", "", f"Verdict: **{rep['verdict']}**  ", f"Generated: {rep['generated_at']}, PHIZero {rep['phizero_version']}", ""]
     if rep.get("leak_scan"):
         ls = rep["leak_scan"]
-        L += [f"Leak scan: **{ls['secrets_found']} of {ls['secrets_checked']}** PHI values found in {len(ls['files'])} exported file(s).", ""]
+        L += [f"Leak scan: **{ls['secrets_found']} of {ls['secrets_checked']}** PHI values found in {len(ls['files'])} exported file(s)"
+              f" (exact {ls.get('secrets_found_exact', ls['secrets_found'])}, sound-alike {ls.get('secrets_found_fuzzy', 0)}).", ""]
     for k, v in (rep.get("demo") or {}).items():
         L.append(f"- {k}: {v}")
     if rep.get("demo"):
