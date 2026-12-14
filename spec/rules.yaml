@@ -71,7 +71,8 @@ spoken_digits: '(?:(?:\b(?:zero|oh|one|two|three|four|five|six|seven|eight|nine)
 
 # A word right after these words is a medicine, not a name, even when STT garbles and capitalises
 # it ("a refill of my Listen-Up role" for lisinopril). Read on the text just before the word.
-not_name_before: '(?:\b(?:refill|refills|dose|doses|supply|course)\s+of\s+(?:(?:my|the|your|his|her)\s+)?|\bprescriptions?\s+(?:of|for)\s+(?:my|the|your|his|her)\s+)$'
+# Up to two words may sit between ("a refill of my Listener Pro").
+not_name_before: '(?:\b(?:refill|refills|dose|doses|supply|course)\s+of\s+(?:(?:my|the|your|his|her)\s+)?|\bprescriptions?\s+(?:of|for)\s+(?:my|the|your|his|her)\s+)(?:[A-Za-z][A-Za-z''-]*\s+){0,2}$'
 
 # Kept in log lines: source file names (not URLs), traceback line numbers, call ids.
 code_file: '[\w./\\-]*\w\.(?:py|pyi|js|mjs|ts|tsx|go|rs|java|kt|rb|php|cs|cpp|c|h|json|ya?ml|toml|log|txt|md)'

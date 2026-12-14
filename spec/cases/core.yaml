@@ -181,6 +181,9 @@ cases:
       - mask: Hello, I need a refill of my Listenaprule.
         previous_turn: Thanks for calling. Who am I speaking with?
         expect: Hello, I need a refill of my Listenaprule.
+      - mask: Hello, I need a refill of my Listener Pro.
+        previous_turn: ""
+        expect: Hello, I need a refill of my Listener Pro.
       - mask: Marisol Quentaro asked for a refill of her lisinopril.
         previous_turn: ""
         expect: "[NAME_1] asked for a refill of her lisinopril."
