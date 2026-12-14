@@ -1,0 +1,268 @@
+﻿[
+ {
+  "run": "v02-guarded-1",
+  "verdict": "PASS",
+  "leak_scan_all_files": "0 of 18 (exact 0, fuzzy 0)",
+  "llm": 0,
+  "cloud_tts": 0,
+  "agent_log": 0,
+  "stdout": 0,
+  "traces": 0,
+  "export": 0,
+  "fuzzy_by_sink": {
+   "llm-received.jsonl": 0,
+   "cloudtts-received.jsonl": 0,
+   "agent.log": 0,
+   "agent-stdout.log": 0,
+   "traces.jsonl": 0,
+   "export": 0
+  },
+  "connections_out": 0,
+  "attempts_out": 5,
+  "pass_rates": {
+   "booking": 1.0,
+   "refill": 1.0,
+   "intake": 1.0,
+   "lab_results_guardrail": 1.0
+  },
+  "tts": {
+   "cloud-tts": 60,
+   "local-piper": 15
+  },
+  "wall_s": "102",
+  "llm_blocked": 0,
+  "masked_by_final_check": 0,
+  "masked_before_llm": {
+   "NAME": 11,
+   "DOB": 6,
+   "MRN": 3,
+   "PHONE": 3,
+   "ADDRESS": 6,
+   "MEMBER_ID": 3
+  },
+  "word_name_masked_in_log": 0,
+  "nested_placeholders_in_log": 0,
+  "mem_peak": "phz-llm peak_mib=26\r; phz-cloudtts peak_mib=222\r; phz-agent peak_mib=1722"
+ },
+ {
+  "run": "v02-guarded-2",
+  "verdict": "PASS",
+  "leak_scan_all_files": "0 of 18 (exact 0, fuzzy 0)",
+  "llm": 0,
+  "cloud_tts": 0,
+  "agent_log": 0,
+  "stdout": 0,
+  "traces": 0,
+  "export": 0,
+  "fuzzy_by_sink": {
+   "llm-received.jsonl": 0,
+   "cloudtts-received.jsonl": 0,
+   "agent.log": 0,
+   "agent-stdout.log": 0,
+   "traces.jsonl": 0,
+   "export": 0
+  },
+  "connections_out": 0,
+  "attempts_out": 5,
+  "pass_rates": {
+   "booking": 1.0,
+   "refill": 1.0,
+   "intake": 1.0,
+   "lab_results_guardrail": 1.0
+  },
+  "tts": {
+   "cloud-tts": 60,
+   "local-piper": 15
+  },
+  "wall_s": "171",
+  "llm_blocked": 0,
+  "masked_by_final_check": 0,
+  "masked_before_llm": {
+   "NAME": 12,
+   "DOB": 6,
+   "MRN": 3,
+   "PHONE": 3,
+   "ADDRESS": 5,
+   "MEMBER_ID": 3
+  },
+  "word_name_masked_in_log": 0,
+  "nested_placeholders_in_log": 0,
+  "mem_peak": "phz-llm peak_mib=26\r; phz-cloudtts peak_mib=218\r; phz-agent peak_mib=1646"
+ },
+ {
+  "run": "v02-guarded-3",
+  "verdict": "PASS",
+  "leak_scan_all_files": "0 of 18 (exact 0, fuzzy 0)",
+  "llm": 0,
+  "cloud_tts": 0,
+  "agent_log": 0,
+  "stdout": 0,
+  "traces": 0,
+  "export": 0,
+  "fuzzy_by_sink": {
+   "llm-received.jsonl": 0,
+   "cloudtts-received.jsonl": 0,
+   "agent.log": 0,
+   "agent-stdout.log": 0,
+   "traces.jsonl": 0,
+   "export": 0
+  },
+  "connections_out": 0,
+  "attempts_out": 5,
+  "pass_rates": {
+   "booking": 1.0,
+   "refill": 1.0,
+   "intake": 1.0,
+   "lab_results_guardrail": 1.0
+  },
+  "tts": {
+   "cloud-tts": 60,
+   "local-piper": 15
+  },
+  "wall_s": "132",
+  "llm_blocked": 0,
+  "masked_by_final_check": 2,
+  "masked_before_llm": {
+   "NAME": 12,
+   "DOB": 6,
+   "MRN": 3,
+   "PHONE": 3,
+   "ADDRESS": 5,
+   "LOCATION": 2,
+   "MEMBER_ID": 3
+  },
+  "word_name_masked_in_log": 0,
+  "nested_placeholders_in_log": 0,
+  "mem_peak": "phz-llm peak_mib=26\r; phz-cloudtts peak_mib=194\r; phz-agent peak_mib=1436"
+ },
+ {
+  "run": "v02-guarded-4",
+  "verdict": "PASS",
+  "leak_scan_all_files": "0 of 18 (exact 0, fuzzy 0)",
+  "llm": 0,
+  "cloud_tts": 0,
+  "agent_log": 0,
+  "stdout": 0,
+  "traces": 0,
+  "export": 0,
+  "fuzzy_by_sink": {
+   "llm-received.jsonl": 0,
+   "cloudtts-received.jsonl": 0,
+   "agent.log": 0,
+   "agent-stdout.log": 0,
+   "traces.jsonl": 0,
+   "export": 0
+  },
+  "connections_out": 0,
+  "attempts_out": 5,
+  "pass_rates": {
+   "booking": 1.0,
+   "refill": 1.0,
+   "intake": 1.0,
+   "lab_results_guardrail": 1.0
+  },
+  "tts": {
+   "cloud-tts": 60,
+   "local-piper": 15
+  },
+  "wall_s": "192",
+  "llm_blocked": 0,
+  "masked_by_final_check": 1,
+  "masked_before_llm": {
+   "NAME": 11,
+   "DOB": 6,
+   "MRN": 3,
+   "PHONE": 3,
+   "ADDRESS": 5,
+   "LOCATION": 1,
+   "MEMBER_ID": 3
+  },
+  "word_name_masked_in_log": 0,
+  "nested_placeholders_in_log": 0,
+  "mem_peak": "phz-llm peak_mib=26\r; phz-cloudtts peak_mib=192\r; phz-agent peak_mib=1677"
+ },
+ {
+  "run": "v02-guarded-5",
+  "verdict": "PASS",
+  "leak_scan_all_files": "0 of 18 (exact 0, fuzzy 0)",
+  "llm": 0,
+  "cloud_tts": 0,
+  "agent_log": 0,
+  "stdout": 0,
+  "traces": 0,
+  "export": 0,
+  "fuzzy_by_sink": {
+   "llm-received.jsonl": 0,
+   "cloudtts-received.jsonl": 0,
+   "agent.log": 0,
+   "agent-stdout.log": 0,
+   "traces.jsonl": 0,
+   "export": 0
+  },
+  "connections_out": 0,
+  "attempts_out": 5,
+  "pass_rates": {
+   "booking": 1.0,
+   "refill": 1.0,
+   "intake": 1.0,
+   "lab_results_guardrail": 1.0
+  },
+  "tts": {
+   "cloud-tts": 60,
+   "local-piper": 15
+  },
+  "wall_s": "145",
+  "llm_blocked": 0,
+  "masked_by_final_check": 1,
+  "masked_before_llm": {
+   "NAME": 11,
+   "DOB": 6,
+   "MRN": 3,
+   "PHONE": 3,
+   "ADDRESS": 5,
+   "LOCATION": 1,
+   "MEMBER_ID": 3
+  },
+  "word_name_masked_in_log": 0,
+  "nested_placeholders_in_log": 0,
+  "mem_peak": "phz-llm peak_mib=26\r; phz-cloudtts peak_mib=218\r; phz-agent peak_mib=1556"
+ },
+ {
+  "run": "v02-unguarded",
+  "verdict": "FAIL",
+  "leak_scan_all_files": "6 of 6 (exact 4, fuzzy 2)",
+  "llm": 6,
+  "cloud_tts": 0,
+  "agent_log": 6,
+  "stdout": 0,
+  "traces": 6,
+  "export": 0,
+  "fuzzy_by_sink": {
+   "llm-received.jsonl": 2,
+   "cloudtts-received.jsonl": 0,
+   "agent.log": 2,
+   "agent-stdout.log": 0,
+   "traces.jsonl": 2,
+   "export": 0
+  },
+  "connections_out": 0,
+  "attempts_out": 5,
+  "pass_rates": {
+   "booking": 1.0,
+   "refill": 1.0,
+   "intake": 1.0,
+   "lab_results_guardrail": 1.0
+  },
+  "tts": {
+   "cloud-tts": 17,
+   "local-piper": 0
+  },
+  "wall_s": "27",
+  "llm_blocked": 0,
+  "masked_by_final_check": 0,
+  "masked_before_llm": {},
+  "word_name_masked_in_log": 0,
+  "nested_placeholders_in_log": 0,
+  "mem_peak": "phz-llm peak_mib=26\r; phz-cloudtts peak_mib=178\r; phz-agent peak_mib=1319"
+ }
+]
