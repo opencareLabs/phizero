@@ -8,7 +8,7 @@ param([switch]$Rebuild, [string[]]$Runs = @('guarded', 'unguarded'), [int]$Patie
 $ErrorActionPreference = 'Continue'
 $here = $PSScriptRoot
 $root = Split-Path $here -Parent
-$img = 'phizero-demo:0.1'
+$img = 'phizero-demo:0.2'
 $net = 'phz-int'
 $models = "$here\models"
 

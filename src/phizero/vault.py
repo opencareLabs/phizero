@@ -113,11 +113,14 @@ class Vault:
             words = key.split()
             if not words:
                 continue
-            pats = [r"[\W_]+".join(map(re.escape, words))]
+            pats = [(r"[\W_]+".join(map(re.escape, words)), re.I)]
             if self._labels.get(tok) == "NAME":
-                pats += [re.escape(w) for w in words if len(w) >= 4]
-            for p in pats:
-                for m in re.finditer(rf"(?<![a-z0-9]){p}(?![a-z0-9])", text, re.I):
+                for w in words:
+                    if len(w) >= 4:
+                        # an everyday word ("Mark", "Rose") counts as the name only when capitalised
+                        pats.append((re.escape(w[0].upper() + w[1:]), 0) if w in fuzzy.COMMON else (re.escape(w), re.I))
+            for p, flags in pats:
+                for m in re.finditer(rf"(?<![A-Za-z0-9]){p}(?![A-Za-z0-9])", text, flags):
                     hits.append((m.start(), m.end(), tok))
         hits += fuzzy.find(text, self._loose_words())
         return hits

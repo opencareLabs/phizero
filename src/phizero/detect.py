@@ -19,7 +19,12 @@ from functools import lru_cache
 from presidio_analyzer import AnalyzerEngine, Pattern, PatternRecognizer
 from presidio_analyzer.nlp_engine import NlpEngineProvider
 
+from . import fuzzy
 from .policy import Detection
+
+# Short words (under 4 letters, so not in fuzzy.COMMON) that are never part of a name.
+_NOT_NAME = {"my", "is", "it", "its", "im", "i", "am", "the", "a", "an", "and", "or", "of", "on", "in", "at",
+             "to", "for", "yes", "no", "hi", "hey", "so", "um", "uh", "ok", "me", "you", "we", "be", "s", "m"}
 
 _NUMW = r"(?:zero|oh|one|two|three|four|five|six|seven|eight|nine)"
 _TENS = r"(?:ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)"
@@ -196,9 +201,35 @@ class Detector:
         if not body or len(body.split()) > limit:
             return []
         end = start + len(body)
-        if any(s.label == expected and s.start <= start and s.end >= end for s in spans):
-            return []  # already found whole
-        return [Span(start, end, expected, 0.5)]
+        found = [s for s in spans if s.label == expected and s.end > start and s.start < end]
+        if not found:
+            return [Span(start, end, expected, 0.5)]
+        if expected != "NAME":
+            return []
+        # Part of the name was found ("Il-Sabot, [Duvernoy]"): grow it over the words next
+        # to it that are not everyday English, so a garbled piece is not left behind.
+        a, b = min(s.start for s in found), max(s.end for s in found)
+        # "Il-Sabot" is one word here, judged as "ilsabot"
+        words = [(start + m.start(), start + m.end()) for m in re.finditer(r"[A-Za-z]+(?:-\s?[A-Za-z]+)*-?", text[start:end])]
+
+        def everyday(x: int, y: int) -> bool:
+            w = re.sub(r"[^a-z]", "", text[x:y].lower())
+            return w in fuzzy.COMMON or w in _NOT_NAME
+
+        for x, y in words:  # the found part sits inside a hyphen word: take the whole word
+            if x < a < y or x < b < y:
+                a, b = min(a, x), max(b, y)
+        for x, y in reversed([w for w in words if w[1] <= a]):
+            if everyday(x, y):
+                break
+            a = x
+        for x, y in [w for w in words if w[0] >= b]:
+            if everyday(x, y):
+                break
+            b = y
+        if a == min(s.start for s in found) and b == max(s.end for s in found):
+            return []
+        return [Span(a, b, expected, 0.5)]
 
 
 def _trim(text: str, s: Span) -> Span | None:

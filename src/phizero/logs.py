@@ -15,12 +15,21 @@ from typing import Any
 from .guard import PHIGuard
 
 
+_STD_ATTRS = set(vars(logging.LogRecord("", 0, "", 0, "", (), None))) | {"message", "asctime", "taskName"}
+
+
 class PHIScrubFilter(logging.Filter):
+    """Scrubs the message, exceptions, stack info, and every `extra=` field
+    (LiveKit logs transcripts as extra={"lk.pii.user_input": ...}; JSON formatters print them)."""
+
     def __init__(self, guard: PHIGuard):
         super().__init__()
         self.guard = guard
 
     def filter(self, record: logging.LogRecord) -> bool:
+        for k, v in list(vars(record).items()):
+            if k not in _STD_ATTRS:
+                setattr(record, k, _scrub_any(self.guard, v))
         msg = record.getMessage()
         if record.exc_info:
             msg += "\n" + "".join(traceback.format_exception(*record.exc_info))
@@ -51,11 +60,23 @@ def scrub_loguru(guard: PHIGuard) -> None:
 
     def patch(record: dict) -> None:
         record["message"] = guard.scrub(record["message"])
+        if record.get("extra"):
+            record["extra"].update(_scrub_any(guard, dict(record["extra"])))
         if record.get("exception"):
             record["exception"] = None
         guard.ledger.add("log", "scrubbed")
 
     logger.configure(patcher=patch)
+
+
+def _scrub_any(guard: PHIGuard, v: Any) -> Any:
+    if isinstance(v, str):
+        return guard.scrub(v)
+    if isinstance(v, dict):
+        return {k: _scrub_any(guard, x) for k, x in v.items()}
+    if isinstance(v, (list, tuple)):
+        return type(v)(_scrub_any(guard, x) for x in v)
+    return v
 
 
 def _scrub_value(guard: PHIGuard, v: Any) -> Any:

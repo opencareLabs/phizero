@@ -76,8 +76,9 @@ class PHIGuard:
             sessions = list(self._sessions.values())
         for _ in range(3):
             spans: list[tuple[int, int, str]] = []
+            bare = _blank(text)
             for s in sessions:
-                spans += [(a, b, s.vault.label_of(t) or "PHI") for a, b, t in s.vault.find_known(text)]
+                spans += [(a, b, s.vault.label_of(t) or "PHI") for a, b, t in s.vault.find_known(bare)]
             spans += [(sp.start, sp.end, sp.label) for sp in _bare_find(self.detector, text)]
             text, labels = _replace(text, spans, lambda lab, _v: f"[{lab}]")
             if not labels:
@@ -105,8 +106,9 @@ class Session:
         agent text, tool output).
         """
         prev = previous_turn if previous_turn is not None else self.last_agent_turn
-        spans = [(s.start, s.end, s.label) for s in self.guard.detector.find(text, prev)]
-        spans += [(a, b, self.vault.label_of(t) or "PHI", t) for a, b, t in self.vault.find_known(text)]
+        bare = _blank(text)  # tokens already in the text are never re-masked
+        spans = [(s.start, s.end, s.label) for s in self.guard.detector.find(bare, prev)]
+        spans += [(a, b, self.vault.label_of(t) or "PHI", t) for a, b, t in self.vault.find_known(bare)]
         out, labels = _replace(text, spans, self.vault.token_for)
         if labels:
             self.guard.ledger.add(hop, "masked", labels=labels, session=self.id)
@@ -159,9 +161,11 @@ class Session:
         labels = [self.vault.label_of(t) or "PHI" for _, _, t in self.vault.find_known(bare)]
         for s in self.guard.detector.find(bare):
             labels.append(s.label)
-            piece = text[s.start:s.end].strip()
-            if piece:
-                self.vault.token_for(s.label, piece)
+            # keep only real text: a span may run over a blanked token ("Thank you [NAME_1]")
+            for part in re.split(r"\s{3,}", bare[s.start:s.end]):
+                part = part.strip(" ,.;:-\t\n")
+                if re.search(r"[A-Za-z0-9]", part):
+                    self.vault.token_for(s.label, part)
         return labels
 
     def unmask(self, text: str) -> str:

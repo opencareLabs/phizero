@@ -50,6 +50,16 @@ def test_answer_to_name_question_masks_garbled_name(guard):
         assert scan_text_detail(out, SECRETS) == {}, out
 
 
+def test_name_answer_does_not_swallow_everyday_words(guard):
+    """Demo v0.2 preview run: Whisper heard "My name Marisol Quentaro." (no "is"). The word
+    "name" must not become part of the name, or every later "name" gets masked."""
+    s = guard.session("g3b")
+    assert s.mask("My name Marisol Quentaro.", previous_turn="Sure. Can I have your full name?") == "My name [NAME_1]."
+    assert s.mask("Can I have your full name?", previous_turn="") == "Can I have your full name?"
+    s.remember("NAME", "Mark Ellison")
+    assert s.mask("Thanks, mark it down for Mark.", previous_turn="").endswith("for [NAME_2].")
+
+
 def test_log_filter_runs_the_full_check(guard):
     s = guard.session("g4")
     for heard in (RUN1, RUN3):  # the demo masks a turn, then logs it

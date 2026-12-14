@@ -1,0 +1,204 @@
+"""LiveKit Agents add-on: masked LLM context, routed TTS, guarded tools, scrubbed log extras.
+
+Runs a real livekit-agents AgentSession in text mode with a fake LLM and fake TTS
+engines that record what they were given. No room, no network, no cloud.
+"""
+
+import io
+import json
+import logging
+
+import pytest
+
+lk = pytest.importorskip("livekit.agents")
+from livekit.agents import AgentSession, ToolError, function_tool, llm, tts  # noqa: E402
+from livekit.agents.types import DEFAULT_API_CONNECT_OPTIONS  # noqa: E402
+
+from phizero.adapters.livekit import PHIZeroAgent, phi_tool  # noqa: E402
+from phizero.leakscan import Secret, scan_text  # noqa: E402
+from phizero.logs import PHIScrubFilter  # noqa: E402
+
+SECRETS = [Secret("Marisol", "NAME"), Secret("Quentaro", "NAME"), Secret("44729183", "MRN"),
+           Secret("Ilsabet", "NAME"), Secret("Duvernoy", "NAME")]
+
+
+class FakeLLM(llm.LLM):
+    """Answers from a script. Records every chat context it is sent."""
+
+    def __init__(self, replies):
+        super().__init__()
+        self.replies, self.seen = list(replies), []
+
+    def chat(self, *, chat_ctx, tools=None, conn_options=DEFAULT_API_CONNECT_OPTIONS, **kw):
+        self.seen.append(json.dumps(chat_ctx.to_dict(exclude_timestamp=True)))
+        reply = self.replies.pop(0) if self.replies else "Okay."
+        return _FakeLLMStream(self, chat_ctx=chat_ctx, tools=tools or [], conn_options=conn_options, reply=reply)
+
+
+class _FakeLLMStream(llm.LLMStream):
+    def __init__(self, llm_, *, reply, **kw):
+        super().__init__(llm_, **kw)
+        self.reply = reply
+
+    async def _run(self):
+        for i in range(0, len(self.reply), 5):  # 5-char chunks split tokens like "[NAM" "E_1]"
+            self._event_ch.send_nowait(llm.ChatChunk(id="c", delta=llm.ChoiceDelta(role="assistant", content=self.reply[i:i + 5])))
+
+
+class FakeTTS(tts.TTS):
+    def __init__(self):
+        super().__init__(capabilities=tts.TTSCapabilities(streaming=False), sample_rate=16000, num_channels=1)
+        self.texts = []
+
+    def synthesize(self, text, *, conn_options=DEFAULT_API_CONNECT_OPTIONS):
+        self.texts.append(text)
+        return _FakeChunked(tts=self, input_text=text, conn_options=conn_options)
+
+
+class _FakeChunked(tts.ChunkedStream):
+    async def _run(self, output_emitter):
+        output_emitter.initialize(request_id="r", sample_rate=16000, num_channels=1, mime_type="audio/pcm")
+        output_emitter.push(b"\x00\x00" * 1600)
+
+
+def _agent(guard, sid, **kw):
+    cloud, local = FakeTTS(), FakeTTS()
+    a = PHIZeroAgent(guard=guard, session_id=sid, llm_engine="cloud-llm", stt_engine="local-whisper",
+                     tts_engine="cloud-tts", tts_by_engine={"cloud-tts": cloud, "local-piper": local},
+                     instructions="You are a clinic phone agent.", **kw)
+    return a, cloud, local
+
+
+async def test_llm_sees_tokens_only(guard):
+    fake = FakeLLM(["Who am I speaking with?", "Thanks [NAME_1]. And your medical record number, please?", "Done."])
+    agent, _, _ = _agent(guard, "lk1")
+    turns = ["Hi, I need to book.", "This is Marisol Quentaro.", "Four four seven, two nine one, eight three."]
+    async with AgentSession(llm=fake) as session:
+        await session.start(agent)
+        for t in turns:
+            await session.run(user_input=t)
+    raw = " ".join(turns)
+    assert len(scan_text(raw, SECRETS)) == 3  # without the guard all three would reach the LLM
+    sent = "\n".join(fake.seen)
+    assert scan_text(sent, SECRETS) == []
+    assert "[NAME_1]" in sent and "[MRN_1]" in sent
+    # the history LiveKit keeps in memory stays masked too
+    hist = json.dumps(agent.chat_ctx.to_dict(exclude_timestamp=True))
+    assert scan_text(hist, SECRETS) == []
+
+
+async def test_garbled_name_known_from_record(guard):
+    fake = FakeLLM(["Okay."])
+    agent, _, _ = _agent(guard, "lk2")
+    agent.phz_session.remember("NAME", "Ilsabet Duvernoy")  # from the clinic's own lookup
+    async with AgentSession(llm=fake) as session:
+        await session.start(agent)
+        await session.run(user_input="Hi, Il-Sabot here, it's Il- Adouvernuy about my refill.")
+    assert scan_text("\n".join(fake.seen), SECRETS) == []
+
+
+async def test_final_check_blocks_and_asks_again(guard, monkeypatch):
+    fake = FakeLLM(["never sent"])
+    agent, _, _ = _agent(guard, "lk3")
+    s = agent.phz_session
+    monkeypatch.setattr(s, "mask_known", lambda text, hop="llm": text)  # simulate a value mask cannot remove
+    monkeypatch.setattr(s, "mask", lambda text, previous_turn=None, hop="llm": text)
+    async with AgentSession(llm=fake) as session:
+        await session.start(agent)
+        result = await session.run(user_input="This is Marisol Quentaro.")
+    assert fake.seen == []  # the LLM was not called
+    said = " ".join(e.item.text_content or "" for e in result.events if getattr(e, "type", "") == "message")
+    assert "say that again" in said
+    assert any(e.action == "blocked" and e.hop == "llm" for e in guard.ledger.events)
+
+
+async def _speak(agent, chunks):
+    async def gen():
+        for c in chunks:
+            yield c
+    return [f async for f in agent.tts_node(gen(), None)]
+
+
+async def test_tts_routes_phi_sentences_to_the_allowed_engine(guard):
+    agent, cloud, local = _agent(guard, "lk4")
+    s = agent.phz_session
+    s.note_agent_turn("Who am I speaking with?")
+    s.mask("Hi, this is Marisol Quentaro.")
+    frames = await _speak(agent, ["Thanks [NAM", "E_1], you", " are booked. ", "Tuesday at ten", " works."])
+    assert frames
+    assert local.texts == ["Thanks Marisol Quentaro, you are booked."]
+    assert cloud.texts == ["Tuesday at ten works."]
+    assert scan_text(" ".join(cloud.texts), SECRETS) == []
+    assert agent.phz_routes == ["local-piper", "cloud-tts"]
+
+
+async def test_tts_block_mode_speaks_neutral_words(guard, policy):
+    from phizero import PHIGuard
+    from tests.conftest import make_policy
+    g = PHIGuard(make_policy(tts_on_phi="block", local_tts=None), detector=guard.detector)
+    agent, cloud, local = _agent(g, "lk5")
+    s = agent.phz_session
+    s.note_agent_turn("Who am I speaking with?")
+    s.mask("Hi, this is Marisol Quentaro.")
+    await _speak(agent, ["Thanks [NAME_1], you are booked."])
+    assert cloud.texts == ["Thanks you, you are booked."] and local.texts == []
+
+
+def test_stt_must_be_allowed(guard):
+    with pytest.raises(ValueError, match="raw audio"):
+        PHIZeroAgent(guard=guard, session_id="x", llm_engine="cloud-llm", stt_engine="cloud-tts",
+                     tts_engine="cloud-tts", tts_by_engine={"cloud-tts": FakeTTS(), "local-piper": FakeTTS()},
+                     instructions="x")
+    with pytest.raises(ValueError, match="local-piper"):
+        PHIZeroAgent(guard=guard, session_id="x", llm_engine="cloud-llm", tts_engine="cloud-tts",
+                     tts_by_engine={"cloud-tts": FakeTTS()}, instructions="x")
+
+
+async def test_phi_tool(guard):
+    s = guard.session("lk6")
+    s.note_agent_turn("Who am I speaking with?")
+    s.mask("Hi, this is Marisol Quentaro.")
+    seen = {}
+
+    @function_tool
+    @phi_tool(guard, "lk6", "book_appointment")
+    async def book_appointment(patient: str, day: str) -> str:
+        """Book a visit."""
+        seen.update(patient=patient, day=day)
+        return f"Booked {patient} on {day}."
+
+    @function_tool
+    @phi_tool(guard, "lk6", "send_sms")
+    async def send_sms(to: str) -> str:
+        """Send a text."""
+        return "sent"
+
+    assert book_appointment.info.name == "book_appointment"
+    out = await book_appointment(patient="[NAME_1]", day="Tuesday")
+    assert seen == {"patient": "Marisol Quentaro", "day": "Tuesday"}  # allowed label comes back
+    assert scan_text(out, SECRETS) == [] and "[NAME_" in out  # the LLM gets a token back
+    with pytest.raises(ToolError):
+        await send_sms(to="Marisol Quentaro")  # raw PHI to a tool without NAME
+
+
+def test_log_extras_are_scrubbed(guard):
+    s = guard.session("lk7")
+    s.note_agent_turn("Who am I speaking with?")
+    s.mask("Hi, this is Marisol Quentaro.")
+
+    class JsonFmt(logging.Formatter):
+        def format(self, r):
+            return json.dumps({"msg": r.getMessage(), "user_input": getattr(r, "lk.pii.user_input", None)})
+
+    buf = io.StringIO()
+    h = logging.StreamHandler(buf)
+    h.setFormatter(JsonFmt())
+    lg = logging.getLogger("livekit.agents.test")
+    lg.handlers, lg.propagate = [h], False
+    lg.warning("user turn", extra={"lk.pii.user_input": "This is Marisol Quentaro."})
+    assert len(scan_text(buf.getvalue(), SECRETS)) == 2  # LiveKit's own extra field leaks without the filter
+    buf.truncate(0)
+    buf.seek(0)
+    h.addFilter(PHIScrubFilter(guard))
+    lg.warning("user turn", extra={"lk.pii.user_input": "This is Marisol Quentaro."})
+    assert scan_text(buf.getvalue(), SECRETS) == [] and "[NAME]" in buf.getvalue()
