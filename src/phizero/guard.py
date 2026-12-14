@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from . import fuzzy
-from .detect import Detector, Span
+from .detect import Detector, Span, medicine_slot
 from .ledger import Ledger
 from .policy import Policy
 from .rules import RULES
@@ -124,7 +124,8 @@ class Session:
                     or lw in fuzzy.COMMON or lw in fuzzy.STOP or fuzzy.drug_like(lw):
                 continue
             for m in re.finditer(rf"(?<![A-Za-z]){re.escape(w)}(?![A-Za-z])", bare):
-                out.append((m.start(), m.end(), "NAME"))
+                if not medicine_slot(bare, m.start()):
+                    out.append((m.start(), m.end(), "NAME"))
         return out
 
     @property

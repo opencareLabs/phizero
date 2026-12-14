@@ -168,6 +168,23 @@ cases:
         absent: [Adouvernuy]
         present: ["[NAME_1]", refill, lisinopril]
 
+  - id: garbled-medicine-after-refill-kept
+    about: Whisper.net heard lisinopril as "Listen-Up role", "Listen-Oprol", "Listenaprule" (.NET demo runs, 15 Dec 2026).
+    steps:
+      - unsure: [Listen-Up, Listen-Oprol, Listenaprule]
+      - mask: Hello, I need a refill of my Listen-Up role.
+        previous_turn: ""
+        expect: Hello, I need a refill of my Listen-Up role.
+      - mask: Hello, I need a refill of my Listen-Oprol.
+        previous_turn: ""
+        expect: Hello, I need a refill of my Listen-Oprol.
+      - mask: Hello, I need a refill of my Listenaprule.
+        previous_turn: Thanks for calling. Who am I speaking with?
+        expect: Hello, I need a refill of my Listenaprule.
+      - mask: Marisol Quentaro asked for a refill of her lisinopril.
+        previous_turn: ""
+        expect: "[NAME_1] asked for a refill of her lisinopril."
+
   - id: unsure-garbled-drug-name-kept
     about: whisper.cpp heard lisinopril as "Listenapril" and was unsure of it (.NET demo, 15 Dec 2026).
     steps:

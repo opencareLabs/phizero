@@ -169,6 +169,7 @@ class Detector:
             spans.append(Span(r.start, r.end, label, r.score))
         spans += self._whole_answer(text, expected, spans)
         spans = _grow_names(text, spans)
+        spans = [s for s in spans if not (s.label == "NAME" and medicine_slot(text, s.start))]
         return _merge([t for t in (_trim(text, s) for s in spans) if t])
 
     @staticmethod
@@ -195,6 +196,14 @@ class Detector:
             # left-over "21 Larks" is still the address; words after it ("I moved last week") stay.
             return [Span(start, max(s.end for s in found), expected, 0.5)]
         return [Span(start, end, expected, 0.5)]
+
+
+_NOT_NAME_BEFORE = regex(RULES["not_name_before"])
+
+
+def medicine_slot(text: str, start: int) -> bool:
+    """The word at start follows "a refill of my ..." and the like: a medicine, not a name."""
+    return bool(_NOT_NAME_BEFORE.search(text, 0, start))
 
 
 _NAMEWORD = re.compile(r"[A-Za-z]+(?:-\s?[A-Za-z]+)*-?")  # "Il-Sabot" and "Il- Adouvernuy" are one word
