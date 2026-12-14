@@ -36,7 +36,9 @@ class ScoresOnlyGate:
         if isinstance(obj, dict):
             out = []
             for k, v in obj.items():
-                if not isinstance(k, str) or not self._id.match(k) or self._has_phi(k):
+                # Keys are schema, written in code: they must be ID-shaped and hold no value the
+                # vault has seen. The NER detector is not run on them (it misreads short labels).
+                if not isinstance(k, str) or not self._id.match(k) or self._has_phi(k, detector=False):
                     out.append(f"{path}.<key>")
                     continue
                 out += self.violations(v, f"{path}.{k}")
@@ -50,12 +52,14 @@ class ScoresOnlyGate:
             return True
         return bool(self._id.match(s)) and not self._has_phi(s)
 
-    def _has_phi(self, s: str) -> bool:
+    def _has_phi(self, s: str, detector: bool = True) -> bool:
         if self.guard is None:
             return False
         secrets = [Secret(v) for v in self.guard.all_vault_values()]
         if secrets and scan_text(s.replace("_", " "), secrets):
             return True
+        if not detector:
+            return False
         # shortcut: in ID-shaped strings, bare digit runs (run ids, timestamps) are not
         # judged by the detector; the vault check above still catches any record or
         # phone number the guard has seen. Unseen digit-only IDs pass.

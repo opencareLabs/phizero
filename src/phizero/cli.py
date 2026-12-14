@@ -12,6 +12,7 @@ from .crypto import generate_key, key_from_env
 from .leakscan import Secret, scan_files
 from .ledger import Ledger
 from .policy import load_policy
+from .transit import HopLock
 from .transit import check_all as transit_all
 from .vendors import check_all as vendor_all
 
@@ -50,7 +51,10 @@ def _secrets(args, pol) -> list[Secret]:
 def _report(args) -> int:
     pol = load_policy(args.policy)
     ledger = Ledger.read_jsonl(args.ledger) if args.ledger else Ledger()
-    hops = transit_all(pol.engines, pol.transit, probe=args.probe)
+    if args.hops:  # reuse a `phizero check --probe --json` result taken inside the network
+        hops = [HopLock(**h) for h in json.loads(Path(args.hops).read_text(encoding="utf-8"))["hops"]]
+    else:
+        hops = transit_all(pol.engines, pol.transit, probe=args.probe)
     findings = vendor_all(pol.engines)
     scan = scan_files(args.scan, _secrets(args, pol)) if args.scan else None
     extra = {"demo": json.loads(Path(args.extra).read_text(encoding="utf-8"))} if args.extra else None
@@ -76,6 +80,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--vault", help="encrypted vault file; key from the policy's vault.key_env")
     r.add_argument("--extra", help="JSON object of extra numbers to include")
     r.add_argument("--probe", action="store_true")
+    r.add_argument("--hops", help="hop locks from `phizero check --json` (instead of checking again)")
     r.add_argument("--out", default="phizero-report")
     r.set_defaults(fn=_report)
     k = sub.add_parser("keygen", help="print a new AES-256 key (base64)")

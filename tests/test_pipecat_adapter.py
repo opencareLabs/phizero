@@ -43,6 +43,18 @@ async def test_llm_context_masked(guard):
                    frames_to_send=[LLMContextFrame(LLMContext(messages=[dict(m) for m in MESSAGES]))])
     assert fake_llm.contexts and scan_text(fake_llm.contexts[0], SECRETS) == []
     assert "[NAME_1]" in fake_llm.contexts[0] and "[MRN_1]" in fake_llm.contexts[0]
+    # system and agent text are never read as an answer to a stale question
+    assert "You are a clinic scheduling agent." in fake_llm.contexts[0]
+    assert "And your medical record number, please?" in fake_llm.contexts[0]
+
+
+async def test_stale_question_does_not_mask_agent_text(guard):
+    s = guard.session("p1b")
+    s.note_agent_turn("Can you confirm your date of birth?")
+    msgs = [{"role": "system", "content": "You are a clinic phone agent."},
+            {"role": "assistant", "content": "Sure. Can I have your full name?"}]
+    out = PHIMaskProcessor(guard, "p1b", llm_engine="cloud-llm").mask_messages(msgs)
+    assert out == msgs
 
 
 async def test_unmask_rejoins_split_tokens_and_routes(guard):

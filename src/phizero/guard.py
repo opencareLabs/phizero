@@ -88,7 +88,12 @@ class Session:
 
     # ---- LLM hop ----
     def mask(self, text: str, previous_turn: str | None = None, hop: str = "llm") -> str:
-        """Replace PHI with stable tokens. previous_turn defaults to the last agent turn seen."""
+        """Replace PHI with stable tokens.
+
+        previous_turn is what the other speaker said just before. None means
+        "use the last agent turn seen"; "" means "no context" (system text,
+        agent text, tool output).
+        """
         prev = previous_turn if previous_turn is not None else self.last_agent_turn
         spans = [(s.start, s.end, s.label) for s in self.guard.detector.find(text, prev)]
         spans += [(a, b, self.vault.label_of(t) or "PHI", t) for a, b, t in self.vault.find_known(text)]
@@ -139,7 +144,7 @@ class Session:
                                   reason=f"{engine} not allowed PHI", session=self.id)
             return TTSRoute(self.vault.rehydrate(text), pol.local_tts, "routed", labels + raw)
         if raw:
-            text = self.mask(text, hop="tts")
+            text = self.mask(text, previous_turn="", hop="tts")
         neutral = TOKEN.sub(lambda m: NEUTRAL.get(self.vault.label_of(m.group(0)) or "", "that detail"), text)
         self.guard.ledger.add("tts", "blocked", engine=engine, labels=labels + raw,
                               reason="PHI spoken as neutral words", session=self.id)
@@ -176,7 +181,7 @@ class Session:
     def tool_result(self, tool: str, result: Any) -> Any:
         """Mask what a tool returns before it goes back into the LLM context."""
         if isinstance(result, str):
-            return self.mask(result, hop=f"tool:{tool}:result")
+            return self.mask(result, previous_turn="", hop=f"tool:{tool}:result")
         if isinstance(result, dict):
             return {k: self.tool_result(tool, v) for k, v in result.items()}
         if isinstance(result, (list, tuple)):

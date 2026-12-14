@@ -31,7 +31,8 @@ class TranscriptStore:
 
     def append(self, session: Session, role: str, text: str) -> str:
         """Mask, then seal one turn. Returns the masked text that was stored."""
-        masked = session.mask(text, hop="transcript")
+        # Only a caller's answer reads the agent's last question as context.
+        masked = session.mask(text, previous_turn=None if role == "caller" else "", hop="transcript")
         rec = json.dumps({"t": time.time(), "role": role, "text": masked}).encode()
         aad = session.id.encode()
         line = base64.b64encode(seal(self.key, rec, aad)) if self.encrypt else base64.b64encode(rec)

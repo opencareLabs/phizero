@@ -54,6 +54,9 @@ def scan_files(paths: list[str | Path], secrets: list[Secret]) -> dict:
     hits: set[int] = set()
     for p in paths:
         p = Path(p)
+        if not p.exists():
+            files.append({"file": str(p), "bytes": 0, "found": [], "missing": True})
+            continue
         items = [q for q in p.rglob("*") if q.is_file()] if p.is_dir() else [p]
         for q in items:
             text = q.read_text(encoding="utf-8", errors="replace")

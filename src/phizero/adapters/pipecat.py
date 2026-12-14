@@ -69,21 +69,28 @@ class PHIMaskProcessor(FrameProcessor):
         return out
 
     def mask_messages(self, messages: list[dict]) -> list[dict]:
-        previous: str | None = None
+        """Mask each message. A user message gets the assistant message before it as context;
+        system, assistant and tool text get none (so a short reply is never taken as an answer)."""
+        previous = ""
         out = []
         for m in messages:
             m = dict(m)
             role = m.get("role")
+            ctx = previous if role == "user" else ""
             c = m.get("content")
             if isinstance(c, str):
-                m["content"] = self._mask(c, previous if role == "user" else None)
-                if role == "assistant":
-                    previous = m["content"]
+                m["content"] = self._mask(c, ctx)
+                text = m["content"]
             elif isinstance(c, list):
                 parts = [dict(p) if isinstance(p, dict) else p for p in c]
                 for holder, key in _text_of(parts):
-                    holder[key] = self._mask(holder[key], previous if role == "user" else None)
+                    holder[key] = self._mask(holder[key], ctx)
                 m["content"] = parts
+                text = " ".join(h[k] for h, k in _text_of(parts))
+            else:
+                text = ""
+            if role == "assistant":
+                previous = text
             out.append(m)
         return out
 
