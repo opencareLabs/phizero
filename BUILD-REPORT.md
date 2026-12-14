@@ -101,7 +101,7 @@ Add `-Rebuild` after code changes. Use `-Runs guarded -Patients 1` for a quick r
 
 ## Known limits
 
-* **The demo uses spaCy `en_core_web_md`, not `lg`.** Docker Desktop on this PC has 1.9 GB, and other containers already use about 0.4 GB. With `lg` the agent was OOM-killed (exit 137). The library default and the tests use `lg`. md finds fewer names. In the demo, the context rules and the vault re-scan covered that, but it is still a weaker detector.
+* **Update (14 Dec 2026, later): the demo now uses `en_core_web_lg`.** Docker was raised to 15.7 GiB. `md` stays as a fallback: `run.ps1 -SpacyModel en_core_web_md`. Small vs large numbers are in [DEMO-LARGE-MODEL.md](DEMO-LARGE-MODEL.md); `docs/demo-report*.md` now hold the large-model run. The v0.1 numbers above are from the `md` run. (Before: Docker had 1.9 GB and `lg` was OOM-killed, exit 137.)
 * The leak scan proves 0 of the **known** fake values. It cannot prove that an unknown value was caught.
 * The scores-only gate does not run the NER detector on dict keys (it misread "https cloud tts vendor" as a name). Keys are checked for shape and for vault values only. Digit-only IDs that the vault has never seen pass.
 * `guard.scrub` (logs) works best after the turn was masked once: a first name alone, seen before any masking, can be missed. The demo masks first, then logs.

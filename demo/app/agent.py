@@ -191,6 +191,12 @@ async def turn(req: web.Request) -> web.Response:
         if store:
             store.append(session, "agent", spoken)
     t2 = time.time()
+    if not out:  # the guard dropped the LLM call (raw PHI left): fail closed, ask again on local TTS
+        log.warning("call %s: no reply (LLM call blocked by the guard); asking again", call)
+        b = io.BytesIO()
+        with wave.open(b, "wb") as w:
+            piper.synthesize_wav("Sorry, could you say that again?", w)
+        out = [(0, "", b.getvalue())]
     body = join_wavs([w for _, _, w in out])
     return web.Response(body=body, content_type="audio/wav",
                         headers={"X-Timing-Ms": f"{(t1-t0)*1000:.0f},{(t2-t1)*1000:.0f}",

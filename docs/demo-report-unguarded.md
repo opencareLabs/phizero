@@ -1,7 +1,7 @@
 # PHIZero proof report
 
 Verdict: **FAIL**  
-Generated: 2026-12-14T12:16:41+0000, PHIZero 0.1.0
+Generated: 2026-12-14T13:26:44+0000, PHIZero 0.1.0
 
 Leak scan: **5 of 6** PHI values found in 7 exported file(s).
 
@@ -23,8 +23,8 @@ Leak scan: **5 of 6** PHI values found in 7 exported file(s).
 - egress_probes_on_normal_network_control: {'tcp_cloudflare_dns': 'connected', 'tcp_google_dns': 'connected', 'dns_openai': 'connected', 'https_cloud_tts_vendor': 'connected'}
 - outbound_attempts_outside_network: 5
 - agent_canary: blocked: URLError
-- audio_bytes_inside_network: 2940536
-- wall_seconds: 53
+- audio_bytes_inside_network: 2940024
+- wall_seconds: 32
 - external_connections_succeeded: 0
 
 ## Hops
@@ -62,7 +62,7 @@ None.
 
 | File | Bytes | PHI values found |
 |---|---|---|
-| /out/llm-received.jsonl | 4373 | 5 |
+| /out/llm-received.jsonl | 4375 | 5 |
 | /out/cloudtts-received.jsonl | 840 | 0 |
 | /out/agent.log | 1993 | 5 |
 | /out/agent-stdout.log | 75546 | 0 |

@@ -2,7 +2,9 @@
 # 1) control: egress probes on a normal Docker network (proves the probes can see the internet)
 # 2) guarded: agent + LLM stub + cloud-TTS stub + caller on an --internal network, PHIZero on
 # 3) unguarded: same, PHIZero off (shows the leak scan is not blind)
-param([switch]$Rebuild, [string[]]$Runs = @('guarded', 'unguarded'), [int]$Patients = 3)
+# -SpacyModel en_core_web_md is the fallback for a Docker with ~2 GB (lg needs more; see DEMO-LARGE-MODEL.md)
+param([switch]$Rebuild, [string[]]$Runs = @('guarded', 'unguarded'), [int]$Patients = 3,
+      [ValidateSet('en_core_web_lg', 'en_core_web_md')][string]$SpacyModel = 'en_core_web_lg')
 $ErrorActionPreference = 'Continue'
 $here = $PSScriptRoot
 $root = Split-Path $here -Parent
@@ -36,6 +38,12 @@ $certs = "$here\certs"; Remove-Item -Recurse -Force $certs -ErrorAction Silently
 docker run --rm --network none -v "${certs}:/certs" $img python gen_certs.py
 $tkey = (docker run --rm --network none $img phizero keygen).Trim()
 
+# policy with the chosen name-finder model, mounted over /app/policy.yaml
+New-Item -ItemType Directory -Force "$here\runs" | Out-Null
+$pol = "$here\runs\policy-run.yaml"
+(Get-Content "$here\policy.yaml") -replace 'spacy_model: \S+', "spacy_model: $SpacyModel" | Set-Content -Encoding utf8 $pol
+"name finder: $SpacyModel"
+
 Cleanup
 docker network rm $net 2>$null | Out-Null
 docker network create --internal --subnet 172.31.0.0/24 $net | Out-Null
@@ -51,15 +59,35 @@ foreach ($run in $Runs) {
   $on = if ($run -eq 'guarded') { 'on' } else { 'off' }
   $patients = if ($run -eq 'guarded') { "$Patients" } else { '1' }
   $mounts = @('-v', "${d}\out:/out", '-v', "${d}\vault:/vault", '-v', "${d}\export:/export", '-v', "${d}:/rundir",
-              '-v', "${certs}:/certs:ro", '-v', "${models}:/models:ro")
+              '-v', "${certs}:/certs:ro", '-v', "${models}:/models:ro", '-v', "${pol}:/app/policy.yaml:ro")
   Cleanup
   docker run -d --name phz-llm --network $net --network-alias llm -e VG_ROLE=llm @mounts $img python llm_stub.py | Out-Null
   docker run -d --name phz-cloudtts --network $net --network-alias cloudtts -e VG_ROLE=cloudtts @mounts $img python cloudtts_stub.py | Out-Null
   docker run -d --name phz-agent --network $net --network-alias agent -e VG_ROLE=agent -e PHIZERO=$on `
     -e PHIZERO_TRANSCRIPT_KEY=$tkey @mounts $img python agent.py | Out-Null
+  # sample container memory every ~2 s while the calls run
+  $memLog = "$d\out\mem.csv"
+  $mem = Start-Job -ArgumentList $memLog {
+    param($f)
+    while ($true) {
+      docker stats --no-stream --format '{{.Name}},{{.MemUsage}}' phz-agent phz-llm phz-cloudtts 2>$null | Add-Content $f
+      Start-Sleep 1
+    }
+  }
   $sw = [Diagnostics.Stopwatch]::StartNew()
   docker run --rm --name phz-caller --network $net -e VG_ROLE=caller -e PATIENTS=$patients @mounts $img python caller.py
   "$([int]$sw.Elapsed.TotalSeconds)" | Out-File -Encoding ascii "$d\out\wall.txt"
+  Stop-Job $mem; Remove-Job $mem
+  # peak MiB per container
+  $peak = @{}
+  foreach ($l in (Get-Content $memLog -ErrorAction SilentlyContinue)) {
+    $n, $u = $l -split ',', 2
+    if ($u -match '^([\d.]+)\s*([KMG]i?B)') {
+      $mib = [double]$Matches[1] * @{ 'KiB' = 1 / 1024; 'MiB' = 1; 'GiB' = 1024; 'kB' = 1 / 1024; 'MB' = 1; 'GB' = 1024 }[$Matches[2]]
+      if ($mib -gt $peak[$n]) { $peak[$n] = $mib }
+    }
+  }
+  $peak.GetEnumerator() | ForEach-Object { "$($_.Key) peak_mib=$([math]::Round($_.Value))" } | Tee-Object "$d\out\mem-peak.txt"
   docker inspect phz-agent --format 'status={{.State.Status}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}}' | Tee-Object "$d\out\agent-state.txt"
   docker logs phz-agent > "$d\out\agent-stdout.log" 2>&1
   docker exec phz-agent sh -c "cat /proc/net/route" > "$d\out\agent-routes.txt"

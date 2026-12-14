@@ -2,7 +2,7 @@
 version: 1
 detection:
   language: en
-  spacy_model: en_core_web_md   # md fits the 2 GB Docker Desktop default; lg is the library default
+  spacy_model: en_core_web_lg   # full model; on a ~2 GB Docker use: run.ps1 -SpacyModel en_core_web_md
   allow_words: ["Riverside Family Clinic", "Tuesday"]
 engines:
   - name: local-whisper
