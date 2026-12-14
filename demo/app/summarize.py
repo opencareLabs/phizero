@@ -1,0 +1,50 @@
+"""Collect the demo numbers for the proof report (counts only). Usage: summarize.py <run dir>"""
+import json
+import sys
+from pathlib import Path
+
+from phizero.leakscan import Secret, scan_files
+
+run = Path(sys.argv[1])
+o = run / "out"
+secrets = [Secret(s["value"], s["label"]) for s in json.loads((run / "vault" / "secrets.json").read_text())]
+
+
+def load(p):
+    return json.loads((o / p).read_text()) if (o / p).exists() else {}
+
+
+def scan(name):
+    p = o / name
+    return scan_files([p], secrets)["secrets_found"] if p.exists() else "missing"
+
+
+caller, agent, probe_ctl = load("caller-summary.json"), load("agent-summary.json"), load("control-probe.json")
+llm_requests = sum(1 for _ in open(o / "llm-received.jsonl")) if (o / "llm-received.jsonl").exists() else 0
+ext = agent.get("agent_net", {}).get("external", [])
+demo = {
+    "run": sys.argv[2] if len(sys.argv) > 2 else run.name,
+    "calls": caller.get("calls"),
+    "turns": caller.get("turns"),
+    "pass_rates": caller.get("pass_rates"),
+    "llm_requests": llm_requests,
+    "phi_values_planted": len(secrets),
+    "phi_values_found_in_llm_requests": scan("llm-received.jsonl"),
+    "phi_values_found_in_cloud_tts_requests": scan("cloudtts-received.jsonl"),
+    "phi_values_found_in_agent_log": scan("agent.log"),
+    "phi_values_found_in_agent_stdout": scan("agent-stdout.log"),
+    "phi_values_found_in_traces": scan("traces.jsonl"),
+    "phi_values_found_in_export": scan_files([run / "export"], secrets)["secrets_found"],
+    "tts_sentences": agent.get("tts_counts"),
+    "careless_export": caller.get("careless_export"),
+    "egress_probes": caller.get("probes"),
+    "egress_probes_on_normal_network_control": probe_ctl,
+    "outbound_attempts_outside_network": caller.get("caller_external_attempts", 0) + len(ext),
+    "agent_canary": load("agent-canary.json").get("result"),
+    "audio_bytes_inside_network": caller.get("audio_bytes_inside_network"),
+    "wall_seconds": (o / "wall.txt").read_text().strip() if (o / "wall.txt").exists() else None,
+}
+succeeded = [k for k, v in (caller.get("probes") or {}).items() if v == "connected"]
+demo["external_connections_succeeded"] = len(succeeded) + (1 if demo["agent_canary"] == "connected" else 0)
+(o / "demo-numbers.json").write_text(json.dumps(demo, indent=1))
+print(json.dumps(demo, indent=1))
