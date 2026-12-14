@@ -60,7 +60,7 @@ class Ledger:
         with self._lock:
             return {f"{h}/{a}": n for (h, a), n in sorted(self._totals.items())}
 
-    def extend(self, other: "Ledger") -> None:
+    def extend(self, other: Ledger) -> None:
         for ev in other.events:
             self._record(ev)
 
@@ -70,7 +70,7 @@ class Ledger:
                 f.write(json.dumps(asdict(e)) + "\n")
 
     @classmethod
-    def read_jsonl(cls, path: str | Path) -> "Ledger":
+    def read_jsonl(cls, path: str | Path) -> Ledger:
         led = cls()
         for line in Path(path).read_text(encoding="utf-8").splitlines():
             if line.strip():

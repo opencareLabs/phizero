@@ -14,7 +14,6 @@ from typing import Any
 
 from .guard import PHIGuard
 
-
 _STD_ATTRS = set(vars(logging.LogRecord("", 0, "", 0, "", (), None))) | {"message", "asctime", "taskName"}
 
 

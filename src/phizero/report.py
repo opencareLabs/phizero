@@ -38,7 +38,7 @@ def build(policy: Policy, ledger: Ledger, hops: list[HopLock], findings: list[Fi
 
 
 def to_markdown(rep: dict) -> str:
-    L = [f"# PHIZero proof report", "", f"Verdict: **{rep['verdict']}**  ", f"Generated: {rep['generated_at']}, PHIZero {rep['phizero_version']}", ""]
+    L = ["# PHIZero proof report", "", f"Verdict: **{rep['verdict']}**  ", f"Generated: {rep['generated_at']}, PHIZero {rep['phizero_version']}", ""]
     if rep.get("leak_scan"):
         ls = rep["leak_scan"]
         L += [f"Leak scan: **{ls['secrets_found']} of {ls['secrets_checked']}** PHI values found in {len(ls['files'])} exported file(s)"

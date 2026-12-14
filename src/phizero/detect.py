@@ -22,9 +22,12 @@ from presidio_analyzer.nlp_engine import NlpEngineProvider
 from . import fuzzy
 from .policy import Detection
 
-# Short words (under 4 letters, so not in fuzzy.COMMON) that are never part of a name.
-_NOT_NAME = {"my", "is", "it", "its", "im", "i", "am", "the", "a", "an", "and", "or", "of", "on", "in", "at",
-             "to", "for", "yes", "no", "hi", "hey", "so", "um", "uh", "ok", "me", "you", "we", "be", "s", "m"}
+_NOT_NAME = fuzzy.STOP
+# A word at the edge of a found name with one of these parts of speech is not part of the name
+# ("Booked Marisol Quentaro" -> "Marisol Quentaro"), when it is also an everyday word.
+_EDGE_POS = {"VERB", "AUX", "ADP", "DET", "PRON", "CCONJ", "SCONJ", "PART", "ADV", "INTJ", "PUNCT", "NUM"}
+# A digit run inside an identifier made of letter-led parts ("intake-p2-t0-1765723499999").
+_SLUG = re.compile(r"[A-Za-z][A-Za-z0-9]*(?:[-_][A-Za-z0-9]+)+")
 
 _NUMW = r"(?:zero|oh|one|two|three|four|five|six|seven|eight|nine)"
 _TENS = r"(?:ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)"
@@ -158,8 +161,9 @@ class Detector:
             return []
         expected = expected_label(previous_turn)
         context = re.findall(r"[a-z]+", previous_turn.lower()) if previous_turn else None
+        art = self.analyzer.nlp_engine.process_text(text, self.cfg.language)
         results = self.analyzer.analyze(
-            text=text, language=self.cfg.language, context=context,
+            text=text, language=self.cfg.language, context=context, nlp_artifacts=art,
             allow_list=self.cfg.allow_words or None, score_threshold=self.cfg.min_score,
         )
         spans: list[Span] = []
@@ -167,6 +171,13 @@ class Detector:
             label = PRESIDIO_MAP.get(r.entity_type)
             if label is None:
                 continue
+            if label == "NAME":
+                r.start, r.end = _trim_name_edges(art.tokens, r.start, r.end)
+                if r.end <= r.start:
+                    continue
+            elif (r.entity_type in ("PHZ_SPOKEN_NUMBER", "PHONE_NUMBER") or (r.entity_type == "PHZ_MRN" and r.score < 0.5)) \
+                    and expected is None and _in_slug(text, r.start, r.end):
+                continue  # a log/call id such as "intake-p2-t0-1765723499999"; known values are still masked
             piece = text[r.start:r.end]
             if label == "DATE":
                 if expected == "DOB":
@@ -202,8 +213,14 @@ class Detector:
         if not body or len(body.split()) > limit:
             return []
         end = start + len(body)
-        if any(s.label == expected and s.end > start and s.start < end for s in spans):
+        found = [s for s in spans if s.label == expected and s.end > start and s.start < end]
+        if found and expected == "NAME":
             return []  # found (a part of it); _grow_names finishes a partial name
+        if found:
+            # A part of the address or date was found: mask from the start of the answer to the
+            # end of what was found. Whisper splits "Larkspur" into "Larks pur", and the
+            # left-over "21 Larks" is still the address; words after it ("I moved last week") stay.
+            return [Span(start, max(s.end for s in found), expected, 0.5)]
         return [Span(start, end, expected, 0.5)]
 
 
@@ -221,7 +238,7 @@ def _grow_names(text: str, spans: list[Span]) -> list[Span]:
 
     out = []
     for s in spans:
-        if s.label != "NAME":
+        if s.label not in ("NAME", "ADDRESS"):  # an address grows over a garbled town ("Daytun")
             out.append(s)
             continue
         a, b = s.start, s.end
@@ -238,6 +255,35 @@ def _grow_names(text: str, spans: list[Span]) -> list[Span]:
             b = y
         out.append(Span(a, b, s.label, s.score))
     return out
+
+
+def _trim_name_edges(tokens, a: int, b: int) -> tuple[int, int]:
+    """Drop everyday non-name words the name finder took in at either edge of a name.
+    A word goes only when spaCy tags it as a verb, preposition etc. AND it is an everyday
+    word, so "Rose Quentaro" keeps "Rose" (tagged PROPN)."""
+    inside = [t for t in tokens if t.idx >= a and t.idx + len(t.text) <= b]
+
+    def drop(t) -> bool:
+        w = t.text.lower()
+        return t.pos_ in _EDGE_POS and (w in fuzzy.COMMON or w in _NOT_NAME or not w.isalpha())
+
+    while inside and drop(inside[0]):
+        inside.pop(0)
+    while inside and drop(inside[-1]):
+        inside.pop()
+    if not inside:
+        return a, a
+    return max(a, inside[0].idx), min(b, inside[-1].idx + len(inside[-1].text))
+
+
+def _in_slug(text: str, a: int, b: int) -> bool:
+    """The digits sit inside one identifier of 3+ letter-led parts joined by - or _."""
+    while b > a and text[b - 1] in " ,.;:-\t\n":
+        b -= 1
+    for m in _SLUG.finditer(text):
+        if m.start() <= a and b <= m.end() and len(re.findall(r"[-_]", m.group(0))) >= 2:
+            return True
+    return False
 
 
 def _trim(text: str, s: Span) -> Span | None:

@@ -141,7 +141,7 @@ class Vault:
         Path(path).write_bytes(seal(key, data, _AAD))
 
     @classmethod
-    def load(cls, path: str | Path, key: bytes) -> "Vault":
+    def load(cls, path: str | Path, key: bytes) -> Vault:
         data = json.loads(open_sealed(key, Path(path).read_bytes(), _AAD))
         v = cls()
         v._values, v._labels, v._count = data["values"], data["labels"], data["count"]

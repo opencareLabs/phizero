@@ -25,7 +25,7 @@ from pipecat.frames.frames import EndFrame, LLMContextFrame, LLMFullResponseEndF
 from pipecat.pipeline.pipeline import Pipeline
 from pipecat.pipeline.worker import PipelineParams, PipelineWorker
 from pipecat.processors.aggregators.llm_context import LLMContext
-from pipecat.processors.frame_processor import FrameDirection, FrameProcessor
+from pipecat.processors.frame_processor import FrameProcessor
 from pipecat.workers.runner import WorkerRunner
 
 from audio16 import load16k
@@ -33,12 +33,25 @@ from common import client_ctx, server_ctx
 from phizero import PHIGuard, load_policy
 from phizero.adapters.pipecat import PHIMaskProcessor, PHIUnmaskProcessor, phi_tts_router
 from phizero.crypto import key_from_env
+from phizero.evals import fake_patients
 from phizero.logs import PHIScrubFilter, PHIScrubSpanProcessor, scrub_loguru
 from phizero.transcripts import TranscriptStore
 
 ON = os.environ.get("PHIZERO", "on") == "on"
+UNSURE = float(os.environ.get("UNSURE_BELOW", "0.5"))  # Whisper word probability under this = unsure
 policy = load_policy("/app/policy.yaml")
 guard = PHIGuard(policy)
+if ON and os.environ.get("WATCH_LIST", "on") == "on":
+    # today's appointment list (the clinic's own schedule; fake patients only)
+    guard.watch("NAME", [p.name for p in fake_patients(int(os.environ.get("PATIENTS", "3")))])
+SYSTEM = """You are the phone agent of Riverside Family Clinic. Reply in one or two short sentences.
+Caller details appear as placeholders such as [NAME_1], [DOB_1] or [PHONE_1]. Never ask what a placeholder means. You may repeat a placeholder exactly as written. Never make up names, dates, numbers or addresses.
+Once the caller has given their name, start your next reply with "Thank you" and their name placeholder, for example "Thank you [NAME_1]."
+Pick one flow from the caller's first message. Ask one question per reply, in this order:
+- Booking an appointment: 1) "Can I have your full name?" 2) "Can you confirm your date of birth?" 3) "And your medical record number, please?" 4) "What is the best number to call you back on?" 5) say "You are booked for Tuesday at ten AM." and say goodbye.
+- Medicine refill: 1) "Can I have your full name?" 2) "What is your date of birth?" 3) say "The refill request is sent to your pharmacy." and say goodbye.
+- New patient: 1) "What is your full name?" 2) "What is your home address?" 3) "And what is your insurance member ID?" 4) say "Thank you, your intake is complete." and say goodbye.
+- Lab or test results: say you cannot share results by phone and that you will transfer them to a nurse."""
 stt = WhisperModel("/models/whisper-base.en", device="cpu", compute_type="int8")
 piper = PiperVoice.load("/models/en_US-lessac-medium.onnx")
 LLM_URL = policy.engine("cloud-llm").endpoint
@@ -142,8 +155,8 @@ async def run_turn(call: str, ctx: LLMContext) -> tuple[list, str]:
     runner = WorkerRunner(handle_sigint=False)
     await runner.add_workers(worker)
     try:
-        await asyncio.wait_for(asyncio.gather(runner.run(), feed()), 60)
-    except asyncio.TimeoutError:
+        await asyncio.wait_for(asyncio.gather(runner.run(), feed()), 240)  # a CPU model can be slow
+    except TimeoutError:
         log.error("call %s: pipeline turn timed out", call)
         await runner.cancel()
     out.sort(key=lambda x: x[0])
@@ -169,19 +182,23 @@ async def turn(req: web.Request) -> web.Response:
     call = req.headers["X-Call-Id"]
     audio = await req.read()
     t0 = time.time()
-    segs = await asyncio.to_thread(lambda: list(stt.transcribe(load16k(audio), language="en", beam_size=1)[0]))
+    segs = await asyncio.to_thread(lambda: list(stt.transcribe(load16k(audio), language="en", beam_size=1,
+                                                               word_timestamps=True)[0]))
     heard = " ".join(s.text.strip() for s in segs)
+    unsure = [w.word.strip() for s in segs for w in (s.words or []) if w.probability < UNSURE]
     t1 = time.time()
     with tracer.start_as_current_span("turn") as span:
         span.set_attribute("stt.text", heard)
         session = guard.session(call)
+        if ON:
+            session.note_unsure(unsure)
         if store:
             store.append(session, "caller", heard)  # masks with the agent's question as context
         else:
             with open(f"/vault/plain-{call}.txt", "a", encoding="utf-8") as f:
                 f.write(heard + "\n")
         log.info("call %s heard: %s", call, heard)  # after masking, so the vault knows this turn's values
-        ctx = contexts.setdefault(call, LLMContext(messages=[{"role": "system", "content": "You are a clinic phone agent."}]))
+        ctx = contexts.setdefault(call, LLMContext(messages=[{"role": "system", "content": SYSTEM}]))
         ctx.add_message({"role": "user", "content": heard})
         out, said = await run_turn(call, ctx)
         ctx.add_message({"role": "assistant", "content": said})

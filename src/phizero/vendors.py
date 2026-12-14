@@ -7,8 +7,8 @@ This is a docs-based list, not a live API check: confirm in each console.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import asdict, dataclass
-from typing import Callable
 
 from .policy import Engine
 

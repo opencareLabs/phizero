@@ -13,6 +13,7 @@ import threading
 from dataclasses import dataclass
 from typing import Any
 
+from . import fuzzy
 from .detect import Detector, Span
 from .ledger import Ledger
 from .policy import Policy
@@ -48,8 +49,16 @@ class PHIGuard:
         self.ledger = ledger or Ledger()
         self._sessions: dict[str, Session] = {}
         self._lock = threading.Lock()
+        self.watched: list[tuple[str, str]] = []
 
-    def session(self, session_id: str) -> "Session":
+    def watch(self, label: str, values: list[str]) -> None:
+        """Values that may be said on any call today, e.g. the appointment list. They are not
+        PHI the LLM sees; a heard word that equals or sounds like one is masked, even on its
+        first mention and when STT garbles it ("Il-Sabot" for Ilsabet)."""
+        with self._lock:
+            self.watched += [(label, v) for v in values if v and v.strip()]
+
+    def session(self, session_id: str) -> Session:
         with self._lock:
             s = self._sessions.get(session_id)
             if s is None:
@@ -79,6 +88,9 @@ class PHIGuard:
             bare = _blank(text)
             for s in sessions:
                 spans += [(a, b, s.vault.label_of(t) or "PHI") for a, b, t in s.vault.find_known(bare)]
+                spans += [(a, b, lab) for a, b, (lab, _v) in s._watch_hits(bare)]
+            if not sessions:
+                spans += [(a, b, lab) for a, b, (lab, _v) in _watch_find(bare, self.watched)]
             spans += [(sp.start, sp.end, sp.label) for sp in _bare_find(self.detector, text)]
             text, labels = _replace(text, spans, lambda lab, _v: f"[{lab}]")
             if not labels:
@@ -92,6 +104,31 @@ class Session:
         self.id = session_id
         self.vault = Vault()
         self.last_agent_turn: str | None = None
+        self.watched: list[tuple[str, str]] = []
+        self.unsure: set[str] = set()
+
+    def watch(self, label: str, values: list[str]) -> None:
+        """Like PHIGuard.watch, for this session only (e.g. the record found by caller ID)."""
+        self.watched += [(label, v) for v in values if v and v.strip()]
+
+    def note_unsure(self, words) -> None:
+        """Words the STT was unsure of (low word confidence). A capitalised one that is not an
+        everyday word is masked as a NAME by the next masks: a garbled name is often unsure."""
+        self.unsure |= {w.strip(" ,.;:!?\"'") for w in words if w}
+
+    def _watch_hits(self, bare: str) -> list[tuple[int, int, tuple[str, str]]]:
+        return _watch_find(bare, self.guard.watched + self.watched)
+
+    def _unsure_spans(self, bare: str) -> list[tuple[int, int, str]]:
+        out = []
+        for w in self.unsure:
+            lw = w.lower()
+            if len(w) < 3 or not w[0].isupper() or not re.fullmatch(r"[A-Za-z][A-Za-z'\-]*", w) \
+                    or lw in fuzzy.COMMON or lw in fuzzy.STOP:
+                continue
+            for m in re.finditer(rf"(?<![A-Za-z]){re.escape(w)}(?![A-Za-z])", bare):
+                out.append((m.start(), m.end(), "NAME"))
+        return out
 
     @property
     def policy(self) -> Policy:
@@ -109,6 +146,8 @@ class Session:
         bare = _blank(text)  # tokens already in the text are never re-masked
         spans = [(s.start, s.end, s.label) for s in self.guard.detector.find(bare, prev)]
         spans += [(a, b, self.vault.label_of(t) or "PHI", t) for a, b, t in self.vault.find_known(bare)]
+        spans += [(a, b, lab, self.vault.token_for(lab, v)) for a, b, (lab, v) in self._watch_hits(bare)]
+        spans += self._unsure_spans(bare)
         out, labels = _replace(text, spans, self.vault.token_for)
         if labels:
             self.guard.ledger.add(hop, "masked", labels=labels, session=self.id)
@@ -148,6 +187,7 @@ class Session:
         on the text with tokens and placeholders blanked out."""
         bare = _blank(text)
         spans = [(a, b, self.vault.label_of(t) or "PHI") for a, b, t in self.vault.find_known(bare)]
+        spans += [(a, b, lab) for a, b, (lab, _v) in self._watch_hits(bare)]
         spans += [(s.start, s.end, s.label) for s in self.guard.detector.find(bare)]
         return spans
 
@@ -159,6 +199,9 @@ class Session:
         masks, logs and traces catch it too. Returns the labels found."""
         bare = _blank(text)
         labels = [self.vault.label_of(t) or "PHI" for _, _, t in self.vault.find_known(bare)]
+        for _a, _b, (lab, v) in self._watch_hits(bare):
+            labels.append(lab)
+            self.vault.token_for(lab, v)
         for s in self.guard.detector.find(bare):
             labels.append(s.label)
             # keep only real text: a span may run over a blanked token ("Thank you [NAME_1]")
@@ -271,6 +314,18 @@ _PLACEHOLDER = re.compile(r"\[[A-Z][A-Z_]*(?:_\d+)?\]")
 def _blank(text: str) -> str:
     """Tokens ([NAME_1]) and scrub placeholders ([NAME]) -> spaces of the same length."""
     return _PLACEHOLDER.sub(lambda m: " " * len(m.group(0)), text)
+
+
+def _watch_find(text: str, watched: list[tuple[str, str]]) -> list[tuple[int, int, tuple[str, str]]]:
+    """Spans of text that equal or sound like a word of a watched value: (start, end, (label, value))."""
+    if not watched:
+        return []
+    words: dict[str, tuple[str, str]] = {}
+    for lab, v in watched:
+        for w in fuzzy.secret_words(v):
+            if w not in fuzzy.COMMON:
+                words.setdefault(w, (lab, v))
+    return fuzzy.find(text, words)
 
 
 def _bare_find(detector: Detector, text: str) -> list[Span]:

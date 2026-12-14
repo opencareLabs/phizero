@@ -1,7 +1,10 @@
+import os
+
 import pytest
 
 from phizero import PHIGuard, Policy
 from phizero.detect import Detector
+from phizero.policy import Detection
 
 BASE = {
     "engines": [
@@ -26,7 +29,8 @@ def make_policy(**over) -> Policy:
 
 @pytest.fixture(scope="session")
 def detector():
-    return Detector()
+    # CI uses the smaller en_core_web_md (PHIZERO_TEST_SPACY_MODEL); the default is en_core_web_lg
+    return Detector(Detection(spacy_model=os.environ.get("PHIZERO_TEST_SPACY_MODEL", "en_core_web_lg")))
 
 
 @pytest.fixture

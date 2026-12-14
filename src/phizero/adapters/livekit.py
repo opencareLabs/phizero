@@ -32,22 +32,28 @@ from __future__ import annotations
 
 import functools
 import inspect
+import logging
 import re
 from collections.abc import AsyncIterable
 from typing import Any
 
 from livekit import rtc
-from livekit.agents import Agent, ModelSettings, ToolError, llm, tts
+from livekit.agents import Agent, ModelSettings, ToolError, get_job_context, llm, tts
+from livekit.agents.utils.misc import is_cloud
 
 from ..guard import PHIBlocked, PHIGuard, Session
 
 _SENTENCE_END = re.compile(r"[.!?](?:\s|$)")
+_log = logging.getLogger("phizero.livekit")
 
 
 class PHIZeroAgent(Agent):
     def __init__(self, *, guard: PHIGuard, session_id: str, llm_engine: str, tts_engine: str,
                  tts_by_engine: dict[str, tts.TTS], stt_engine: str | None = None,
-                 blocked_reply: str | None = "Sorry, could you say that again?", **agent_kwargs: Any):
+                 blocked_reply: str | None = "Sorry, could you say that again?",
+                 cloud_recording: str = "refuse", **agent_kwargs: Any):
+        if cloud_recording not in ("refuse", "warn", "allow"):
+            raise ValueError("cloud_recording must be 'refuse', 'warn' or 'allow'")
         pol = guard.policy
         if stt_engine is not None and not pol.engine(stt_engine).phi_allowed:
             raise ValueError(f"stt engine {stt_engine!r} hears raw audio, so it must have phi_allowed: true")
@@ -65,6 +71,7 @@ class PHIZeroAgent(Agent):
         self.phz_llm_engine, self.phz_tts_engine = llm_engine, tts_engine
         self.phz_tts = dict(tts_by_engine)
         self.phz_blocked_reply = blocked_reply
+        self.phz_cloud_recording = cloud_recording
         self.phz_routes: list[str] = []  # engine per spoken sentence, for tests and reports
 
     @property
@@ -74,8 +81,34 @@ class PHIZeroAgent(Agent):
     # ---- chat history ----
     async def on_enter(self) -> None:
         """Mask each user message as it is added to the history, on every path (voice turns,
-        typed input, generate_reply(user_input=...)). Call super().on_enter() if you override."""
+        typed input, generate_reply(user_input=...)). Call super().on_enter() if you override.
+        Also refuses (or warns about) LiveKit Cloud recording, see phz_check_recording."""
         self.session.on("conversation_item_added", self._phz_item_added)
+        job = get_job_context(required=False)
+        url = job._info.url if job is not None else None  # no public getter in livekit-agents 1.9
+        opts = getattr(getattr(self.session, "_opts", None), "recording_options", None)
+        try:
+            self.phz_check_recording(opts, url)
+        except PHIBlocked:
+            self.session.shutdown(drain=False)
+            raise
+
+    def phz_check_recording(self, options: dict | None, url: str | None) -> list[str]:
+        """LiveKit uploads session audio, transcript, traces and logs to LiveKit Cloud when
+        recording is on and the server is LiveKit Cloud (``record=True``, or ``record`` not given
+        and recording on for the project). Those hold raw audio and transcripts. Returns the
+        features that would upload; raises PHIBlocked when cloud_recording is 'refuse'."""
+        on = recording_uploads(options, url)
+        if not on or self.phz_cloud_recording == "allow":
+            return on
+        s = self.phz_session
+        reason = f"LiveKit Cloud recording on: {', '.join(on)}; start the session with record=False or cover LiveKit with a BAA"
+        if self.phz_cloud_recording == "refuse":
+            s.guard.ledger.add("livekit:recording", "blocked", engine="livekit-cloud", reason=reason, session=s.id)
+            raise PHIBlocked("livekit:recording", [], reason)
+        s.guard.ledger.add("livekit:recording", "warned", engine="livekit-cloud", reason=reason, session=s.id)
+        _log.warning("PHIZero: %s", reason)
+        return on
 
     async def on_exit(self) -> None:
         self.session.off("conversation_item_added", self._phz_item_added)
@@ -198,6 +231,13 @@ def phi_tool(guard: PHIGuard, session_id: str, tool: str):
     return deco
 
 
+def recording_uploads(options: dict | None, url: str | None) -> list[str]:
+    """Recording features that LiveKit would upload to LiveKit Cloud for this session."""
+    if not options or not url or not is_cloud(url):
+        return []
+    return [k for k in ("audio", "transcript", "traces", "logs") if options.get(k)]
+
+
 def _ready(buf: str) -> int:
     """End of the first whole sentence (no token cut in half), or 0."""
     for m in _SENTENCE_END.finditer(buf):
@@ -239,4 +279,4 @@ def _last_assistant_text(items: list, before) -> str:
     return prev
 
 
-__all__ = ["PHIZeroAgent", "phi_tool"]
+__all__ = ["PHIZeroAgent", "phi_tool", "recording_uploads"]

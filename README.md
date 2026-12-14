@@ -6,6 +6,11 @@ pipeline, and writes a report that proves it.
 It is a Python library (3.11+, Apache-2.0). It is not tied to one country:
 the same policy file holds US (BAA) and EU/UK (DPA) facts.
 
+> **Not a compliance guarantee. Not legal advice.** PHIZero lowers what leaks
+> and reports what it saw. It does not make a system HIPAA or GDPR compliant.
+> You stay responsible for your BAA/DPA, your vendors' settings and your own
+> risk review. Alpha software (v0.3.0). Use fake data to try it.
+
 ## The idea in one picture
 
 Speech engines must hear real words, so they cannot be masked. Each hop gets

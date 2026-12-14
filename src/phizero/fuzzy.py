@@ -35,6 +35,11 @@ _STREET = {"street", "avenue", "road", "lane", "drive", "boulevard", "court", "p
 
 COMMON: frozenset[str] = frozenset(
     (Path(__file__).parent / "data" / "common_en.txt").read_text(encoding="utf-8").split())
+# Short words (under 4 letters, so not in COMMON) that are never part of a name.
+STOP = frozenset({"my", "is", "it", "its", "im", "i", "am", "the", "a", "an", "and", "or", "of", "on", "in", "at",
+                  "to", "for", "yes", "no", "hi", "hey", "so", "um", "uh", "ok", "me", "you", "we", "be", "s", "m",
+                  "by", "via", "per", "as", "but", "not", "his", "her", "our", "are", "was", "has", "had", "did",
+                  "do", "can", "may", "will", "all", "any", "new", "now", "see", "get", "got", "set", "up"})
 
 
 @lru_cache(maxsize=8192)
@@ -74,8 +79,10 @@ def candidates(text: str) -> list[tuple[int, int, str]]:
     a short piece ("Il-Sabot" -> "ilsabot", "Ilsa bet" -> "ilsabet")."""
     words = [(m.start(), m.end(), m.group(0).lower()) for m in _WORD.finditer(text)]
     out = [w for w in words if len(w[2]) >= MIN_LEN]
-    for (a, b, x), (c, d, y) in zip(words, words[1:]):
+    for (a, b, x), (c, d, y) in zip(words, words[1:], strict=False):
         gap = text[b:c]
+        if x in STOP or y in STOP:
+            continue  # "Quentaro on" is not one garbled word ("quentaroon")
         if re.fullmatch(r"-\s?|\s", gap) and (gap.startswith("-") or min(len(x), len(y)) <= 4):
             out.append((a, d, x + y))
     return out

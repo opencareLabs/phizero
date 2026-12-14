@@ -211,3 +211,41 @@ def test_log_extras_are_scrubbed(guard):
     h.addFilter(PHIScrubFilter(guard))
     lg.warning("user turn", extra={"lk.pii.user_input": "This is Marisol Quentaro."})
     assert scan_text(buf.getvalue(), SECRETS) == [] and "[NAME]" in buf.getvalue()
+
+
+def test_cloud_recording_refused_or_warned(guard, caplog):
+    """v0.3: LiveKit Cloud recording (record=True) uploads audio and transcripts. Refuse by default."""
+    from livekit.agents.voice.agent_session import _resolve_recording_options
+
+    from phizero.adapters.livekit import recording_uploads
+    from phizero.guard import PHIBlocked
+
+    cloud_url, self_hosted = "wss://clinic-abc.livekit.cloud", "wss://livekit.clinic.internal"
+    on, off = _resolve_recording_options(True), _resolve_recording_options(False)
+    assert recording_uploads(on, cloud_url) == ["audio", "transcript", "traces", "logs"]
+    assert recording_uploads(off, cloud_url) == []
+    assert recording_uploads(on, self_hosted) == []  # a self-hosted server uploads nothing to LiveKit Cloud
+    assert recording_uploads(_resolve_recording_options({"audio": False, "traces": False}), cloud_url) == ["transcript", "logs"]
+
+    a, _, _ = _agent(guard, "rec-1")
+    with pytest.raises(PHIBlocked, match="record=False"):
+        a.phz_check_recording(on, cloud_url)
+    assert a.phz_check_recording(off, cloud_url) == []
+    w, _, _ = _agent(guard, "rec-2", cloud_recording="warn")
+    with caplog.at_level(logging.WARNING, logger="phizero.livekit"):
+        assert w.phz_check_recording(on, cloud_url)
+    assert "LiveKit Cloud recording on" in caplog.text
+    assert guard.ledger.totals().get("livekit:recording/blocked") == 1
+    with pytest.raises(ValueError):
+        _agent(guard, "rec-3", cloud_recording="maybe")
+
+
+async def test_text_session_without_cloud_starts(guard):
+    """on_enter runs the recording check; a local text session has no LiveKit Cloud URL and starts."""
+    a, _, _ = _agent(guard, "rec-4")
+    fake = FakeLLM(["Hello."])
+    async with AgentSession(llm=fake) as sess:
+        await sess.start(a)
+        await sess.run(user_input="Hi.")
+    assert len(fake.seen) == 1
+    assert "livekit:recording/blocked" not in guard.ledger.totals()

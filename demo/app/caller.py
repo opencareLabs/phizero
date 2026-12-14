@@ -8,7 +8,6 @@ import io
 import json
 import os
 import socket
-import ssl
 import time
 import urllib.request
 import wave

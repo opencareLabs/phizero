@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "phizero"
-version = "0.2.0"
+version = "0.3.0"
 description = "Keep patient data (PHI/ePHI) out of every hop of a healthcare AI pipeline, with proof."
 readme = "README.md"
 license = "Apache-2.0"
@@ -39,6 +39,18 @@ phizero = "phizero.cli:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/phizero"]
+
+[tool.ruff]
+line-length = 130
+target-version = "py311"
+extend-exclude = ["demo/runs", "demo/models"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501", "E741"]  # long regex lines; short names like l in small loops
+
+[tool.ruff.lint.per-file-ignores]
+"demo/app/*" = ["I001", "E401"]  # netguard must be imported first (it installs the egress audit hook)
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

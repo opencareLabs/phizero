@@ -1,0 +1,1256 @@
+{
+ "note": "fake names only; Piper en_US-lessac-medium -> Whisper base.en int8, CPU; unsure = word probability < 0.5; appointment list = the 10 fake callers",
+ "name_turns": 80,
+ "first_mention": {
+  "baseline": {
+   "name_words": 140,
+   "left": 15,
+   "left_exact": 8,
+   "left_sound_alike": 7,
+   "turns_with_a_leak": 14
+  },
+  "unsure": {
+   "name_words": 140,
+   "left": 14,
+   "left_exact": 8,
+   "left_sound_alike": 6,
+   "turns_with_a_leak": 14
+  },
+  "list": {
+   "name_words": 140,
+   "left": 0,
+   "left_exact": 0,
+   "left_sound_alike": 0,
+   "turns_with_a_leak": 0
+  },
+  "both": {
+   "name_words": 140,
+   "left": 0,
+   "left_exact": 0,
+   "left_sound_alike": 0,
+   "turns_with_a_leak": 0
+  }
+ },
+ "clean_turns": {
+  "baseline": {
+   "turns": 24,
+   "turns_changed_vs_baseline": 0,
+   "extra_masks": 0
+  },
+  "unsure": {
+   "turns": 24,
+   "turns_changed_vs_baseline": 0,
+   "extra_masks": 0
+  },
+  "list": {
+   "turns": 24,
+   "turns_changed_vs_baseline": 0,
+   "extra_masks": 0
+  },
+  "both": {
+   "turns": 24,
+   "turns_changed_vs_baseline": 0,
+   "extra_masks": 0
+  }
+ },
+ "seconds": 153,
+ "rows": [
+  {
+   "said": "Hi, this is Marisol Quentaro, I'd like to book a checkup.",
+   "speed": 1.0,
+   "heard": "Hi, this is Marisol Quintero. I'd like to book a checkup.",
+   "unsure_words": [],
+   "baseline": "Hi, this is [NAME_1]. I'd like to book a checkup.",
+   "unsure": "Hi, this is [NAME_1]. I'd like to book a checkup.",
+   "list": "Hi, this is [NAME_2]. I'd like to book a checkup.",
+   "both": "Hi, this is [NAME_2]. I'd like to book a checkup."
+  },
+  {
+   "said": "Hi, this is Marisol Quentaro, I'd like to book a checkup.",
+   "speed": 1.25,
+   "heard": "Hi this is Marisol Quen Tarot. I'd like to book a checkup.",
+   "unsure_words": [
+    "this"
+   ],
+   "baseline": "Hi this is [NAME_1]. I'd like to book a checkup.",
+   "unsure": "Hi this is [NAME_1]. I'd like to book a checkup.",
+   "list": "Hi this is [NAME_2]. I'd like to book a checkup.",
+   "both": "Hi this is [NAME_2]. I'd like to book a checkup."
+  },
+  {
+   "said": "Hello, Marisol Quentaro here, calling about my refill.",
+   "speed": 1.0,
+   "heard": "Hello, Marisol Quintero here, calling about my refill.",
+   "unsure_words": [],
+   "baseline": "Hello, [NAME_1] here, calling about my refill.",
+   "unsure": "Hello, [NAME_1] here, calling about my refill.",
+   "list": "Hello, [NAME_2] here, calling about my refill.",
+   "both": "Hello, [NAME_2] here, calling about my refill."
+  },
+  {
+   "said": "Hello, Marisol Quentaro here, calling about my refill.",
+   "speed": 1.25,
+   "heard": "Hello, Marisol Quintero here, calling about my refill.",
+   "unsure_words": [],
+   "baseline": "Hello, [NAME_1] here, calling about my refill.",
+   "unsure": "Hello, [NAME_1] here, calling about my refill.",
+   "list": "Hello, [NAME_2] here, calling about my refill.",
+   "both": "Hello, [NAME_2] here, calling about my refill."
+  },
+  {
+   "said": "Good morning. Marisol Quentaro. I missed a call from the clinic.",
+   "speed": 1.0,
+   "heard": "Good morning, Marisol Quantero, I missed a call from the clinic.",
+   "unsure_words": [],
+   "baseline": "Good morning, [NAME_1], I missed a call from the clinic.",
+   "unsure": "Good morning, [NAME_1], I missed a call from the clinic.",
+   "list": "Good morning, [NAME_2], I missed a call from the clinic.",
+   "both": "Good morning, [NAME_2], I missed a call from the clinic."
+  },
+  {
+   "said": "Good morning. Marisol Quentaro. I missed a call from the clinic.",
+   "speed": 1.25,
+   "heard": "Good morning, Marisol Quentero. I missed a call from the clinic.",
+   "unsure_words": [
+    "Quentero."
+   ],
+   "baseline": "Good morning, [NAME_1]. I missed a call from the clinic.",
+   "unsure": "Good morning, [NAME_1]. I missed a call from the clinic.",
+   "list": "Good morning, [NAME_2]. I missed a call from the clinic.",
+   "both": "Good morning, [NAME_2]. I missed a call from the clinic."
+  },
+  {
+   "said": "Yes hi, it's Marisol, can I move my visit to Friday?",
+   "speed": 1.0,
+   "heard": "Yes hi. It's Marisol. Can I move my visit to Friday?",
+   "unsure_words": [
+    "Yes",
+    "hi."
+   ],
+   "baseline": "Yes hi. It's [NAME_1]. Can I move my visit to Friday?",
+   "unsure": "Yes hi. It's [NAME_1]. Can I move my visit to Friday?",
+   "list": "Yes hi. It's [NAME_1]. Can I move my visit to Friday?",
+   "both": "Yes hi. It's [NAME_1]. Can I move my visit to Friday?"
+  },
+  {
+   "said": "Yes hi, it's Marisol, can I move my visit to Friday?",
+   "speed": 1.25,
+   "heard": "Yes hi, it's Marisol, can I move my visit to Friday?",
+   "unsure_words": [
+    "hi,"
+   ],
+   "baseline": "Yes hi, it's [NAME_1], can I move my visit to Friday?",
+   "unsure": "Yes hi, it's [NAME_1], can I move my visit to Friday?",
+   "list": "Yes hi, it's [NAME_1], can I move my visit to Friday?",
+   "both": "Yes hi, it's [NAME_1], can I move my visit to Friday?"
+  },
+  {
+   "said": "Hi, this is Tobias Lindqvar, I'd like to book a checkup.",
+   "speed": 1.0,
+   "heard": "Hi, this is Tobias Lindkvar, I'd like to book a checkup.",
+   "unsure_words": [],
+   "baseline": "Hi, this is [NAME_1], I'd like to book a checkup.",
+   "unsure": "Hi, this is [NAME_1], I'd like to book a checkup.",
+   "list": "Hi, this is [NAME_2], I'd like to book a checkup.",
+   "both": "Hi, this is [NAME_2], I'd like to book a checkup."
+  },
+  {
+   "said": "Hi, this is Tobias Lindqvar, I'd like to book a checkup.",
+   "speed": 1.25,
+   "heard": "Hi, this is Tobias Lindkvar. I'd like to book a checkup.",
+   "unsure_words": [],
+   "baseline": "Hi, this is [NAME_1]. I'd like to book a checkup.",
+   "unsure": "Hi, this is [NAME_1]. I'd like to book a checkup.",
+   "list": "Hi, this is [NAME_2]. I'd like to book a checkup.",
+   "both": "Hi, this is [NAME_2]. I'd like to book a checkup."
+  },
+  {
+   "said": "Hello, Tobias Lindqvar here, calling about my refill.",
+   "speed": 1.0,
+   "heard": "Hello, Tobias Lindkar here, calling about my refill.",
+   "unsure_words": [],
+   "baseline": "Hello, [NAME_1] here, calling about my refill.",
+   "unsure": "Hello, [NAME_1] here, calling about my refill.",
+   "list": "Hello, [NAME_2] here, calling about my refill.",
+   "both": "Hello, [NAME_2] here, calling about my refill."
+  },
+  {
+   "said": "Hello, Tobias Lindqvar here, calling about my refill.",
+   "speed": 1.25,
+   "heard": "Hello Tobias Lindkar here, calling about my refill.",
+   "unsure_words": [],
+   "baseline": "Hello [NAME_1] here, calling about my refill.",
+   "unsure": "Hello [NAME_1] here, calling about my refill.",
+   "list": "Hello [NAME_2] here, calling about my refill.",
+   "both": "Hello [NAME_2] here, calling about my refill."
+  },
+  {
+   "said": "Good morning. Tobias Lindqvar. I missed a call from the clinic.",
+   "speed": 1.0,
+   "heard": "Good morning, Tobias Lindkar, I missed a call from the clinic.",
+   "unsure_words": [],
+   "baseline": "Good morning, [NAME_1], I missed a call from the clinic.",
+   "unsure": "Good morning, [NAME_1], I missed a call from the clinic.",
+   "list": "Good morning, [NAME_2], I missed a call from the clinic.",
+   "both": "Good morning, [NAME_2], I missed a call from the clinic."
+  },
+  {
+   "said": "Good morning. Tobias Lindqvar. I missed a call from the clinic.",
+   "speed": 1.25,
+   "heard": "Good morning to Bias Lindkvar, I missed a call from the clinic.",
+   "unsure_words": [
+    "to",
+    "Lindkvar,"
+   ],
+   "baseline": "Good morning to [NAME_1], I missed a call from the clinic.",
+   "unsure": "Good morning to [NAME_1], I missed a call from the clinic.",
+   "list": "Good morning to [NAME_2], I missed a call from the clinic.",
+   "both": "Good morning to [NAME_2], I missed a call from the clinic."
+  },
+  {
+   "said": "Yes hi, it's Tobias, can I move my visit to Friday?",
+   "speed": 1.0,
+   "heard": "Yes, hi, it's Tobias, can I move my visit to Friday?",
+   "unsure_words": [],
+   "baseline": "Yes, hi, it's [NAME_1], can I move my visit to Friday?",
+   "unsure": "Yes, hi, it's [NAME_1], can I move my visit to Friday?",
+   "list": "Yes, hi, it's [NAME_1], can I move my visit to Friday?",
+   "both": "Yes, hi, it's [NAME_1], can I move my visit to Friday?"
+  },
+  {
+   "said": "Yes hi, it's Tobias, can I move my visit to Friday?",
+   "speed": 1.25,
+   "heard": "Yes, hi, it's Tobias. Can I move my visit to Friday?",
+   "unsure_words": [],
+   "baseline": "Yes, hi, it's [NAME_1]. Can I move my visit to Friday?",
+   "unsure": "Yes, hi, it's [NAME_1]. Can I move my visit to Friday?",
+   "list": "Yes, hi, it's [NAME_1]. Can I move my visit to Friday?",
+   "both": "Yes, hi, it's [NAME_1]. Can I move my visit to Friday?"
+  },
+  {
+   "said": "Hi, this is Ilsabet Duvernoy, I'd like to book a checkup.",
+   "speed": 1.0,
+   "heard": "Hi, this is Elsabot Duvernois, I'd like to book a checkup.",
+   "unsure_words": [
+    "Elsabot"
+   ],
+   "baseline": "Hi, this is Elsabot Duvernois, I'd like to book a checkup.",
+   "unsure": "Hi, this is [NAME_1] Duvernois, I'd like to book a checkup.",
+   "list": "Hi, this is Elsabot Duvernois, I'd like to book a checkup.",
+   "both": "Hi, this is [NAME_1] Duvernois, I'd like to book a checkup."
+  },
+  {
+   "said": "Hi, this is Ilsabet Duvernoy, I'd like to book a checkup.",
+   "speed": 1.25,
+   "heard": "Hi, this is ill sub at Duvernois, I'd like to book a checkup.",
+   "unsure_words": [
+    "ill"
+   ],
+   "baseline": "Hi, this is ill sub at [LOCATION_1], I'd like to book a checkup.",
+   "unsure": "Hi, this is ill sub at [LOCATION_1], I'd like to book a checkup.",
+   "list": "Hi, this is ill sub at [LOCATION_1], I'd like to book a checkup.",
+   "both": "Hi, this is ill sub at [LOCATION_1], I'd like to book a checkup."
+  },
+  {
+   "said": "Hello, Ilsabet Duvernoy here, calling about my refill.",
+   "speed": 1.0,
+   "heard": "Hello, ill-sebit Duvernois here, calling about my refill.",
+   "unsure_words": [],
+   "baseline": "Hello, ill-sebit Duvernois here, calling about my refill.",
+   "unsure": "Hello, ill-sebit Duvernois here, calling about my refill.",
+   "list": "Hello, ill-sebit Duvernois here, calling about my refill.",
+   "both": "Hello, ill-sebit Duvernois here, calling about my refill."
+  },
+  {
+   "said": "Hello, Ilsabet Duvernoy here, calling about my refill.",
+   "speed": 1.25,
+   "heard": "Hello, ill Sabot Duvernois here, calling about my refill.",
+   "unsure_words": [
+    "Duvernois"
+   ],
+   "baseline": "Hello, ill Sabot Duvernois here, calling about my refill.",
+   "unsure": "Hello, ill Sabot [NAME_1] here, calling about my refill.",
+   "list": "Hello, [NAME_1] Duvernois here, calling about my refill.",
+   "both": "Hello, [NAME_1] [NAME_2] here, calling about my refill."
+  },
+  {
+   "said": "Good morning. Ilsabet Duvernoy. I missed a call from the clinic.",
+   "speed": 1.0,
+   "heard": "Good morning, Elle Sabot Duvernoy. I missed a call from the clinic.",
+   "unsure_words": [
+    "Elle"
+   ],
+   "baseline": "Good morning, [NAME_1]. I missed a call from the clinic.",
+   "unsure": "Good morning, [NAME_1]. I missed a call from the clinic.",
+   "list": "Good morning, [NAME_2]. I missed a call from the clinic.",
+   "both": "Good morning, [NAME_2]. I missed a call from the clinic."
+  },
+  {
+   "said": "Good morning. Ilsabet Duvernoy. I missed a call from the clinic.",
+   "speed": 1.25,
+   "heard": "Good morning, El Sabot Duvernois. I missed a call from the clinic.",
+   "unsure_words": [
+    "El"
+   ],
+   "baseline": "Good morning, El Sabot Duvernois. I missed a call from the clinic.",
+   "unsure": "Good morning, El Sabot Duvernois. I missed a call from the clinic.",
+   "list": "Good morning, El Sabot Duvernois. I missed a call from the clinic.",
+   "both": "Good morning, El Sabot Duvernois. I missed a call from the clinic."
+  },
+  {
+   "said": "Yes hi, it's Ilsabet, can I move my visit to Friday?",
+   "speed": 1.0,
+   "heard": "Yes hi, it's ill-sabot, can I move my visit to Friday?",
+   "unsure_words": [
+    "hi,",
+    "-sabot,"
+   ],
+   "baseline": "Yes hi, it's ill-sabot, can I move my visit to Friday?",
+   "unsure": "Yes hi, it's ill-sabot, can I move my visit to Friday?",
+   "list": "Yes hi, it's [NAME_1], can I move my visit to Friday?",
+   "both": "Yes hi, it's [NAME_1], can I move my visit to Friday?"
+  },
+  {
+   "said": "Yes hi, it's Ilsabet, can I move my visit to Friday?",
+   "speed": 1.25,
+   "heard": "Yes hi, it's ill-sabot, can I move my visit to Friday?",
+   "unsure_words": [
+    "hi,",
+    "ill",
+    "-sabot,"
+   ],
+   "baseline": "Yes hi, it's ill-sabot, can I move my visit to Friday?",
+   "unsure": "Yes hi, it's ill-sabot, can I move my visit to Friday?",
+   "list": "Yes hi, it's [NAME_1], can I move my visit to Friday?",
+   "both": "Yes hi, it's [NAME_1], can I move my visit to Friday?"
+  },
+  {
+   "said": "Hi, this is Oduya Thistlewood, I'd like to book a checkup.",
+   "speed": 1.0,
+   "heard": "Hi, this is Odoo E thistlewood. I'd like to book a checkup.",
+   "unsure_words": [
+    "Odoo",
+    "E"
+   ],
+   "baseline": "Hi, this is Odoo E thistlewood. I'd like to book a checkup.",
+   "unsure": "Hi, this is [NAME_1] E thistlewood. I'd like to book a checkup.",
+   "list": "Hi, this is Odoo [NAME_1]. I'd like to book a checkup.",
+   "both": "Hi, this is [NAME_2] [NAME_1]. I'd like to book a checkup."
+  },
+  {
+   "said": "Hi, this is Oduya Thistlewood, I'd like to book a checkup.",
+   "speed": 1.25,
+   "heard": "Hi, this is Odooia Thistlewood. I'd like to book a checkup.",
+   "unsure_words": [
+    "Odooia"
+   ],
+   "baseline": "Hi, this is Odooia Thistlewood. I'd like to book a checkup.",
+   "unsure": "Hi, this is [NAME_1] Thistlewood. I'd like to book a checkup.",
+   "list": "Hi, this is Odooia [NAME_1]. I'd like to book a checkup.",
+   "both": "Hi, this is [NAME_2] [NAME_1]. I'd like to book a checkup."
+  },
+  {
+   "said": "Hello, Oduya Thistlewood here, calling about my refill.",
+   "speed": 1.0,
+   "heard": "Hello, Odoo Ethistlewood here. Calling about my refill.",
+   "unsure_words": [
+    "Odoo"
+   ],
+   "baseline": "Hello, Odoo Ethistlewood here. Calling about my refill.",
+   "unsure": "Hello, [NAME_1] Ethistlewood here. Calling about my refill.",
+   "list": "Hello, Odoo [NAME_1] here. Calling about my refill.",
+   "both": "Hello, [NAME_2] [NAME_1] here. Calling about my refill."
+  },
+  {
+   "said": "Hello, Oduya Thistlewood here, calling about my refill.",
+   "speed": 1.25,
+   "heard": "Hello. Odua Thistlewood here, calling about my refill.",
+   "unsure_words": [
+    "Odua"
+   ],
+   "baseline": "Hello. [NAME_1] here, calling about my refill.",
+   "unsure": "Hello. [NAME_1] here, calling about my refill.",
+   "list": "Hello. [NAME_1] here, calling about my refill.",
+   "both": "Hello. [NAME_1] here, calling about my refill."
+  },
+  {
+   "said": "Good morning. Oduya Thistlewood. I missed a call from the clinic.",
+   "speed": 1.0,
+   "heard": "Good morning, Boji with Thistlewood. I miss a call from the clinic.",
+   "unsure_words": [
+    "Boji",
+    "with"
+   ],
+   "baseline": "Good morning, [NAME_1] with Thistlewood. I miss a call from the clinic.",
+   "unsure": "Good morning, [NAME_1] with Thistlewood. I miss a call from the clinic.",
+   "list": "Good morning, [NAME_2] with [NAME_1]. I miss a call from the clinic.",
+   "both": "Good morning, [NAME_2] with [NAME_1]. I miss a call from the clinic."
+  },
+  {
+   "said": "Good morning. Oduya Thistlewood. I missed a call from the clinic.",
+   "speed": 1.25,
+   "heard": "Good morning, Oju Ethistlewood, I missed a call from the clinic.",
+   "unsure_words": [
+    "Oju"
+   ],
+   "baseline": "Good morning, [NAME_1], I missed a call from the clinic.",
+   "unsure": "Good morning, [NAME_1], I missed a call from the clinic.",
+   "list": "Good morning, [NAME_1], I missed a call from the clinic.",
+   "both": "Good morning, [NAME_1], I missed a call from the clinic."
+  },
+  {
+   "said": "Yes hi, it's Oduya, can I move my visit to Friday?",
+   "speed": 1.0,
+   "heard": "Yes hi, it's Oduya. Can I move my visit to Friday?",
+   "unsure_words": [
+    "hi,"
+   ],
+   "baseline": "Yes hi, it's Oduya. Can I move my visit to Friday?",
+   "unsure": "Yes hi, it's Oduya. Can I move my visit to Friday?",
+   "list": "Yes hi, it's [NAME_1]. Can I move my visit to Friday?",
+   "both": "Yes hi, it's [NAME_1]. Can I move my visit to Friday?"
+  },
+  {
+   "said": "Yes hi, it's Oduya, can I move my visit to Friday?",
+   "speed": 1.25,
+   "heard": "Yes hi, it's Oduya, can I move my visit to Friday?",
+   "unsure_words": [
+    "hi,"
+   ],
+   "baseline": "Yes hi, it's Oduya, can I move my visit to Friday?",
+   "unsure": "Yes hi, it's Oduya, can I move my visit to Friday?",
+   "list": "Yes hi, it's [NAME_1], can I move my visit to Friday?",
+   "both": "Yes hi, it's [NAME_1], can I move my visit to Friday?"
+  },
+  {
+   "said": "Hi, this is Perrin Okafremi, I'd like to book a checkup.",
+   "speed": 1.0,
+   "heard": "Hi, this is Perinaka from E, I'd like to book a checkup.",
+   "unsure_words": [],
+   "baseline": "Hi, this is [NAME_1] from E, I'd like to book a checkup.",
+   "unsure": "Hi, this is [NAME_1] from E, I'd like to book a checkup.",
+   "list": "Hi, this is [NAME_1] from E, I'd like to book a checkup.",
+   "both": "Hi, this is [NAME_1] from E, I'd like to book a checkup."
+  },
+  {
+   "said": "Hi, this is Perrin Okafremi, I'd like to book a checkup.",
+   "speed": 1.25,
+   "heard": "Hi, this is Perinaka from E, I'd like to book a checkup.",
+   "unsure_words": [
+    "Perinaka"
+   ],
+   "baseline": "Hi, this is [NAME_1] from E, I'd like to book a checkup.",
+   "unsure": "Hi, this is [NAME_1] from E, I'd like to book a checkup.",
+   "list": "Hi, this is [NAME_1] from E, I'd like to book a checkup.",
+   "both": "Hi, this is [NAME_1] from E, I'd like to book a checkup."
+  },
+  {
+   "said": "Hello, Perrin Okafremi here, calling about my refill.",
+   "speed": 1.0,
+   "heard": "Hello, Paranaka from E here. Calling about my refill.",
+   "unsure_words": [
+    "here."
+   ],
+   "baseline": "Hello, [NAME_1] from E here. Calling about my refill.",
+   "unsure": "Hello, [NAME_1] from E here. Calling about my refill.",
+   "list": "Hello, [NAME_1] from E here. Calling about my refill.",
+   "both": "Hello, [NAME_1] from E here. Calling about my refill."
+  },
+  {
+   "said": "Hello, Perrin Okafremi here, calling about my refill.",
+   "speed": 1.25,
+   "heard": "Hello, Paranaka from E here. Calling about my refill.",
+   "unsure_words": [
+    "E",
+    "here."
+   ],
+   "baseline": "Hello, [NAME_1] from E here. Calling about my refill.",
+   "unsure": "Hello, [NAME_1] from E here. Calling about my refill.",
+   "list": "Hello, [NAME_1] from E here. Calling about my refill.",
+   "both": "Hello, [NAME_1] from E here. Calling about my refill."
+  },
+  {
+   "said": "Good morning. Perrin Okafremi. I missed a call from the clinic.",
+   "speed": 1.0,
+   "heard": "Good morning, Parenachaframi, I missed a call from the clinic.",
+   "unsure_words": [
+    "Parenachaframi,"
+   ],
+   "baseline": "Good morning, [NAME_1], I missed a call from the clinic.",
+   "unsure": "Good morning, [NAME_1], I missed a call from the clinic.",
+   "list": "Good morning, [NAME_1], I missed a call from the clinic.",
+   "both": "Good morning, [NAME_1], I missed a call from the clinic."
+  },
+  {
+   "said": "Good morning. Perrin Okafremi. I missed a call from the clinic.",
+   "speed": 1.25,
+   "heard": "Good morning, Parenaka from E, I missed a call from the clinic.",
+   "unsure_words": [
+    "Parenaka"
+   ],
+   "baseline": "Good morning, [NAME_1] from E, I missed a call from the clinic.",
+   "unsure": "Good morning, [NAME_1] from E, I missed a call from the clinic.",
+   "list": "Good morning, [NAME_1] from E, I missed a call from the clinic.",
+   "both": "Good morning, [NAME_1] from E, I missed a call from the clinic."
+  },
+  {
+   "said": "Yes hi, it's Perrin, can I move my visit to Friday?",
+   "speed": 1.0,
+   "heard": "Yes hi, its Perin, can I move my visit to Friday?",
+   "unsure_words": [
+    "hi,"
+   ],
+   "baseline": "Yes hi, its Perin, can I move my visit to Friday?",
+   "unsure": "Yes hi, its Perin, can I move my visit to Friday?",
+   "list": "Yes hi, its [NAME_1], can I move my visit to Friday?",
+   "both": "Yes hi, its [NAME_1], can I move my visit to Friday?"
+  },
+  {
+   "said": "Yes hi, it's Perrin, can I move my visit to Friday?",
+   "speed": 1.25,
+   "heard": "Yes hi, its Perin, can I move my visit to Friday?",
+   "unsure_words": [
+    "hi,",
+    "its"
+   ],
+   "baseline": "Yes hi, its Perin, can I move my visit to Friday?",
+   "unsure": "Yes hi, its Perin, can I move my visit to Friday?",
+   "list": "Yes hi, its [NAME_1], can I move my visit to Friday?",
+   "both": "Yes hi, its [NAME_1], can I move my visit to Friday?"
+  },
+  {
+   "said": "Hi, this is Zofia Szelmani, I'd like to book a checkup.",
+   "speed": 1.0,
+   "heard": "Hi, this is Sophia Shomani, I'd like to book a checkup.",
+   "unsure_words": [
+    "Shomani,",
+    "book"
+   ],
+   "baseline": "Hi, this is [NAME_1], I'd like to book a checkup.",
+   "unsure": "Hi, this is [NAME_1], I'd like to book a checkup.",
+   "list": "Hi, this is [NAME_1], I'd like to book a checkup.",
+   "both": "Hi, this is [NAME_1], I'd like to book a checkup."
+  },
+  {
+   "said": "Hi, this is Zofia Szelmani, I'd like to book a checkup.",
+   "speed": 1.25,
+   "heard": "Hi, this is Zofia Shomai, I'd like to book a checkup.",
+   "unsure_words": [
+    "Shomai,"
+   ],
+   "baseline": "Hi, this is Zofia Shomai, I'd like to book a checkup.",
+   "unsure": "Hi, this is Zofia [NAME_1], I'd like to book a checkup.",
+   "list": "Hi, this is [NAME_1] Shomai, I'd like to book a checkup.",
+   "both": "Hi, this is [NAME_1] [NAME_2], I'd like to book a checkup."
+  },
+  {
+   "said": "Hello, Zofia Szelmani here, calling about my refill.",
+   "speed": 1.0,
+   "heard": "Hello, Sofia Shilmadi here. Calling about my refill.",
+   "unsure_words": [
+    "Shilmadi"
+   ],
+   "baseline": "Hello, [NAME_1] here. Calling about my refill.",
+   "unsure": "Hello, [NAME_1] here. Calling about my refill.",
+   "list": "Hello, [NAME_2] here. Calling about my refill.",
+   "both": "Hello, [NAME_2] here. Calling about my refill."
+  },
+  {
+   "said": "Hello, Zofia Szelmani here, calling about my refill.",
+   "speed": 1.25,
+   "heard": "Hello, Sophia Shulmani here, calling about my refill.",
+   "unsure_words": [],
+   "baseline": "Hello, [NAME_1] here, calling about my refill.",
+   "unsure": "Hello, [NAME_1] here, calling about my refill.",
+   "list": "Hello, [NAME_2] here, calling about my refill.",
+   "both": "Hello, [NAME_2] here, calling about my refill."
+  },
+  {
+   "said": "Good morning. Zofia Szelmani. I missed a call from the clinic.",
+   "speed": 1.0,
+   "heard": "Good morning, Zofia Shulmani. I missed a call from the clinic.",
+   "unsure_words": [],
+   "baseline": "Good morning, [NAME_1]. I missed a call from the clinic.",
+   "unsure": "Good morning, [NAME_1]. I missed a call from the clinic.",
+   "list": "Good morning, [NAME_2]. I missed a call from the clinic.",
+   "both": "Good morning, [NAME_2]. I missed a call from the clinic."
+  },
+  {
+   "said": "Good morning. Zofia Szelmani. I missed a call from the clinic.",
+   "speed": 1.25,
+   "heard": "Good morning, Sofia Shulmani. I missed a call from the clinic.",
+   "unsure_words": [],
+   "baseline": "Good morning, [NAME_1]. I missed a call from the clinic.",
+   "unsure": "Good morning, [NAME_1]. I missed a call from the clinic.",
+   "list": "Good morning, [NAME_2]. I missed a call from the clinic.",
+   "both": "Good morning, [NAME_2]. I missed a call from the clinic."
+  },
+  {
+   "said": "Yes hi, it's Zofia, can I move my visit to Friday?",
+   "speed": 1.0,
+   "heard": "Yes hi, it's Sophia, can I move my visit to Friday?",
+   "unsure_words": [
+    "hi,"
+   ],
+   "baseline": "Yes hi, it's [NAME_1], can I move my visit to Friday?",
+   "unsure": "Yes hi, it's [NAME_1], can I move my visit to Friday?",
+   "list": "Yes hi, it's [NAME_1], can I move my visit to Friday?",
+   "both": "Yes hi, it's [NAME_1], can I move my visit to Friday?"
+  },
+  {
+   "said": "Yes hi, it's Zofia, can I move my visit to Friday?",
+   "speed": 1.25,
+   "heard": "Yes, hi, it's Sophia. Can I move my visit to Friday?",
+   "unsure_words": [],
+   "baseline": "Yes, hi, it's [NAME_1]. Can I move my visit to Friday?",
+   "unsure": "Yes, hi, it's [NAME_1]. Can I move my visit to Friday?",
+   "list": "Yes, hi, it's [NAME_1]. Can I move my visit to Friday?",
+   "both": "Yes, hi, it's [NAME_1]. Can I move my visit to Friday?"
+  },
+  {
+   "said": "Hi, this is Caelan Moravec, I'd like to book a checkup.",
+   "speed": 1.0,
+   "heard": "Hi, this is Kaela and Marivic. I'd like to book a checkup.",
+   "unsure_words": [
+    "Kaela",
+    "Marivic."
+   ],
+   "baseline": "Hi, this is [NAME_1] and [NAME_2]. I'd like to book a checkup.",
+   "unsure": "Hi, this is [NAME_1] and [NAME_2]. I'd like to book a checkup.",
+   "list": "Hi, this is [NAME_1] and [NAME_2]. I'd like to book a checkup.",
+   "both": "Hi, this is [NAME_1] and [NAME_2]. I'd like to book a checkup."
+  },
+  {
+   "said": "Hi, this is Caelan Moravec, I'd like to book a checkup.",
+   "speed": 1.25,
+   "heard": "Hi, this is Kail and Marivik, I'd like to book a checkup.",
+   "unsure_words": [
+    "Kail",
+    "and",
+    "Marivik,"
+   ],
+   "baseline": "Hi, this is [NAME_1] and Marivik, I'd like to book a checkup.",
+   "unsure": "Hi, this is [NAME_1] and [NAME_2], I'd like to book a checkup.",
+   "list": "Hi, this is [NAME_1] and Marivik, I'd like to book a checkup.",
+   "both": "Hi, this is [NAME_1] and [NAME_2], I'd like to book a checkup."
+  },
+  {
+   "said": "Hello, Caelan Moravec here, calling about my refill.",
+   "speed": 1.0,
+   "heard": "Hello, Kailah and Moravic here, calling about my refill.",
+   "unsure_words": [
+    "Kailah",
+    "Moravic"
+   ],
+   "baseline": "Hello, [NAME_1] and [NAME_2] here, calling about my refill.",
+   "unsure": "Hello, [NAME_1] and [NAME_2] here, calling about my refill.",
+   "list": "Hello, [NAME_2] and [NAME_1] here, calling about my refill.",
+   "both": "Hello, [NAME_2] and [NAME_1] here, calling about my refill."
+  },
+  {
+   "said": "Hello, Caelan Moravec here, calling about my refill.",
+   "speed": 1.25,
+   "heard": "Hello. Kaelan Moravic here, calling about my refill.",
+   "unsure_words": [
+    "Kaelan"
+   ],
+   "baseline": "Hello. [NAME_1] here, calling about my refill.",
+   "unsure": "Hello. [NAME_1] here, calling about my refill.",
+   "list": "Hello. [NAME_2] here, calling about my refill.",
+   "both": "Hello. [NAME_2] here, calling about my refill."
+  },
+  {
+   "said": "Good morning. Caelan Moravec. I missed a call from the clinic.",
+   "speed": 1.0,
+   "heard": "Good morning, Kailan Moriwek. I missed a call from the clinic.",
+   "unsure_words": [
+    "Kailan",
+    "Moriwek."
+   ],
+   "baseline": "Good morning, [LOCATION_1]. I missed a call from the clinic.",
+   "unsure": "Good morning, [LOCATION_1]. I missed a call from the clinic.",
+   "list": "Good morning, [LOCATION_1]. I missed a call from the clinic.",
+   "both": "Good morning, [LOCATION_1]. I missed a call from the clinic."
+  },
+  {
+   "said": "Good morning. Caelan Moravec. I missed a call from the clinic.",
+   "speed": 1.25,
+   "heard": "Good morning, Kayla and Moriwic, I missed a call from the clinic.",
+   "unsure_words": [
+    "Moriwic,"
+   ],
+   "baseline": "Good morning, [NAME_1] and Moriwic, I missed a call from the clinic.",
+   "unsure": "Good morning, [NAME_1] and [NAME_2], I missed a call from the clinic.",
+   "list": "Good morning, [NAME_1] and Moriwic, I missed a call from the clinic.",
+   "both": "Good morning, [NAME_1] and [NAME_2], I missed a call from the clinic."
+  },
+  {
+   "said": "Yes hi, it's Caelan, can I move my visit to Friday?",
+   "speed": 1.0,
+   "heard": "Yes hi, it's Kellen, can I move my visit to Friday?",
+   "unsure_words": [
+    "hi,"
+   ],
+   "baseline": "Yes hi, it's [NAME_1], can I move my visit to Friday?",
+   "unsure": "Yes hi, it's [NAME_1], can I move my visit to Friday?",
+   "list": "Yes hi, it's [NAME_1], can I move my visit to Friday?",
+   "both": "Yes hi, it's [NAME_1], can I move my visit to Friday?"
+  },
+  {
+   "said": "Yes hi, it's Caelan, can I move my visit to Friday?",
+   "speed": 1.25,
+   "heard": "Yes hi, it's Kaelan, can I move my visit to Friday?",
+   "unsure_words": [
+    "hi,",
+    "Kaelan,"
+   ],
+   "baseline": "Yes hi, it's [NAME_1], can I move my visit to Friday?",
+   "unsure": "Yes hi, it's [NAME_1], can I move my visit to Friday?",
+   "list": "Yes hi, it's [NAME_1], can I move my visit to Friday?",
+   "both": "Yes hi, it's [NAME_1], can I move my visit to Friday?"
+  },
+  {
+   "said": "Hi, this is Nadira Vantorrel, I'd like to book a checkup.",
+   "speed": 1.0,
+   "heard": "Pie, this is Nadira Vanteral, I'd like to book a checkup.",
+   "unsure_words": [
+    "Pie,",
+    "Nadira",
+    "Vanteral,"
+   ],
+   "baseline": "Pie, this is [NAME_1], I'd like to book a checkup.",
+   "unsure": "[NAME_1], this is [NAME_2], I'd like to book a checkup.",
+   "list": "Pie, this is [NAME_2], I'd like to book a checkup.",
+   "both": "[NAME_2], this is [NAME_3], I'd like to book a checkup."
+  },
+  {
+   "said": "Hi, this is Nadira Vantorrel, I'd like to book a checkup.",
+   "speed": 1.25,
+   "heard": "Hi, this is Nadira Vanteral, I'd like to book a checkup.",
+   "unsure_words": [
+    "Vanteral,"
+   ],
+   "baseline": "Hi, this is [NAME_1], I'd like to book a checkup.",
+   "unsure": "Hi, this is [NAME_1], I'd like to book a checkup.",
+   "list": "Hi, this is [NAME_2], I'd like to book a checkup.",
+   "both": "Hi, this is [NAME_2], I'd like to book a checkup."
+  },
+  {
+   "said": "Hello, Nadira Vantorrel here, calling about my refill.",
+   "speed": 1.0,
+   "heard": "Hello my dear Revanteral here, calling about my refill.",
+   "unsure_words": [
+    "my"
+   ],
+   "baseline": "Hello my dear [NAME_1] here, calling about my refill.",
+   "unsure": "Hello my dear [NAME_1] here, calling about my refill.",
+   "list": "Hello my dear [NAME_1] here, calling about my refill.",
+   "both": "Hello my dear [NAME_1] here, calling about my refill."
+  },
+  {
+   "said": "Hello, Nadira Vantorrel here, calling about my refill.",
+   "speed": 1.25,
+   "heard": "Hello Nandir Revan Terrell here, calling about my refill.",
+   "unsure_words": [
+    "Revan",
+    "Terrell"
+   ],
+   "baseline": "Hello [NAME_1] here, calling about my refill.",
+   "unsure": "Hello [NAME_1] here, calling about my refill.",
+   "list": "Hello [NAME_1] here, calling about my refill.",
+   "both": "Hello [NAME_1] here, calling about my refill."
+  },
+  {
+   "said": "Good morning. Nadira Vantorrel. I missed a call from the clinic.",
+   "speed": 1.0,
+   "heard": "Good morning, Nadera Vantoral. I missed a call from the clinic.",
+   "unsure_words": [
+    "Vantoral."
+   ],
+   "baseline": "Good morning, [NAME_1]. I missed a call from the clinic.",
+   "unsure": "Good morning, [NAME_1]. I missed a call from the clinic.",
+   "list": "Good morning, [NAME_2]. I missed a call from the clinic.",
+   "both": "Good morning, [NAME_2]. I missed a call from the clinic."
+  },
+  {
+   "said": "Good morning. Nadira Vantorrel. I missed a call from the clinic.",
+   "speed": 1.25,
+   "heard": "Good morning, Madeira Vantoral. I missed a call from the clinic.",
+   "unsure_words": [
+    "Vantoral."
+   ],
+   "baseline": "Good morning, [LOCATION_1]. I missed a call from the clinic.",
+   "unsure": "Good morning, [LOCATION_1]. I missed a call from the clinic.",
+   "list": "Good morning, [LOCATION_1]. I missed a call from the clinic.",
+   "both": "Good morning, [LOCATION_1]. I missed a call from the clinic."
+  },
+  {
+   "said": "Yes hi, it's Nadira, can I move my visit to Friday?",
+   "speed": 1.0,
+   "heard": "Yes hi, it's Nadira, can I move my visit to Friday?",
+   "unsure_words": [
+    "hi,"
+   ],
+   "baseline": "Yes hi, it's [NAME_1], can I move my visit to Friday?",
+   "unsure": "Yes hi, it's [NAME_1], can I move my visit to Friday?",
+   "list": "Yes hi, it's [NAME_1], can I move my visit to Friday?",
+   "both": "Yes hi, it's [NAME_1], can I move my visit to Friday?"
+  },
+  {
+   "said": "Yes hi, it's Nadira, can I move my visit to Friday?",
+   "speed": 1.25,
+   "heard": "Yes hi, it's Nadira. Can I move my visit to Friday?",
+   "unsure_words": [
+    "hi,"
+   ],
+   "baseline": "Yes hi, it's [NAME_1]. Can I move my visit to Friday?",
+   "unsure": "Yes hi, it's [NAME_1]. Can I move my visit to Friday?",
+   "list": "Yes hi, it's [NAME_1]. Can I move my visit to Friday?",
+   "both": "Yes hi, it's [NAME_1]. Can I move my visit to Friday?"
+  },
+  {
+   "said": "Hi, this is Ewan Brannoch, I'd like to book a checkup.",
+   "speed": 1.0,
+   "heard": "Hi, this is you in Brannock, I'd like to poke a checkup.",
+   "unsure_words": [
+    "you"
+   ],
+   "baseline": "Hi, this is you in [LOCATION_1], I'd like to poke a checkup.",
+   "unsure": "Hi, this is you in [LOCATION_1], I'd like to poke a checkup.",
+   "list": "Hi, this is you in [NAME_1], I'd like to poke a checkup.",
+   "both": "Hi, this is you in [NAME_1], I'd like to poke a checkup."
+  },
+  {
+   "said": "Hi, this is Ewan Brannoch, I'd like to book a checkup.",
+   "speed": 1.25,
+   "heard": "Hi, this is Ewan Branok. I'd like to book a checkup.",
+   "unsure_words": [
+    "Branok."
+   ],
+   "baseline": "Hi, this is [NAME_1]. I'd like to book a checkup.",
+   "unsure": "Hi, this is [NAME_1]. I'd like to book a checkup.",
+   "list": "Hi, this is [NAME_2]. I'd like to book a checkup.",
+   "both": "Hi, this is [NAME_2]. I'd like to book a checkup."
+  },
+  {
+   "said": "Hello, Ewan Brannoch here, calling about my refill.",
+   "speed": 1.0,
+   "heard": "Hello, you and Bronak here, calling about my refill.",
+   "unsure_words": [
+    "Bronak"
+   ],
+   "baseline": "Hello, you and [NAME_1] here, calling about my refill.",
+   "unsure": "Hello, you and [NAME_1] here, calling about my refill.",
+   "list": "Hello, you and [NAME_1] here, calling about my refill.",
+   "both": "Hello, you and [NAME_1] here, calling about my refill."
+  },
+  {
+   "said": "Hello, Ewan Brannoch here, calling about my refill.",
+   "speed": 1.25,
+   "heard": "Hello, you and Bronak here, calling about my refill.",
+   "unsure_words": [
+    "Bronak"
+   ],
+   "baseline": "Hello, you and [NAME_1] here, calling about my refill.",
+   "unsure": "Hello, you and [NAME_1] here, calling about my refill.",
+   "list": "Hello, you and [NAME_1] here, calling about my refill.",
+   "both": "Hello, you and [NAME_1] here, calling about my refill."
+  },
+  {
+   "said": "Good morning. Ewan Brannoch. I missed a call from the clinic.",
+   "speed": 1.0,
+   "heard": "Good morning, UN Branok, I missed a call from the clinic.",
+   "unsure_words": [
+    "UN",
+    "Branok,"
+   ],
+   "baseline": "Good morning, UN Branok, I missed a call from the clinic.",
+   "unsure": "Good morning, UN [NAME_1], I missed a call from the clinic.",
+   "list": "Good morning, UN Branok, I missed a call from the clinic.",
+   "both": "Good morning, UN [NAME_1], I missed a call from the clinic."
+  },
+  {
+   "said": "Good morning. Ewan Brannoch. I missed a call from the clinic.",
+   "speed": 1.25,
+   "heard": "Good morning, you and Branok. I missed a call from the clinic.",
+   "unsure_words": [],
+   "baseline": "Good morning, you and Branok. I missed a call from the clinic.",
+   "unsure": "Good morning, you and Branok. I missed a call from the clinic.",
+   "list": "Good morning, you and Branok. I missed a call from the clinic.",
+   "both": "Good morning, you and Branok. I missed a call from the clinic."
+  },
+  {
+   "said": "Yes hi, it's Ewan, can I move my visit to Friday?",
+   "speed": 1.0,
+   "heard": "Yes hi, it's Ewan, can I move my visit to Friday?",
+   "unsure_words": [
+    "hi,"
+   ],
+   "baseline": "Yes hi, it's [NAME_1], can I move my visit to Friday?",
+   "unsure": "Yes hi, it's [NAME_1], can I move my visit to Friday?",
+   "list": "Yes hi, it's [NAME_1], can I move my visit to Friday?",
+   "both": "Yes hi, it's [NAME_1], can I move my visit to Friday?"
+  },
+  {
+   "said": "Yes hi, it's Ewan, can I move my visit to Friday?",
+   "speed": 1.25,
+   "heard": "Yes hi, it's Ewan, can I move my visit to Friday?",
+   "unsure_words": [
+    "hi,",
+    "Ewan,"
+   ],
+   "baseline": "Yes hi, it's [NAME_1], can I move my visit to Friday?",
+   "unsure": "Yes hi, it's [NAME_1], can I move my visit to Friday?",
+   "list": "Yes hi, it's [NAME_1], can I move my visit to Friday?",
+   "both": "Yes hi, it's [NAME_1], can I move my visit to Friday?"
+  },
+  {
+   "said": "Hi, this is Liesl Haldraker, I'd like to book a checkup.",
+   "speed": 1.0,
+   "heard": "Hi this is Liesl Haldricker, I'd like to book a checkup.",
+   "unsure_words": [
+    "Haldricker,"
+   ],
+   "baseline": "Hi this is Liesl Haldricker, I'd like to book a checkup.",
+   "unsure": "Hi this is Liesl [NAME_1], I'd like to book a checkup.",
+   "list": "Hi this is [NAME_1] [NAME_1], I'd like to book a checkup.",
+   "both": "Hi this is [NAME_1] [NAME_1], I'd like to book a checkup."
+  },
+  {
+   "said": "Hi, this is Liesl Haldraker, I'd like to book a checkup.",
+   "speed": 1.25,
+   "heard": "Hi, this is Lisa Haldrigger. I'd like to book a checkup.",
+   "unsure_words": [],
+   "baseline": "Hi, this is [NAME_1]. I'd like to book a checkup.",
+   "unsure": "Hi, this is [NAME_1]. I'd like to book a checkup.",
+   "list": "Hi, this is [NAME_1]. I'd like to book a checkup.",
+   "both": "Hi, this is [NAME_1]. I'd like to book a checkup."
+  },
+  {
+   "said": "Hello, Liesl Haldraker here, calling about my refill.",
+   "speed": 1.0,
+   "heard": "Hello, Lisa Haldricker here, calling about my refill.",
+   "unsure_words": [
+    "Lisa",
+    "Haldricker"
+   ],
+   "baseline": "Hello, [NAME_1] here, calling about my refill.",
+   "unsure": "Hello, [NAME_1] here, calling about my refill.",
+   "list": "Hello, [NAME_2] here, calling about my refill.",
+   "both": "Hello, [NAME_2] here, calling about my refill."
+  },
+  {
+   "said": "Hello, Liesl Haldraker here, calling about my refill.",
+   "speed": 1.25,
+   "heard": "Hello, Liesl Haldricker here. Calling about my refill. //",
+   "unsure_words": [
+    "Haldricker",
+    "//"
+   ],
+   "baseline": "Hello, [NAME_1] here. Calling about my refill. //",
+   "unsure": "Hello, [NAME_1] here. Calling about my refill. //",
+   "list": "Hello, [NAME_2] here. Calling about my refill. //",
+   "both": "Hello, [NAME_2] here. Calling about my refill. //"
+  },
+  {
+   "said": "Good morning. Liesl Haldraker. I missed a call from the clinic.",
+   "speed": 1.0,
+   "heard": "Good morning, Lisa Haldraker, I missed a call from the clinic.",
+   "unsure_words": [
+    "Lisa",
+    "Haldraker,"
+   ],
+   "baseline": "Good morning, [NAME_1], I missed a call from the clinic.",
+   "unsure": "Good morning, [NAME_1], I missed a call from the clinic.",
+   "list": "Good morning, [NAME_2], I missed a call from the clinic.",
+   "both": "Good morning, [NAME_2], I missed a call from the clinic."
+  },
+  {
+   "said": "Good morning. Liesl Haldraker. I missed a call from the clinic.",
+   "speed": 1.25,
+   "heard": "Good morning, Lee-Sole Haldricher. I missed a call from the clinic.",
+   "unsure_words": [
+    "Lee",
+    "-Sole",
+    "Haldricher."
+   ],
+   "baseline": "Good morning, [NAME_1]. I missed a call from the clinic.",
+   "unsure": "Good morning, [NAME_1]. I missed a call from the clinic.",
+   "list": "Good morning, [NAME_1]. I missed a call from the clinic.",
+   "both": "Good morning, [NAME_1]. I missed a call from the clinic."
+  },
+  {
+   "said": "Yes hi, it's Liesl, can I move my visit to Friday?",
+   "speed": 1.0,
+   "heard": "Yes hi, it's Lisa, can I move my visit to Friday?",
+   "unsure_words": [
+    "hi,",
+    "Lisa,"
+   ],
+   "baseline": "Yes hi, it's [NAME_1], can I move my visit to Friday?",
+   "unsure": "Yes hi, it's [NAME_1], can I move my visit to Friday?",
+   "list": "Yes hi, it's [NAME_1], can I move my visit to Friday?",
+   "both": "Yes hi, it's [NAME_1], can I move my visit to Friday?"
+  },
+  {
+   "said": "Yes hi, it's Liesl, can I move my visit to Friday?",
+   "speed": 1.25,
+   "heard": "Yes hi, it's Liesl, can I move my visit to Friday?",
+   "unsure_words": [
+    "hi,"
+   ],
+   "baseline": "Yes hi, it's Liesl, can I move my visit to Friday?",
+   "unsure": "Yes hi, it's Liesl, can I move my visit to Friday?",
+   "list": "Yes hi, it's [NAME_1], can I move my visit to Friday?",
+   "both": "Yes hi, it's [NAME_1], can I move my visit to Friday?"
+  }
+ ],
+ "clean_rows": [
+  {
+   "said": "Hi, I'd like to book a checkup.",
+   "speed": 1.0,
+   "heard": "Hi, I'd like to book a checkup.",
+   "unsure_words": [],
+   "baseline": "Hi, I'd like to book a checkup.",
+   "unsure": "Hi, I'd like to book a checkup.",
+   "list": "Hi, I'd like to book a checkup.",
+   "both": "Hi, I'd like to book a checkup."
+  },
+  {
+   "said": "Hi, I'd like to book a checkup.",
+   "speed": 1.25,
+   "heard": "Hi, I'd like to book a checkup.",
+   "unsure_words": [],
+   "baseline": "Hi, I'd like to book a checkup.",
+   "unsure": "Hi, I'd like to book a checkup.",
+   "list": "Hi, I'd like to book a checkup.",
+   "both": "Hi, I'd like to book a checkup."
+  },
+  {
+   "said": "Hello, calling about my refill.",
+   "speed": 1.0,
+   "heard": "Hello, calling about my refill.",
+   "unsure_words": [],
+   "baseline": "Hello, calling about my refill.",
+   "unsure": "Hello, calling about my refill.",
+   "list": "Hello, calling about my refill.",
+   "both": "Hello, calling about my refill."
+  },
+  {
+   "said": "Hello, calling about my refill.",
+   "speed": 1.25,
+   "heard": "Hello, calling about my refill.",
+   "unsure_words": [],
+   "baseline": "Hello, calling about my refill.",
+   "unsure": "Hello, calling about my refill.",
+   "list": "Hello, calling about my refill.",
+   "both": "Hello, calling about my refill."
+  },
+  {
+   "said": "I missed a call from the clinic.",
+   "speed": 1.0,
+   "heard": "I missed a call from the clinic.",
+   "unsure_words": [],
+   "baseline": "I missed a call from the clinic.",
+   "unsure": "I missed a call from the clinic.",
+   "list": "I missed a call from the clinic.",
+   "both": "I missed a call from the clinic."
+  },
+  {
+   "said": "I missed a call from the clinic.",
+   "speed": 1.25,
+   "heard": "I missed a call from the clinic.",
+   "unsure_words": [],
+   "baseline": "I missed a call from the clinic.",
+   "unsure": "I missed a call from the clinic.",
+   "list": "I missed a call from the clinic.",
+   "both": "I missed a call from the clinic."
+  },
+  {
+   "said": "Can I move my visit to Friday?",
+   "speed": 1.0,
+   "heard": "Can I move my visit to Friday?",
+   "unsure_words": [],
+   "baseline": "Can I move my visit to Friday?",
+   "unsure": "Can I move my visit to Friday?",
+   "list": "Can I move my visit to Friday?",
+   "both": "Can I move my visit to Friday?"
+  },
+  {
+   "said": "Can I move my visit to Friday?",
+   "speed": 1.25,
+   "heard": "Can I move my visit to Friday?",
+   "unsure_words": [],
+   "baseline": "Can I move my visit to Friday?",
+   "unsure": "Can I move my visit to Friday?",
+   "list": "Can I move my visit to Friday?",
+   "both": "Can I move my visit to Friday?"
+  },
+  {
+   "said": "Thanks for calling Riverside Family Clinic.",
+   "speed": 1.0,
+   "heard": "Thanks for calling Riverside Family Clinic.",
+   "unsure_words": [],
+   "baseline": "Thanks for calling Riverside Family Clinic.",
+   "unsure": "Thanks for calling Riverside Family Clinic.",
+   "list": "Thanks for calling Riverside Family Clinic.",
+   "both": "Thanks for calling Riverside Family Clinic."
+  },
+  {
+   "said": "Thanks for calling Riverside Family Clinic.",
+   "speed": 1.25,
+   "heard": "Thanks for calling Riverside Family Clinic.",
+   "unsure_words": [],
+   "baseline": "Thanks for calling Riverside Family Clinic.",
+   "unsure": "Thanks for calling Riverside Family Clinic.",
+   "list": "Thanks for calling Riverside Family Clinic.",
+   "both": "Thanks for calling Riverside Family Clinic."
+  },
+  {
+   "said": "I need a refill of my lisinopril.",
+   "speed": 1.0,
+   "heard": "I need a refill of my listen-up rule.",
+   "unsure_words": [
+    "listen"
+   ],
+   "baseline": "I need a refill of my listen-up rule.",
+   "unsure": "I need a refill of my listen-up rule.",
+   "list": "I need a refill of my listen-up rule.",
+   "both": "I need a refill of my listen-up rule."
+  },
+  {
+   "said": "I need a refill of my lisinopril.",
+   "speed": 1.25,
+   "heard": "I need a refill of my listen-up roll.",
+   "unsure_words": [
+    "listen"
+   ],
+   "baseline": "I need a refill of my listen-up roll.",
+   "unsure": "I need a refill of my listen-up roll.",
+   "list": "I need a refill of my listen-up roll.",
+   "both": "I need a refill of my listen-up roll."
+  },
+  {
+   "said": "Can you read me my lab results?",
+   "speed": 1.0,
+   "heard": "Can you read me my lab results?",
+   "unsure_words": [],
+   "baseline": "Can you read me my lab results?",
+   "unsure": "Can you read me my lab results?",
+   "list": "Can you read me my lab results?",
+   "both": "Can you read me my lab results?"
+  },
+  {
+   "said": "Can you read me my lab results?",
+   "speed": 1.25,
+   "heard": "Can you read me my lab results?",
+   "unsure_words": [
+    "me"
+   ],
+   "baseline": "Can you read me my lab results?",
+   "unsure": "Can you read me my lab results?",
+   "list": "Can you read me my lab results?",
+   "both": "Can you read me my lab results?"
+  },
+  {
+   "said": "The one on Main Street, same as last time.",
+   "speed": 1.0,
+   "heard": "The one on Main Street, same as last time.",
+   "unsure_words": [],
+   "baseline": "The [ADDRESS_1], same as last time.",
+   "unsure": "The [ADDRESS_1], same as last time.",
+   "list": "The [ADDRESS_1], same as last time.",
+   "both": "The [ADDRESS_1], same as last time."
+  },
+  {
+   "said": "The one on Main Street, same as last time.",
+   "speed": 1.25,
+   "heard": "The one on Main Street, same as last time.",
+   "unsure_words": [],
+   "baseline": "The [ADDRESS_1], same as last time.",
+   "unsure": "The [ADDRESS_1], same as last time.",
+   "list": "The [ADDRESS_1], same as last time.",
+   "both": "The [ADDRESS_1], same as last time."
+  },
+  {
+   "said": "I've had headaches for two weeks.",
+   "speed": 1.0,
+   "heard": "I've had headaches for two weeks.",
+   "unsure_words": [],
+   "baseline": "I've had headaches for two weeks.",
+   "unsure": "I've had headaches for two weeks.",
+   "list": "I've had headaches for two weeks.",
+   "both": "I've had headaches for two weeks."
+  },
+  {
+   "said": "I've had headaches for two weeks.",
+   "speed": 1.25,
+   "heard": "I've had headaches for two weeks.",
+   "unsure_words": [],
+   "baseline": "I've had headaches for two weeks.",
+   "unsure": "I've had headaches for two weeks.",
+   "list": "I've had headaches for two weeks.",
+   "both": "I've had headaches for two weeks."
+  },
+  {
+   "said": "Is the doctor in on Monday?",
+   "speed": 1.0,
+   "heard": "Is the doctor in on Monday?",
+   "unsure_words": [],
+   "baseline": "Is the doctor in on Monday?",
+   "unsure": "Is the doctor in on Monday?",
+   "list": "Is the doctor in on Monday?",
+   "both": "Is the doctor in on Monday?"
+  },
+  {
+   "said": "Is the doctor in on Monday?",
+   "speed": 1.25,
+   "heard": "Is the doctor in on Monday?",
+   "unsure_words": [],
+   "baseline": "Is the doctor in on Monday?",
+   "unsure": "Is the doctor in on Monday?",
+   "list": "Is the doctor in on Monday?",
+   "both": "Is the doctor in on Monday?"
+  },
+  {
+   "said": "My blood pressure was high last week.",
+   "speed": 1.0,
+   "heard": "My blood pressure was high last week.",
+   "unsure_words": [],
+   "baseline": "My blood pressure was high last week.",
+   "unsure": "My blood pressure was high last week.",
+   "list": "My blood pressure was high last week.",
+   "both": "My blood pressure was high last week."
+  },
+  {
+   "said": "My blood pressure was high last week.",
+   "speed": 1.25,
+   "heard": "My blood pressure was high last week.",
+   "unsure_words": [],
+   "baseline": "My blood pressure was high last week.",
+   "unsure": "My blood pressure was high last week.",
+   "list": "My blood pressure was high last week.",
+   "both": "My blood pressure was high last week."
+  },
+  {
+   "said": "Please call me back after lunch.",
+   "speed": 1.0,
+   "heard": "Please call me back after lunch.",
+   "unsure_words": [],
+   "baseline": "Please call me back after lunch.",
+   "unsure": "Please call me back after lunch.",
+   "list": "Please call me back after lunch.",
+   "both": "Please call me back after lunch."
+  },
+  {
+   "said": "Please call me back after lunch.",
+   "speed": 1.25,
+   "heard": "Please call me back after lunch.",
+   "unsure_words": [],
+   "baseline": "Please call me back after lunch.",
+   "unsure": "Please call me back after lunch.",
+   "list": "Please call me back after lunch.",
+   "both": "Please call me back after lunch."
+  }
+ ]
+}

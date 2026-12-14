@@ -38,6 +38,8 @@ demo = {
     "llm_requests": llm_requests,
     "phi_values_planted": len(secrets),
     "phi_values_found_in_llm_requests": scan("llm-received.jsonl"),
+    "phi_values_found_in_llm_replies": scan("llm-replies.jsonl"),
+    "llm_mode": load("llm-mode.json").get("mode", "unknown"),
     "phi_values_found_in_cloud_tts_requests": scan("cloudtts-received.jsonl"),
     "phi_values_found_in_agent_log": scan("agent.log"),
     "phi_values_found_in_agent_stdout": scan("agent-stdout.log"),
@@ -53,6 +55,12 @@ demo = {
     "wall_seconds": (o / "wall.txt").read_text().strip() if (o / "wall.txt").exists() else None,
 }
 demo["of_which_sound_alike"] = FUZZY
+reps = [json.loads(line) for line in open(o / "llm-replies.jsonl")] if (o / "llm-replies.jsonl").exists() else []
+if reps:
+    ms = sorted(r["ms"] for r in reps)
+    demo["llm_replies"] = len(reps)
+    demo["llm_reply_ms_median"] = ms[len(ms) // 2]
+    demo["llm_reply_ms_max"] = ms[-1]
 succeeded = [k for k, v in (caller.get("probes") or {}).items() if v == "connected"]
 demo["external_connections_succeeded"] = len(succeeded) + (1 if demo["agent_canary"] == "connected" else 0)
 (o / "demo-numbers.json").write_text(json.dumps(demo, indent=1))
