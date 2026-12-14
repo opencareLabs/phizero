@@ -26,6 +26,8 @@ _NOT_NAME = fuzzy.STOP
 # A word at the edge of a found name with one of these parts of speech is not part of the name
 # ("Booked Marisol Quentaro" -> "Marisol Quentaro"), when it is also an everyday word.
 _EDGE_POS = {"VERB", "AUX", "ADP", "DET", "PRON", "CCONJ", "SCONJ", "PART", "ADV", "INTJ", "PUNCT", "NUM"}
+_CODE_FILE = re.compile(r"[\w./\\-]*\w\.(?:py|pyi|js|mjs|ts|tsx|go|rs|java|kt|rb|php|cs|cpp|c|h|json|ya?ml|toml|log|txt|md)", re.I)
+_TRACE_LINE = re.compile(r"""File\s+\\?["'][^"']+\\?["'],\s+line\s*$""")
 # A digit run inside an identifier made of letter-led parts ("intake-p2-t0-1765723499999").
 _SLUG = re.compile(r"[A-Za-z][A-Za-z0-9]*(?:[-_][A-Za-z0-9]+)+")
 
@@ -175,7 +177,12 @@ class Detector:
                 r.start, r.end = _trim_name_edges(art.tokens, r.start, r.end)
                 if r.end <= r.start:
                     continue
-            elif (r.entity_type in ("PHZ_SPOKEN_NUMBER", "PHONE_NUMBER") or (r.entity_type == "PHZ_MRN" and r.score < 0.5)) \
+            elif label == "URL" and _CODE_FILE.fullmatch(text[r.start:r.end].strip()):
+                continue  # "lk_agent.py" in a log line is a source file, not a web address
+            elif label == "ID_NUMBER" and _TRACE_LINE.search(text, 0, r.start):
+                continue  # 'File "x.py", line 1026' in a traceback
+            elif (r.entity_type in ("PHZ_SPOKEN_NUMBER", "PHONE_NUMBER", "PHZ_MEMBER_ID")
+                  or (r.entity_type == "PHZ_MRN" and r.score < 0.5)) \
                     and expected is None and _in_slug(text, r.start, r.end):
                 continue  # a log/call id such as "intake-p2-t0-1765723499999"; known values are still masked
             piece = text[r.start:r.end]

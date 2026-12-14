@@ -67,8 +67,19 @@ def test_unsure_stt_words_are_masked(guard):
 
 def test_call_id_timestamp_is_not_masked(guard):
     for line in ["call booking-p0-t0-1765723456789 heard: Hi, I would like to book.",
-                 "call intake-p2-t0-1765723499999 said: Welcome."]:
+                 "call intake-p2-t0-1765723499999 said: Welcome.",
+                 "call booking-lk-1797275794 user: Hi, I would like to book an appointment."]:  # LiveKit room name
         assert guard.scrub(line) == line
+    # a real member ID is still masked, alone or after the question
+    assert "ZX860913909" not in guard.scrub("member ID ZX860913909 on file")
+    assert "860913909" not in guard.session("o0").mask("It is ZX-860913909.", previous_turn="And your member ID?")
+
+
+def test_source_files_and_traceback_lines_are_not_masked(guard):
+    """LiveKit test: its JSON log lines lost file names ([URL]) and line numbers ([ID_NUMBER])."""
+    line = 'Traceback: File "/usr/local/lib/python3.12/site-packages/pydantic/main.py", line 1026, in __getattr__ (lk_agent.py)'
+    assert guard.scrub(line) == line
+    assert "evil.example.com" not in guard.scrub("posted to https://evil.example.com/x")
 
 
 def test_real_numbers_still_masked(guard):

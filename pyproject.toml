@@ -51,6 +51,7 @@ ignore = ["E501", "E741"]  # long regex lines; short names like l in small loops
 
 [tool.ruff.lint.per-file-ignores]
 "demo/app/*" = ["I001", "E401"]  # netguard must be imported first (it installs the egress audit hook)
+"demo/livekit/*" = ["I001", "E401"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

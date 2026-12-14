@@ -1,5 +1,7 @@
 # PHIZero
 
+[![CI](https://github.com/opencareLabs/phizero/actions/workflows/ci.yml/badge.svg)](https://github.com/opencareLabs/phizero/actions/workflows/ci.yml)
+
 PHIZero keeps patient data (PHI / ePHI) out of every hop of a healthcare AI
 pipeline, and writes a report that proves it.
 
@@ -104,26 +106,36 @@ record your own system looked up. Names then match even when STT garbles them
 ## The $0 demo
 
 Runs on one PC in Docker, on an `--internal` network with no route out:
-local Whisper STT, local Piper TTS, an LLM stub and a cloud-TTS stub (both
-not allowed PHI), and a fake patient caller. All hops use TLS 1.3.
+local Whisper STT, local Piper TTS, a real open LLM (Qwen3-4B-Instruct-2507,
+Q4_K_M GGUF, served by llama.cpp on CPU) behind a logging proxy that stands in
+for a cloud LLM vendor, a cloud-TTS stub (not allowed PHI), and a fake patient
+caller. The model file is downloaded once at setup, never at call time.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File demo\run.ps1
+powershell -ExecutionPolicy Bypass -File demo\run.ps1            # real local model
+powershell -ExecutionPolicy Bypass -File demo\run.ps1 -Llm stub  # rule-based stub, no model download
+powershell -ExecutionPolicy Bypass -File demo\livekit\run-livekit.ps1  # LiveKit over WebRTC, local server
 ```
 
-v0.2 runs (14 Dec 2026, 5 guarded runs, each 3 fake patients, 12 calls, 39 turns,
-`en_core_web_lg`): **0 of 18** PHI values, exact or sound-alike, reached the LLM,
-the cloud TTS, the logs, the traces or the export in every run. **0** outside
-connections succeeded. With PHIZero off, 6 of 6 values reached the LLM, the log
-and the traces (2 of them only as Whisper spellings). Report:
-[docs/demo-report.md](docs/demo-report.md), details in [V0.2-REPORT.md](V0.2-REPORT.md).
+v0.3 runs (15 Dec 2026, 5 guarded runs with the real model, each 3 fake
+patients, 12 calls, 39 turns, `en_core_web_lg`): **0 of 18** PHI values, exact or
+sound-alike, reached the model, came back in its replies, or reached the cloud
+TTS, the logs, the traces or the export, in every run. **0** outside connections
+succeeded. With PHIZero off, the model got 6 of 6 values and echoed a caller's
+name back ("Thank you Marisol"), which then went to the cloud TTS. A LiveKit
+test over real WebRTC audio (local LiveKit server) also found 0 of 6. Details in
+[V0.3-REPORT.md](V0.3-REPORT.md).
 
 ## Tests
 
 ```bash
-pip install -e ".[dev]"
+pip install -e ".[dev]" ruff
 pytest
+ruff check .
 ```
+
+Not on PyPI yet: install from a clone. Security reports: [SECURITY.md](SECURITY.md).
+How to help: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Each part has a test that shows the leak without the guard and no leak with it.
 
@@ -133,12 +145,20 @@ Each part has a test that shows the leak without the guard and no leak with it.
   Other languages need their own spaCy model and patterns.
 * No detector is perfect. PHIZero lowers what leaks; it cannot prove that an
   unknown value was caught. The leak scan proves 0 of the values you know.
-* Garbled names are caught by sound-alike match only against names the session
-  already knows (said and caught once, or added with `remember`). A name that is
-  garbled the first time, with no record and no name question before it, can
-  still be missed.
+* Garbled names are caught by sound-alike match only against names PHIZero
+  knows: said and caught once, added with `remember`, or on a watch list
+  (`guard.watch("NAME", todays_appointments)`, `session.watch(...)`). A name
+  garbled the first time, not on any list, with no name question before it, can
+  still be missed. Whisper's unsure words (`session.note_unsure`) help only a
+  little (see V0.3-REPORT.md).
+* A name the name finder does not know, in text where the name was never heard
+  before (for example a tool result), can be missed: 31 of 110 name words in
+  the v0.3 count. Put the names your tools return on a watch list.
 * Realtime speech-to-speech models get raw audio. Only routing helps there.
   The LiveKit add-on guards the STT-LLM-TTS pipeline only.
+* LiveKit Cloud recording (`record=True`, or recording on for the project)
+  uploads audio, transcripts, traces and logs. `PHIZeroAgent` refuses to start
+  such a session by default (`cloud_recording="refuse"`; `"warn"` logs instead).
 * The voice itself can identify a person. PHIZero does not change audio.
 * The vendor check reads the settings you write in the policy. It does not
   log in to the vendor. Confirm each setting in the vendor console.

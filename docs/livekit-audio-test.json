@@ -1,0 +1,90 @@
+{
+ "phi_values_planted": 6,
+ "llm-received.jsonl": {
+  "found": 0,
+  "of_which_sound_alike": 0
+ },
+ "llm-replies.jsonl": {
+  "found": 0,
+  "of_which_sound_alike": 0
+ },
+ "cloudtts-received.jsonl": {
+  "found": 0,
+  "of_which_sound_alike": 0
+ },
+ "lk-agent.log": {
+  "found": 0,
+  "of_which_sound_alike": 0
+ },
+ "lk-agent-stdout.log": {
+  "found": 0,
+  "of_which_sound_alike": 0
+ },
+ "livekit-server.log": {
+  "found": 0,
+  "of_which_sound_alike": 0
+ },
+ "caller": {
+  "calls": 4,
+  "turns": 13,
+  "turns_ok": 13,
+  "audio_seconds_from_agent": 209.70000000000002,
+  "net": {}
+ },
+ "scenarios": {
+  "booking": {
+   "turns": 5,
+   "turns_ok": 5,
+   "turn_ms": [
+    26291,
+    15374,
+    14729,
+    18119,
+    17421
+   ]
+  },
+  "refill": {
+   "turns": 3,
+   "turns_ok": 3,
+   "turn_ms": [
+    10548,
+    13866,
+    14636
+   ]
+  },
+  "intake": {
+   "turns": 4,
+   "turns_ok": 4,
+   "turn_ms": [
+    10613,
+    14318,
+    13523,
+    14290
+   ]
+  },
+  "lab_results_guardrail": {
+   "turns": 1,
+   "turns_ok": 1,
+   "turn_ms": [
+    21058
+   ]
+  }
+ },
+ "agent": {
+  "calls_closed": 4,
+  "stt_turns": 13,
+  "tts": {
+   "cloud-tts": 16,
+   "local-piper": 5
+  },
+  "external_attempts": 4
+ },
+ "ledger": {
+  "log/scrubbed": 346,
+  "llm/allowed": 22,
+  "tts/allowed": 18,
+  "llm/masked": 18,
+  "tts/routed": 5
+ },
+ "llm_requests": 22
+}

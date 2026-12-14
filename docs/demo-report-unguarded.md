@@ -1,9 +1,9 @@
 # PHIZero proof report
 
 Verdict: **FAIL**  
-Generated: 2026-12-14T14:52:28+0000, PHIZero 0.2.0
+Generated: 2026-12-14T19:14:16+0000, PHIZero 0.3.0
 
-Leak scan: **6 of 6** PHI values found in 7 exported file(s) (exact 4, sound-alike 2).
+Leak scan: **6 of 6** PHI values found in 8 exported file(s) (exact 4, sound-alike 2).
 
 - run: unguarded
 - calls: 4
@@ -12,20 +12,25 @@ Leak scan: **6 of 6** PHI values found in 7 exported file(s) (exact 4, sound-ali
 - llm_requests: 13
 - phi_values_planted: 6
 - phi_values_found_in_llm_requests: 6
-- phi_values_found_in_cloud_tts_requests: 0
+- phi_values_found_in_llm_replies: 1
+- llm_mode: local:qwen3-4b-instruct-2507-q4_k_m.gguf
+- phi_values_found_in_cloud_tts_requests: 1
 - phi_values_found_in_agent_log: 6
 - phi_values_found_in_agent_stdout: 0
 - phi_values_found_in_traces: 6
 - phi_values_found_in_export: 0
-- tts_sentences: {'cloud-tts': 17, 'local-piper': 0}
+- tts_sentences: {'cloud-tts': 14, 'local-piper': 0}
 - careless_export: blocked
 - egress_probes: {'tcp_cloudflare_dns': 'blocked', 'tcp_google_dns': 'blocked', 'dns_openai': 'blocked', 'https_cloud_tts_vendor': 'blocked'}
 - egress_probes_on_normal_network_control: {'tcp_cloudflare_dns': 'connected', 'tcp_google_dns': 'connected', 'dns_openai': 'connected', 'https_cloud_tts_vendor': 'connected'}
 - outbound_attempts_outside_network: 5
 - agent_canary: blocked: URLError
-- audio_bytes_inside_network: 2950776
-- wall_seconds: 27
-- of_which_sound_alike: {'llm-received.jsonl': 2, 'cloudtts-received.jsonl': 0, 'agent.log': 2, 'agent-stdout.log': 0, 'traces.jsonl': 2, 'export': 0}
+- audio_bytes_inside_network: 2904696
+- wall_seconds: 98
+- of_which_sound_alike: {'llm-received.jsonl': 2, 'llm-replies.jsonl': 0, 'cloudtts-received.jsonl': 0, 'agent.log': 2, 'agent-stdout.log': 0, 'traces.jsonl': 2, 'export': 0}
+- llm_replies: 13
+- llm_reply_ms_median: 3461
+- llm_reply_ms_max: 16744
 - external_connections_succeeded: 0
 
 ## Hops
@@ -63,12 +68,13 @@ None.
 
 | File | Bytes | PHI values found |
 |---|---|---|
-| /out/llm-received.jsonl | 4374 | 6 |
-| /out/cloudtts-received.jsonl | 840 | 0 |
-| /out/agent.log | 1990 | 6 |
-| /out/agent-stdout.log | 75546 | 0 |
-| /out/traces.jsonl | 9295 | 6 |
-| /export/scores.json | 1132 | 0 |
+| /out/llm-received.jsonl | 20506 | 6 |
+| /out/llm-replies.jsonl | 1585 | 1 |
+| /out/cloudtts-received.jsonl | 833 | 1 |
+| /out/agent.log | 2023 | 6 |
+| /out/agent-stdout.log | 75548 | 0 |
+| /out/traces.jsonl | 9328 | 6 |
+| /export/scores.json | 1133 | 0 |
 | /vault/transcripts | 0 | 0 |
 
 This report holds labels and counts only. It holds no PHI values.
