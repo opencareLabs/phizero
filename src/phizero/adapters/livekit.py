@@ -151,8 +151,7 @@ class PHIZeroAgent(Agent):
         buf = ""
         async for delta in text:
             buf += delta
-            cut = _ready(buf)
-            if cut:
+            while cut := _ready(buf):  # one sentence at a time, so each gets its own route
                 sentence, buf = buf[:cut], buf[cut:]
                 async for f in self._phz_speak(sentence):
                     yield f
@@ -200,12 +199,12 @@ def phi_tool(guard: PHIGuard, session_id: str, tool: str):
 
 
 def _ready(buf: str) -> int:
-    cut = 0
+    """End of the first whole sentence (no token cut in half), or 0."""
     for m in _SENTENCE_END.finditer(buf):
         head = buf[: m.end()]
         if head.count("[") == head.count("]"):
-            cut = m.end()
-    return cut
+            return m.end()
+    return 0
 
 
 def _texts(items: list) -> list[str]:

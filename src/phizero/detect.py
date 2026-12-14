@@ -184,6 +184,7 @@ class Detector:
                 label = "ADDRESS"
             spans.append(Span(r.start, r.end, label, r.score))
         spans += self._whole_answer(text, expected, spans)
+        spans = _grow_names(text, spans)
         return _merge([t for t in (_trim(text, s) for s in spans) if t])
 
     @staticmethod
@@ -201,35 +202,42 @@ class Detector:
         if not body or len(body.split()) > limit:
             return []
         end = start + len(body)
-        found = [s for s in spans if s.label == expected and s.end > start and s.start < end]
-        if not found:
-            return [Span(start, end, expected, 0.5)]
-        if expected != "NAME":
-            return []
-        # Part of the name was found ("Il-Sabot, [Duvernoy]"): grow it over the words next
-        # to it that are not everyday English, so a garbled piece is not left behind.
-        a, b = min(s.start for s in found), max(s.end for s in found)
-        # "Il-Sabot" is one word here, judged as "ilsabot"
-        words = [(start + m.start(), start + m.end()) for m in re.finditer(r"[A-Za-z]+(?:-\s?[A-Za-z]+)*-?", text[start:end])]
+        if any(s.label == expected and s.end > start and s.start < end for s in spans):
+            return []  # found (a part of it); _grow_names finishes a partial name
+        return [Span(start, end, expected, 0.5)]
 
-        def everyday(x: int, y: int) -> bool:
-            w = re.sub(r"[^a-z]", "", text[x:y].lower())
-            return w in fuzzy.COMMON or w in _NOT_NAME
 
+_NAMEWORD = re.compile(r"[A-Za-z]+(?:-\s?[A-Za-z]+)*-?")  # "Il-Sabot" and "Il- Adouvernuy" are one word
+
+
+def _grow_names(text: str, spans: list[Span]) -> list[Span]:
+    """Part of a name was found ("Il-Sabot, [Duvernoy]"): grow it over the capitalised words
+    right next to it that are not everyday English, so a garbled piece is not left behind."""
+    words = [(m.start(), m.end()) for m in _NAMEWORD.finditer(text)]
+
+    def namey(x: int, y: int) -> bool:
+        w = re.sub(r"[^a-z]", "", text[x:y].lower())
+        return text[x].isupper() and w not in fuzzy.COMMON and w not in _NOT_NAME
+
+    out = []
+    for s in spans:
+        if s.label != "NAME":
+            out.append(s)
+            continue
+        a, b = s.start, s.end
         for x, y in words:  # the found part sits inside a hyphen word: take the whole word
             if x < a < y or x < b < y:
                 a, b = min(a, x), max(b, y)
         for x, y in reversed([w for w in words if w[1] <= a]):
-            if everyday(x, y):
+            if not re.fullmatch(r"[\s,\-]{0,3}", text[y:a]) or not namey(x, y):
                 break
             a = x
         for x, y in [w for w in words if w[0] >= b]:
-            if everyday(x, y):
+            if not re.fullmatch(r"[\s,\-]{0,3}", text[b:x]) or not namey(x, y):
                 break
             b = y
-        if a == min(s.start for s in found) and b == max(s.end for s in found):
-            return []
-        return [Span(a, b, expected, 0.5)]
+        out.append(Span(a, b, s.label, s.score))
+    return out
 
 
 def _trim(text: str, s: Span) -> Span | None:

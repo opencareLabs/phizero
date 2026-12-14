@@ -132,6 +132,15 @@ async def test_tts_routes_phi_sentences_to_the_allowed_engine(guard):
     assert agent.phz_routes == ["local-piper", "cloud-tts"]
 
 
+async def test_tts_splits_a_whole_reply_into_sentences(guard):
+    agent, cloud, local = _agent(guard, "lk4b")
+    s = agent.phz_session
+    s.note_agent_turn("Who am I speaking with?")
+    s.mask("Hi, this is Marisol Quentaro.")
+    await _speak(agent, ["Thank you [NAME_1]. What is your date of birth?"])  # one chunk, two sentences
+    assert local.texts == ["Thank you Marisol Quentaro."] and cloud.texts == ["What is your date of birth?"]
+
+
 async def test_tts_block_mode_speaks_neutral_words(guard, policy):
     from phizero import PHIGuard
     from tests.conftest import make_policy

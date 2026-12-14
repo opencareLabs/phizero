@@ -50,6 +50,15 @@ def test_answer_to_name_question_masks_garbled_name(guard):
         assert scan_text_detail(out, SECRETS) == {}, out
 
 
+def test_partial_name_grows_over_garbled_neighbour(guard):
+    """LiveKit check: a long answer, so the short-answer rule does not apply."""
+    s = guard.session("g3c")
+    out = s.mask("This is Il-Sabot, Duvernoy, I need a refill of my lisinopril.",
+                 previous_turn="Thanks for calling. Who am I speaking with?")
+    assert scan_text_detail(out, SECRETS) == {}, out
+    assert out.startswith("This is [NAME_1]") and "lisinopril" in out
+
+
 def test_name_answer_does_not_swallow_everyday_words(guard):
     """Demo v0.2 preview run: Whisper heard "My name Marisol Quentaro." (no "is"). The word
     "name" must not become part of the name, or every later "name" gets masked."""
