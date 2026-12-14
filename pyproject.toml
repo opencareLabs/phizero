@@ -1,0 +1,43 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "phizero"
+version = "0.1.0"
+description = "Keep patient data (PHI/ePHI) out of every hop of a healthcare AI pipeline, with proof."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "opencareLabs" }]
+keywords = ["phi", "ephi", "hipaa", "gdpr", "pii", "redaction", "voice-agent", "pipecat", "healthcare"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Healthcare Industry",
+    "Programming Language :: Python :: 3",
+    "Topic :: Security",
+]
+dependencies = [
+    "presidio-analyzer>=2.2.366,<3",
+    "cryptography>=46",
+    "pyyaml>=6.0",
+    "pydantic>=2.10,<3",
+]
+
+[project.optional-dependencies]
+pipecat = ["pipecat-ai>=1.18,<2"]
+otel = ["opentelemetry-sdk>=1.30,<2"]
+dev = ["pytest>=9", "pytest-asyncio>=1.0", "pipecat-ai>=1.18,<2", "opentelemetry-sdk>=1.30,<2"]
+
+[project.scripts]
+phizero = "phizero.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/phizero"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+filterwarnings = ["ignore::DeprecationWarning"]
