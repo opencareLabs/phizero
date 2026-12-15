@@ -1,0 +1,339 @@
+"""PHIGuard: the one object every adapter talks to.
+
+    guard = PHIGuard(load_policy("phizero.yaml"))
+    s = guard.session("call-42")
+    masked = s.mask(transcript, previous_turn=agent_question)   # -> LLM
+    out = s.for_tts(llm_reply, "cloud-tts")                     # -> TTS
+"""
+
+from __future__ import annotations
+
+import re
+import threading
+from dataclasses import dataclass
+from typing import Any
+
+from . import fuzzy
+from .detect import Detector, Span
+from .ledger import Ledger
+from .policy import Policy
+from .vault import TOKEN, Vault
+
+NEUTRAL = {
+    "NAME": "you", "PHONE": "the number on file", "DOB": "your date of birth",
+    "ADDRESS": "the address on file", "MRN": "your record number", "MEMBER_ID": "your member ID",
+    "EMAIL": "the email on file", "SSN": "that number", "DATE": "that date", "LOCATION": "that place",
+}
+
+
+class PHIBlocked(Exception):
+    """Text with PHI was headed somewhere the policy does not allow. Carries labels, never values."""
+
+    def __init__(self, hop: str, labels: list[str], reason: str):
+        super().__init__(f"{hop}: blocked {sorted(set(labels))} ({reason})")
+        self.hop, self.labels, self.reason = hop, labels, reason
+
+
+@dataclass
+class TTSRoute:
+    text: str
+    engine: str
+    action: str  # allowed | routed | blocked | clean
+    labels: list[str]
+
+
+class PHIGuard:
+    def __init__(self, policy: Policy, detector: Detector | None = None, ledger: Ledger | None = None):
+        self.policy = policy
+        self.detector = detector or Detector(policy.detection)
+        self.ledger = ledger or Ledger()
+        self._sessions: dict[str, Session] = {}
+        self._lock = threading.Lock()
+        self.watched: list[tuple[str, str]] = []
+
+    def watch(self, label: str, values: list[str]) -> None:
+        """Values that may be said on any call today, e.g. the appointment list. They are not
+        PHI the LLM sees; a heard word that equals or sounds like one is masked, even on its
+        first mention and when STT garbles it ("Il-Sabot" for Ilsabet)."""
+        with self._lock:
+            self.watched += [(label, v) for v in values if v and v.strip()]
+
+    def session(self, session_id: str) -> Session:
+        with self._lock:
+            s = self._sessions.get(session_id)
+            if s is None:
+                s = self._sessions[session_id] = Session(self, session_id)
+            return s
+
+    def end_session(self, session_id: str) -> None:
+        """Drop the session and its vault (memory mode keeps tokens only for the call)."""
+        with self._lock:
+            self._sessions.pop(session_id, None)
+
+    def all_vault_values(self) -> list[str]:
+        with self._lock:
+            return [v for s in self._sessions.values() for v in s.vault.values()]
+
+    def scrub(self, text: str) -> str:
+        """One-way scrub for logs and traces: every known or detected value -> [LABEL].
+
+        Runs the same full check as the last check before the LLM (known values,
+        sound-alike names, the detector on the text with placeholders taken out),
+        again on its own output, until that check finds nothing (at most 3 passes).
+        """
+        with self._lock:
+            sessions = list(self._sessions.values())
+        for _ in range(3):
+            spans: list[tuple[int, int, str]] = []
+            bare = _blank(text)
+            for s in sessions:
+                spans += [(a, b, s.vault.label_of(t) or "PHI") for a, b, t in s.vault.find_known(bare)]
+                spans += [(a, b, lab) for a, b, (lab, _v) in s._watch_hits(bare)]
+            if not sessions:
+                spans += [(a, b, lab) for a, b, (lab, _v) in _watch_find(bare, self.watched)]
+            spans += [(sp.start, sp.end, sp.label) for sp in _bare_find(self.detector, text)]
+            text, labels = _replace(text, spans, lambda lab, _v: f"[{lab}]")
+            if not labels:
+                break
+        return text
+
+
+class Session:
+    def __init__(self, guard: PHIGuard, session_id: str):
+        self.guard = guard
+        self.id = session_id
+        self.vault = Vault()
+        self.last_agent_turn: str | None = None
+        self.watched: list[tuple[str, str]] = []
+        self.unsure: set[str] = set()
+
+    def watch(self, label: str, values: list[str]) -> None:
+        """Like PHIGuard.watch, for this session only (e.g. the record found by caller ID)."""
+        self.watched += [(label, v) for v in values if v and v.strip()]
+
+    def note_unsure(self, words) -> None:
+        """Words the STT was unsure of (low word confidence). A capitalised one that is not an
+        everyday word is masked as a NAME by the next masks: a garbled name is often unsure."""
+        self.unsure |= {w.strip(" ,.;:!?\"'") for w in words if w}
+
+    def _watch_hits(self, bare: str) -> list[tuple[int, int, tuple[str, str]]]:
+        return _watch_find(bare, self.guard.watched + self.watched)
+
+    def _unsure_spans(self, bare: str) -> list[tuple[int, int, str]]:
+        out = []
+        for w in self.unsure:
+            lw = w.lower()
+            if len(w) < 3 or not w[0].isupper() or not re.fullmatch(r"[A-Za-z][A-Za-z'\-]*", w) \
+                    or lw in fuzzy.COMMON or lw in fuzzy.STOP:
+                continue
+            for m in re.finditer(rf"(?<![A-Za-z]){re.escape(w)}(?![A-Za-z])", bare):
+                out.append((m.start(), m.end(), "NAME"))
+        return out
+
+    @property
+    def policy(self) -> Policy:
+        return self.guard.policy
+
+    # ---- LLM hop ----
+    def mask(self, text: str, previous_turn: str | None = None, hop: str = "llm") -> str:
+        """Replace PHI with stable tokens.
+
+        previous_turn is what the other speaker said just before. None means
+        "use the last agent turn seen"; "" means "no context" (system text,
+        agent text, tool output).
+        """
+        prev = previous_turn if previous_turn is not None else self.last_agent_turn
+        bare = _blank(text)  # tokens already in the text are never re-masked
+        spans = [(s.start, s.end, s.label) for s in self.guard.detector.find(bare, prev)]
+        spans += [(a, b, self.vault.label_of(t) or "PHI", t) for a, b, t in self.vault.find_known(bare)]
+        spans += [(a, b, lab, self.vault.token_for(lab, v)) for a, b, (lab, v) in self._watch_hits(bare)]
+        spans += self._unsure_spans(bare)
+        out, labels = _replace(text, spans, self.vault.token_for)
+        if labels:
+            self.guard.ledger.add(hop, "masked", labels=labels, session=self.id)
+        return out
+
+    def mask_known(self, text: str, hop: str = "llm") -> str:
+        """Mask only values the vault already knows (exact and sound-alike). Tokens already
+        in the text are left alone. Used after learn() found something the first mask missed."""
+        spans = [(a, b, self.vault.label_of(t) or "PHI", t) for a, b, t in self.vault.find_known(_blank(text))]
+        out, labels = _replace(text, spans, self.vault.token_for)
+        if labels:
+            self.guard.ledger.add(hop, "masked", labels=labels, session=self.id, reason="found by the final check")
+        return out
+
+    def note_agent_turn(self, text: str) -> None:
+        """Remember what the agent said, so the next caller answer has context."""
+        self.last_agent_turn = text
+
+    def assert_clean(self, text: str, engine: str, hop: str = "llm") -> None:
+        """Raise PHIBlocked if text still holds PHI and the engine may not have it."""
+        if self.policy.engine(engine).phi_allowed:
+            return
+        labels = self.learn(text)
+        if labels:
+            self.guard.ledger.add(hop, "blocked", engine=engine, labels=labels, reason="raw PHI to engine without phi_allowed", session=self.id)
+            raise PHIBlocked(hop, labels, f"engine {engine!r} is not allowed PHI")
+        self.guard.ledger.add(hop, "allowed", engine=engine, session=self.id)
+
+    def remember(self, label: str, value: str) -> str:
+        """Add a value this session should treat as known PHI, before anyone says it
+        (e.g. the record your own system looked up for this caller). Returns its token.
+        Known names then also match when STT garbles them."""
+        return self.vault.token_for(label, value)
+
+    def _raw_spans(self, text: str) -> list[tuple[int, int, str]]:
+        """The full check: known values (exact and sound-alike) and the detector,
+        on the text with tokens and placeholders blanked out."""
+        bare = _blank(text)
+        spans = [(a, b, self.vault.label_of(t) or "PHI") for a, b, t in self.vault.find_known(bare)]
+        spans += [(a, b, lab) for a, b, (lab, _v) in self._watch_hits(bare)]
+        spans += [(s.start, s.end, s.label) for s in self.guard.detector.find(bare)]
+        return spans
+
+    def _raw_labels(self, text: str) -> list[str]:
+        return [lab for _, _, lab in self._raw_spans(text)]
+
+    def learn(self, text: str) -> list[str]:
+        """Run the full check and keep every value it finds in the vault, so later
+        masks, logs and traces catch it too. Returns the labels found."""
+        bare = _blank(text)
+        labels = [self.vault.label_of(t) or "PHI" for _, _, t in self.vault.find_known(bare)]
+        for _a, _b, (lab, v) in self._watch_hits(bare):
+            labels.append(lab)
+            self.vault.token_for(lab, v)
+        for s in self.guard.detector.find(bare):
+            labels.append(s.label)
+            # keep only real text: a span may run over a blanked token ("Thank you [NAME_1]")
+            for part in re.split(r"\s{3,}", bare[s.start:s.end]):
+                part = part.strip(" ,.;:-\t\n")
+                if re.search(r"[A-Za-z0-9]", part):
+                    self.vault.token_for(s.label, part)
+        return labels
+
+    def unmask(self, text: str) -> str:
+        return self.vault.rehydrate(text)
+
+    # ---- TTS hop ----
+    def for_tts(self, text: str, engine: str) -> TTSRoute:
+        """Decide what a TTS engine gets for this LLM reply (which may hold tokens)."""
+        pol = self.policy
+        tokens = [m.group(0) for m in TOKEN.finditer(text) if self.vault.value_of(m.group(0))]
+        labels = [self.vault.label_of(t) for t in tokens]
+        raw = self._raw_labels(text)
+        e = pol.engine(engine)
+        if not tokens and not raw:
+            self.guard.ledger.add("tts", "allowed", engine=engine, session=self.id)
+            return TTSRoute(text, engine, "clean", [])
+        if e.phi_allowed:
+            self.guard.ledger.add("tts", "rehydrated", engine=engine, labels=labels + raw, session=self.id)
+            return TTSRoute(self.vault.rehydrate(text), engine, "allowed", labels + raw)
+        if pol.tts_on_phi == "route_local" and pol.local_tts:
+            self.guard.ledger.add("tts", "routed", engine=pol.local_tts, labels=labels + raw,
+                                  reason=f"{engine} not allowed PHI", session=self.id)
+            return TTSRoute(self.vault.rehydrate(text), pol.local_tts, "routed", labels + raw)
+        if raw:
+            text = self.mask(text, previous_turn="", hop="tts")
+        neutral = TOKEN.sub(lambda m: NEUTRAL.get(self.vault.label_of(m.group(0)) or "", "that detail"), text)
+        self.guard.ledger.add("tts", "blocked", engine=engine, labels=labels + raw,
+                              reason="PHI spoken as neutral words", session=self.id)
+        return TTSRoute(neutral, engine, "blocked", labels + raw)
+
+    # ---- tools ----
+    def tool_args(self, tool: str, args: dict[str, Any]) -> dict[str, Any]:
+        """Real values back only for labels this tool may get; raw PHI of other labels is blocked."""
+        cfg = self.policy.tools.get(tool)
+        allow = set(cfg.allow_phi) if cfg else set()
+        hop = f"tool:{tool}"
+        bad: list[str] = []
+        given: list[str] = []
+
+        def walk(v: Any) -> Any:
+            if isinstance(v, str):
+                bad.extend(lab for lab in self._raw_labels(v) if lab not in allow)
+                given.extend(self.vault.label_of(m.group(0)) for m in TOKEN.finditer(v)
+                             if self.vault.label_of(m.group(0)) in allow)
+                return self.vault.rehydrate(v, allow)
+            if isinstance(v, dict):
+                return {k: walk(x) for k, x in v.items()}
+            if isinstance(v, (list, tuple)):
+                return [walk(x) for x in v]
+            return v
+
+        out = walk(args)
+        if bad:
+            self.guard.ledger.add(hop, "blocked", labels=bad, reason="PHI label not in tool allowlist", session=self.id)
+            raise PHIBlocked(hop, bad, f"tool {tool!r} may not receive {sorted(set(bad))}")
+        self.guard.ledger.add(hop, "rehydrated" if given else "allowed", labels=given, session=self.id)
+        return out
+
+    def tool_result(self, tool: str, result: Any) -> Any:
+        """Mask what a tool returns before it goes back into the LLM context."""
+        if isinstance(result, str):
+            return self.mask(result, previous_turn="", hop=f"tool:{tool}:result")
+        if isinstance(result, dict):
+            return {k: self.tool_result(tool, v) for k, v in result.items()}
+        if isinstance(result, (list, tuple)):
+            return [self.tool_result(tool, v) for v in result]
+        return result
+
+
+def _replace(text: str, spans: list[tuple], make) -> tuple[str, list[str]]:
+    """Replace non-overlapping spans using make(label, value).
+
+    A span is (start, end, label) or (start, end, label, known_token). Longest
+    span wins; on a tie a value the vault already knows wins, so "Marisol"
+    said alone gets the same token as before.
+    """
+    norm = [(s[0], s[1], s[2], s[3] if len(s) > 3 else None) for s in spans]
+    norm.sort(key=lambda s: (s[0], -(s[1] - s[0]), s[3] is None))
+    keep: list[tuple[int, int, str, str | None]] = []
+    for s in norm:
+        if keep and s[0] < keep[-1][1]:
+            if s[1] > keep[-1][1]:
+                p = keep[-1]
+                keep[-1] = (p[0], s[1], p[2], None)
+            continue
+        keep.append(s)
+    out, last, labels = [], 0, []
+    for a, b, lab, tok in keep:
+        piece = text[a:b]
+        if TOKEN.fullmatch(piece.strip()):
+            continue
+        out.append(text[last:a])
+        out.append(tok if tok else make(lab, piece))
+        labels.append(lab)
+        last = b
+    out.append(text[last:])
+    return "".join(out), labels
+
+
+_PLACEHOLDER = re.compile(r"\[[A-Z][A-Z_]*(?:_\d+)?\]")
+
+
+def _blank(text: str) -> str:
+    """Tokens ([NAME_1]) and scrub placeholders ([NAME]) -> spaces of the same length."""
+    return _PLACEHOLDER.sub(lambda m: " " * len(m.group(0)), text)
+
+
+def _watch_find(text: str, watched: list[tuple[str, str]]) -> list[tuple[int, int, tuple[str, str]]]:
+    """Spans of text that equal or sound like a word of a watched value: (start, end, (label, value))."""
+    if not watched:
+        return []
+    words: dict[str, tuple[str, str]] = {}
+    for lab, v in watched:
+        for w in fuzzy.secret_words(v):
+            if w not in fuzzy.COMMON:
+                words.setdefault(w, (lab, v))
+    return fuzzy.find(text, words)
+
+
+def _bare_find(detector: Detector, text: str) -> list[Span]:
+    return detector.find(_blank(text))
+
+
+def contains_token(text: str) -> bool:
+    return bool(TOKEN.search(text))
+
+
+__all__ = ["PHIGuard", "Session", "PHIBlocked", "TTSRoute", "NEUTRAL", "Span", "contains_token"]

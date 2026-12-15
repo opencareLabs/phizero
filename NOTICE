@@ -3,3 +3,7 @@ Copyright 2026 opencareLabs
 
 This product includes software developed by opencareLabs.
 Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+src/phizero/data/common_en.txt is a list of lower-case words taken from the
+GPT-2 / Whisper byte-pair vocabulary (openai/gpt-2 and openai/whisper, MIT License,
+Copyright (c) OpenAI). It is rebuilt by tools/make_common_words.py.

@@ -1,0 +1,27 @@
+{
+ "calls": 15,
+ "turns": 65,
+ "llm_requests": 65,
+ "phi_values_planted": 18,
+ "phi_found_in_llm_requests": {
+  "exact": 0,
+  "fuzzy": 0
+ },
+ "phi_found_in_cloud_tts": {
+  "exact": 0,
+  "fuzzy": 0
+ },
+ "tts_sentences": {
+  "cloud-tts": 70,
+  "local-piper": 65
+ },
+ "blocked_llm_calls": 0,
+ "masked_before_llm": {
+  "NAME": 45,
+  "DOB": 20,
+  "MRN": 10,
+  "PHONE": 10,
+  "ADDRESS": 28,
+  "MEMBER_ID": 10
+ }
+}

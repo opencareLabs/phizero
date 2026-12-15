@@ -1,0 +1,37 @@
+# Demo policy: everything runs on one Docker --internal network, fake data only.
+version: 1
+detection:
+  language: en
+  spacy_model: en_core_web_lg   # full model; on a ~2 GB Docker use: run.ps1 -SpacyModel en_core_web_md
+  allow_words: ["Riverside Family Clinic", "Tuesday"]
+engines:
+  - name: local-whisper
+    kind: stt
+    phi_allowed: true
+    endpoint: inproc
+  - name: cloud-llm          # stub standing in for a hosted LLM: gets tokens only
+    kind: llm
+    endpoint: https://llm:8443/v1/chat
+    vendor: openai
+    settings: {zero_data_retention: true}
+    ca_file: /certs/ca.pem
+  - name: cloud-tts          # stub standing in for a hosted TTS: gets clean sentences only
+    kind: tts
+    endpoint: https://cloudtts:8443/tts
+    vendor: elevenlabs
+    settings: {enable_logging: false}
+    ca_file: /certs/ca.pem
+  - name: local-piper
+    kind: tts
+    phi_allowed: true
+    endpoint: inproc
+tts_on_phi: route_local
+local_tts: local-piper
+transit:
+  min_tls: "1.2"
+transcripts:
+  encrypt: true
+  key_env: PHIZERO_TRANSCRIPT_KEY
+  retention_days: 30
+export:
+  allowed_enums: [pass, fail, blocked, connected, allowed]
