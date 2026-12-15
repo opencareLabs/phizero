@@ -5,6 +5,7 @@
 <p align="center">
   <a href="https://github.com/opencareLabs/phizero/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/opencareLabs/phizero/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/opencareLabs/phizero"><img alt="OpenSSF Scorecard" src="https://api.scorecard.dev/projects/github.com/opencareLabs/phizero/badge"></a>
+  <a href="https://www.bestpractices.dev/projects/18215"><img alt="OpenSSF Best Practices" src="https://www.bestpractices.dev/projects/18215/badge"></a>
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-blue"></a>
   <a href="pyproject.toml"><img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-3776AB"></a>
   <a href="dotnet/README.md"><img alt=".NET 10" src="https://img.shields.io/badge/.NET-10-512BD4"></a>
@@ -315,7 +316,7 @@ where PHIZero does nothing, and says what stays the deployer's job.
 | [GDPR](docs/compliance/GDPR.md) | Art. 5, 9, 25, 28, 32, 35, 44+, pseudonymisation vs anonymisation |
 | [EU AI Act and EHDS](docs/compliance/EU-AI-ACT-EHDS.md) | Where PHIZero helps, where it does not, and the dates |
 | [Shared responsibility](docs/compliance/SHARED-RESPONSIBILITY.md) | What PHIZero covers vs what the deployer must do |
-| [OpenSSF Best Practices](docs/compliance/OPENSSF-BEST-PRACTICES.md) | Prepared badge answers (not registered yet) |
+| [OpenSSF Best Practices](docs/compliance/OPENSSF-BEST-PRACTICES.md) | Project 18215, in progress (97%) |
 
 Supply chain: CodeQL (Python, C#), OpenSSF Scorecard, dependency review on
 pull requests, CycloneDX SBOMs and a licence check on every pull request
