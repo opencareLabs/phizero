@@ -46,27 +46,31 @@ Speech engines must hear real words, so audio cannot be masked. PHIZero puts a
 different guard on each hop instead.
 
 ```mermaid
-flowchart LR
-  IN["Caller audio<br/>or text"] -->|"TLS 1.2+"| STT["STT"]
+flowchart TD
+  IN["Caller audio or text"] --> STT["STT"]
   STT --> TR["Transcript"]
-  TR --> MASK{{"Mask<br/>Marisol → [NAME_1]"}}
-  MASK -->|"tokens only"| AI["AI model<br/>any vendor"]
-  AI -. "tool call" .-> TG{{"Tool guard<br/>per-tool allow-list"}}
-  TG --> TOOLS["Tools"]
-  AI --> UN{{"Unmask + route"}}
-  UN -->|"clean sentence"| CTTS["Cloud TTS"]
-  UN -->|"sentence with PHI"| LTTS["Local TTS"]
-  EV["Eval results"] --> GATE{{"Scores-only gate"}} --> EXP["Export"]
-  TR -.-> SEAL{{"Mask + AES-256-GCM<br/>+ N-day delete"}} -.-> STORE[("Transcript store")]
-  MASK -.-> SCRUB{{"Log and trace scrub"}} -.-> LOGS[("Logs / traces")]
-  REP["Proof report:<br/>every hop, its lock,<br/>0 of N found"]
+  TR --> AI["AI model, any vendor"]
+  AI -->|"tool calls"| TOOLS["Tools"]
+  TOOLS -->|"reply, unmasked"| TTS["TTS"]
+  TTS --> EV["Evals"]
+  EV --> LS[("Logs, traces, transcript store")]
+
+  G0{{"Transit check: TLS 1.2+, no http/ws/plain RTP"}} -.- IN
+  G1{{"Engine allow-list: local or BAA/DPA only"}} -.- STT
+  G2{{"Mask: Marisol becomes NAME_1, tokens only"}} -.- AI
+  G3{{"Per-tool allow-list, results masked"}} -.- TOOLS
+  G4{{"Sentence with PHI goes to local TTS"}} -.- TTS
+  G5{{"Scores-only export gate"}} -.- EV
+  G6{{"Scrub logs and traces, seal transcripts AES-256-GCM, N-day delete"}} -.- LS
 
   classDef guard fill:#18B377,stroke:#0E7A50,color:#ffffff
-  class MASK,TG,UN,GATE,SEAL,SCRUB guard
+  class G0,G1,G2,G3,G4,G5,G6 guard
 ```
 
-Green hexagons are PHIZero. The STT engine itself must be local or a vendor
-under a signed BAA/DPA; the policy check fails any other STT engine.
+Each green hexagon is the PHIZero guard on that step. At the end of a run,
+the proof report lists every hop, its lock, and how many known values were
+found (0 of N). The STT engine itself hears real words, so it must be local or
+a vendor under a signed BAA/DPA; the policy check fails any other STT engine.
 
 ## Proof from the demo runs
 
