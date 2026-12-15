@@ -14,8 +14,10 @@ jobs:
     env:
       PHIZERO_TEST_SPACY_MODEL: en_core_web_md  # the smaller spaCy model; CPU only, fake data only
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
           cache: pip
@@ -38,11 +40,13 @@ jobs:
       PHIZERO_NER_MODEL: ${{ github.workspace }}/dotnet/models/bert-base-NER
       NER_REV: 8e892123e8b7c2c0c2bd1dcb598b7d244c4e53aa  # Xenova/bert-base-NER (MIT), pinned
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: "10.0.x"
-      - uses: actions/cache@v6
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: dotnet/models/bert-base-NER
           key: ner-${{ env.NER_REV }}
