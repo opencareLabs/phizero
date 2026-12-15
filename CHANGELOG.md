@@ -18,6 +18,11 @@ Nothing has been published to PyPI or NuGet yet.
 - Contractions ("I'm", "That's") are never unsure-word names, in both packages.
 - `settings: {self_hosted: true}` marks a PHI service you run yourself.
 - CI: a `dotnet` job (build, xUnit, pack; not published).
+- Compliance docs in `docs/compliance/` (HIPAA, GDPR, EU AI Act and EHDS, shared responsibility, OpenSSF Best
+  Practices answers). They map rules to code and tests; PHIZero is not certified and these are not legal advice.
+- Supply chain: CodeQL (Python, C#), OpenSSF Scorecard, dependency review, CycloneDX SBOMs and a licence gate
+  (`tools/sbom.sh`, `tools/license_check.py`), a tag-only release workflow with signed build provenance and a draft
+  GitHub Release (no PyPI or NuGet publish). All Actions pinned to commit SHAs.
 - README rewrite, code of conduct, issue and PR templates, CODEOWNERS, SUPPORT.md, Dependabot, this changelog.
 - .NET demo: `demo-dotnet\run.ps1 -Chat sk` sends the agent's model calls through Semantic Kernel with the
   PHIZero kernel filters, against the real local model. See [V0.4-REPORT.md](V0.4-REPORT.md).

@@ -16,3 +16,5 @@ demo-dotnet/certs/
 *.nupkg
 demo-dotnet/build/
 examples/*/runs/
+.sbom/
+out/
