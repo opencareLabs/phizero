@@ -14,7 +14,7 @@ jobs:
     env:
       PHIZERO_TEST_SPACY_MODEL: en_core_web_md  # the smaller spaCy model; CPU only, fake data only
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
@@ -38,7 +38,7 @@ jobs:
       PHIZERO_NER_MODEL: ${{ github.workspace }}/dotnet/models/bert-base-NER
       NER_REV: 8e892123e8b7c2c0c2bd1dcb598b7d244c4e53aa  # Xenova/bert-base-NER (MIT), pinned
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: "10.0.x"
