@@ -1,9 +1,7 @@
 # OpenSSF Best Practices badge: prepared answers ("passing" level)
 
-**Status: not registered.** Registering at
-[bestpractices.dev](https://www.bestpractices.dev/en/projects/new) needs the
-owner's GitHub sign-in, so it waits on the maintainer. The answers below are
-ready to paste. Criteria list:
+**Status: registered as [project 18215](https://www.bestpractices.dev/projects/18215), 97% on 16 Dec 2026, 2 owner questions pending.**
+The answers below are the ones entered. Criteria list:
 [OpenSSF Best Practices, passing criteria](https://www.bestpractices.dev/en/criteria/0).
 
 Answers marked **Owner to confirm** are about the people, not the code, and
