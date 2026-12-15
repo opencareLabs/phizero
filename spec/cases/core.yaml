@@ -10,6 +10,20 @@ cases:
         expect: "[MRN_1]."
         labels: [MRN]
 
+  - id: question-for-several-items
+    about: >
+      A model asked for three items at once (examples/dotnet-azure-chat). The answer is not masked
+      whole as the first item asked; each value keeps its own label.
+    steps:
+      - agent_turn: Could you please provide your full name, date of birth, and record number?
+      - mask: My name is Marisol Quentaro.
+        expect: My name is [NAME_1].
+      - agent_turn: Could you please provide your full name, date of birth, and record number?
+      - mask: Also text me a reminder at 555-301-6613.
+        present: [Also text me a reminder at]
+        labels: [PHONE]
+        no_leak: ["555-301-6613"]
+
   - id: harmless-context-kept
     steps:
       - agent_turn: What would you like to know?

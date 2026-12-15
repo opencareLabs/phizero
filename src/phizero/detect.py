@@ -100,15 +100,22 @@ def _analyzer(language: str, model: str) -> AnalyzerEngine:
 
 
 def expected_label(previous_turn: str | None) -> str | None:
-    """Label the answer will carry, judged from what the other speaker just asked."""
+    """Label the answer will carry, judged from what the other speaker just asked.
+
+    A question that asks for more than one item ("your full name, date of birth and record
+    number") gives no single label: the answer may hold any of them.
+    """
     if not previous_turn:
         return None
     # Look at the last question only: "Thanks. And your phone number?"
     tail = previous_turn.strip()[-160:]
+    expected = None
     for rx, label in ASK:
         if rx.search(tail):
-            return label
-    return None
+            if expected is not None and expected != label:
+                return None
+            expected = label
+    return expected
 
 
 def _digits(s: str) -> int:
