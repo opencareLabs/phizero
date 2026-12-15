@@ -15,3 +15,4 @@ demo-dotnet/runs/
 demo-dotnet/certs/
 *.nupkg
 demo-dotnet/build/
+examples/*/runs/

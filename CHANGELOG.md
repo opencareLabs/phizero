@@ -19,6 +19,24 @@ Nothing has been published to PyPI or NuGet yet.
 - `settings: {self_hosted: true}` marks a PHI service you run yourself.
 - CI: a `dotnet` job (build, xUnit, pack; not published).
 - README rewrite, code of conduct, issue and PR templates, CODEOWNERS, SUPPORT.md, Dependabot, this changelog.
+- .NET demo: `demo-dotnet\run.ps1 -Chat sk` sends the agent's model calls through Semantic Kernel with the
+  PHIZero kernel filters, against the real local model. See [V0.4-REPORT.md](V0.4-REPORT.md).
+- `tools/nuget-local-smoke.ps1`: packs the library, installs it from a local folder feed into a fresh console
+  app and runs a smoke test (nothing is published).
+- `examples/pipecat-clinic-bot`: Pipecat voice bot with PHIZero on the model and TTS hops; local engines only.
+- `examples/dotnet-azure-chat`: Microsoft.Extensions.AI chat app with tool calls, shaped for Azure OpenAI
+  (placeholders only), run against a local model.
+
+### Fixed
+- .NET Semantic Kernel filter: a chat prompt (`<message role="...">`) is now masked one message at a time,
+  with the assistant's question as context for the user's answer. Before, a spoken record number
+  ("four four seven, two nine one" after "your record number?") lost its label and was not masked.
+  HTML-encoded values (`O&#39;Callaghan`) are decoded before masking. 5 new xUnit tests.
+- A question that asks for several items at once ("your full name, date of birth, and record number?")
+  no longer labels the whole answer as the first item. Before, "My name is X." became `My name is [DOB_1].`
+  and "Also text me a reminder at 555-..." was masked whole, so the model could not use the tokens.
+  Fixed in both packages; new shared case `question-for-several-items`.
+- `PHIZero.Cli` tool package drops ONNX Runtime's iOS and Android files and `.lib` files: 183 MB to 54 MB.
 
 ## [0.3.0] - 2026-12-15
 
