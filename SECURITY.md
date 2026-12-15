@@ -3,9 +3,10 @@
 ## Report a problem privately
 
 Please do not open a public issue for a security bug or for a way PHI can get
-past PHIZero. Use GitHub's private report instead:
+past PHIZero. Use GitHub's private vulnerability reporting instead:
 **Security** tab -> **Report a vulnerability**
 ([link](https://github.com/opencareLabs/phizero/security/advisories/new)).
+Only you and the maintainers can see the report.
 
 Say what you ran, what leaked or what broke, and the smallest input that shows
 it. Use fake data only. Never send real patient data, real names, real phone
@@ -27,7 +28,14 @@ Please open a normal issue for it, with fake data.
 
 ## Supported versions
 
-Only the latest release line (0.3.x) gets fixes. PHIZero is alpha software.
+| Package | Supported |
+|---|---|
+| Python `phizero` 0.3.x | yes |
+| .NET `PHIZero` 0.1.x | yes |
+| anything older | no |
+
+PHIZero is alpha software. Neither package is on PyPI or NuGet yet; fixes land
+on `main`.
 
 ## Not a guarantee
 
