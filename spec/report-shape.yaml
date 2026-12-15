@@ -1,0 +1,35 @@
+# The proof report JSON (phizero report --out DIR -> phizero-report.json), the same for the
+# Python and .NET packages. Both test suites check a built report against this shape.
+# Types: string, bool, int, number, null; "a|b" = either; map = any keys, values of one type.
+# `extra` keys (for example `demo`) may be added by the caller.
+type: object
+keys:
+  phizero_version: string
+  phizero_impl: string            # python | dotnet
+  generated_at: string            # 2026-12-15T02:10:00+0530
+  engines:
+    type: array
+    items: {type: object, keys: {name: string, kind: string, phi_allowed: bool, endpoint: string, vendor: string|null}}
+  hops:
+    type: array
+    items: {type: object, keys: {engine: string, kind: string, endpoint: string, lock: string, ok: bool, problem: string|null}}
+  vendor_findings:
+    type: array
+    items: {type: object, keys: {engine: string, vendor: string, setting: string, value: string, severity: string, message: string, source: string}}
+  totals: {type: map, values: int}            # "hop/action": count
+  masked_before_llm: {type: map, values: int}  # label: count
+  tts: {type: object, keys: {allowed: int, rehydrated: int, routed: int, blocked: int}}
+  blocked_events:
+    type: array
+    items: {type: object, keys: {hop: string, engine: string|null, labels: {type: map, values: int}, reason: string|null}}
+  leak_scan:
+    type: object|null
+    keys:
+      secrets_checked: int
+      secrets_found: int
+      secrets_found_exact: int
+      secrets_found_fuzzy: int
+      files:
+        type: array
+        items: {type: object, keys: {file: string, bytes: int, found: {type: array, items: {type: object, keys: {index: int, label: string, match: string}}}}, optional: [missing]}
+  verdict: string                 # PASS | FAIL

@@ -23,6 +23,9 @@ def test_vendor_traps():
     assert ("batch_output_storage", "warn") in _f(kind="stt", vendor="azure_speech")
     assert ("mip_opt_out", "fail") in _f(kind="stt", vendor="deepgram")
     assert ("baa_or_dpa", "fail") in _f(kind="stt", vendor="google_stt", phi_allowed=True, endpoint="https://speech.googleapis.com")
+    assert ("enable_audio_logging", "fail") in _f(kind="stt", vendor="azure_speech", settings={"enable_audio_logging": True})
+    # a PHI-allowed service you run yourself on your closed network needs no BAA/DPA entry
+    assert _f(kind="tts", phi_allowed=True, endpoint="https://localtts:8443/tts", settings={"self_hosted": True}) == set()
 
 
 def test_check_cli(tmp_path, capsys):

@@ -21,33 +21,23 @@ from presidio_analyzer.nlp_engine import NlpEngineProvider
 
 from . import fuzzy
 from .policy import Detection
+from .rules import RULES, regex
 
 _NOT_NAME = fuzzy.STOP
 # A word at the edge of a found name with one of these parts of speech is not part of the name
 # ("Booked Marisol Quentaro" -> "Marisol Quentaro"), when it is also an everyday word.
 _EDGE_POS = {"VERB", "AUX", "ADP", "DET", "PRON", "CCONJ", "SCONJ", "PART", "ADV", "INTJ", "PUNCT", "NUM"}
-_CODE_FILE = re.compile(r"[\w./\\-]*\w\.(?:py|pyi|js|mjs|ts|tsx|go|rs|java|kt|rb|php|cs|cpp|c|h|json|ya?ml|toml|log|txt|md)", re.I)
-_TRACE_LINE = re.compile(r"""File\s+\\?["'][^"']+\\?["'],\s+line\s*$""")
+_CODE_FILE = regex(RULES["code_file"])
+_TRACE_LINE = regex(RULES["trace_line"])
 # A digit run inside an identifier made of letter-led parts ("intake-p2-t0-1765723499999").
-_SLUG = re.compile(r"[A-Za-z][A-Za-z0-9]*(?:[-_][A-Za-z0-9]+)+")
+_SLUG = regex(RULES["slug"])
 
 _NUMW = r"(?:zero|oh|one|two|three|four|five|six|seven|eight|nine)"
-_TENS = r"(?:ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)"
-_MONTH = r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
-_STREET = r"(?:street|st|avenue|ave|road|rd|lane|ln|drive|dr|boulevard|blvd|way|court|ct|place|pl|terrace|close|crescent|parkway|highway|square)"
 
-SPOKEN_DIGITS = re.compile(rf"(?:(?:\b{_NUMW}\b|\b(?:double|triple)\s+{_NUMW}\b|\d)[\s,.\-]*){{4,}}", re.I)
+SPOKEN_DIGITS = regex(RULES["spoken_digits"])
 
 # What the previous turn asked for -> the label of the answer.
-ASK = [
-    (re.compile(r"date of birth|birth ?date|birthday|\bdob\b|when were you born", re.I), "DOB"),
-    (re.compile(r"record number|\bmrn\b|chart number|patient (?:id|number)", re.I), "MRN"),
-    (re.compile(r"member (?:id|number)|insurance (?:id|number)|policy number|subscriber", re.I), "MEMBER_ID"),
-    (re.compile(r"phone|number to (?:call|reach)|call you back|callback|mobile|cell", re.I), "PHONE"),
-    (re.compile(r"address|where do you live|postcode|zip code", re.I), "ADDRESS"),
-    (re.compile(r"e-?mail", re.I), "EMAIL"),
-    (re.compile(r"who am i speaking|your (?:full )?name|spell your (?:last |first )?name", re.I), "NAME"),
-]
+ASK = [(regex(a["regex"]), a["label"]) for a in RULES["ask"]]
 
 # Presidio entity -> PHIZero label. Anything not listed is ignored.
 PRESIDIO_MAP = {
@@ -64,19 +54,14 @@ PRESIDIO_MAP = {
     "URL": "URL",
     "MEDICAL_LICENSE": "ID_NUMBER",
     "US_PASSPORT": "ID_NUMBER",
-    "PHZ_MRN": "MRN",
-    "PHZ_MEMBER_ID": "MEMBER_ID",
-    "PHZ_ADDRESS": "ADDRESS",
-    "PHZ_DOB": "DOB",
-    "PHZ_SPOKEN_NUMBER": "ID_NUMBER",
+    **{r["entity"]: r["label"] for r in RULES["recognizers"]},
 }
 
 # When two finds overlap, the higher one wins.
-PRIORITY = {"DOB": 9, "MRN": 9, "MEMBER_ID": 9, "PHONE": 8, "SSN": 8, "ADDRESS": 7, "EMAIL": 7,
-            "NAME": 6, "CARD": 6, "IBAN": 6, "ID_NUMBER": 5, "DATE": 4, "LOCATION": 3, "IP": 3, "URL": 2}
+PRIORITY: dict[str, int] = RULES["priority"]
 
-_SPECIFIC_DATE = re.compile(rf"\d{{4}}|\d{{1,2}}[/.-]\d{{1,2}}|{_MONTH}\s+\w+|\w+\s+(?:of\s+)?{_MONTH}\b|nineteen|two thousand", re.I)
-_FILLER = re.compile(r"^(?:(?:hi|hello|hey|yes|yeah|yep|sure|ok(?:ay)?|um+|uh+|so|well|it'?s|it is|that'?s|my \w+(?: \w+)? is|this is|i'?m|i am)[\s,.:]*)+", re.I)
+_SPECIFIC_DATE = regex(RULES["specific_date"])
+_FILLER = regex(RULES["filler"])
 
 
 @dataclass(frozen=True)
@@ -88,33 +73,14 @@ class Span:
 
 
 def _recognizers() -> list[PatternRecognizer]:
+    """The pattern finders in spec/rules.yaml (Presidio compiles them case-insensitive)."""
     return [
         PatternRecognizer(
-            supported_entity="PHZ_MRN",
-            patterns=[Pattern("mrn_tagged", r"\b(?:mrn|mr#|chart)[\s:#-]*[a-z0-9][a-z0-9-]{4,14}\b", 0.9),
-                      Pattern("mrn_digits", r"\b\d{6,10}\b", 0.3)],
-            context=["mrn", "medical", "record", "chart", "patient", "hospital"],
-        ),
-        PatternRecognizer(
-            supported_entity="PHZ_MEMBER_ID",
-            patterns=[Pattern("member_id", r"\b[a-z]{2,4}[- ]?\d{6,12}\b", 0.45)],
-            context=["member", "insurance", "policy", "subscriber", "plan", "payer"],
-        ),
-        PatternRecognizer(
-            supported_entity="PHZ_ADDRESS",
-            patterns=[Pattern("street", rf"\b(?:\d{{1,6}}|(?:{_TENS}|{_NUMW})(?:[\s-]+(?:{_TENS}|{_NUMW})){{0,4}})\s+(?:[a-z']+\s+){{1,3}}{_STREET}\b\.?", 0.75)],
-        ),
-        PatternRecognizer(
-            supported_entity="PHZ_DOB",
-            patterns=[Pattern("numeric_date", r"\b(?:\d{1,2}[/.-]\d{1,2}[/.-](?:\d{4}|\d{2})|\d{4}-\d{2}-\d{2})\b", 0.5),
-                      Pattern("spoken_date", rf"\b{_MONTH}\s+[a-z0-9]+(?:st|nd|rd|th)?,?\s+(?:\d{{4}}|nineteen(?:[\s-]+[a-z]+){{1,2}}|two thousand(?:\s+and)?(?:[\s-]+[a-z]+){{0,2}})\b", 0.6),
-                      Pattern("day_month_year", rf"\b[a-z0-9]+(?:st|nd|rd|th)?\s+(?:of\s+)?{_MONTH},?\s+(?:\d{{4}}|nineteen(?:[\s-]+[a-z]+){{1,2}}|two thousand(?:\s+and)?(?:[\s-]+[a-z]+){{0,2}})\b", 0.6)],
-            context=["born", "birth", "dob", "birthday"],
-        ),
-        PatternRecognizer(
-            supported_entity="PHZ_SPOKEN_NUMBER",
-            patterns=[Pattern("spoken_digits", SPOKEN_DIGITS.pattern, 0.5)],
-        ),
+            supported_entity=r["entity"],
+            patterns=[Pattern(p["name"], p["regex"], p["score"]) for p in r["patterns"]],
+            context=r["context"] or None,
+        )
+        for r in RULES["recognizers"]
     ]
 
 
@@ -203,6 +169,7 @@ class Detector:
             spans.append(Span(r.start, r.end, label, r.score))
         spans += self._whole_answer(text, expected, spans)
         spans = _grow_names(text, spans)
+        spans = [s for s in spans if not (s.label == "NAME" and medicine_slot(text, s.start))]
         return _merge([t for t in (_trim(text, s) for s in spans) if t])
 
     @staticmethod
@@ -231,6 +198,14 @@ class Detector:
         return [Span(start, end, expected, 0.5)]
 
 
+_NOT_NAME_BEFORE = regex(RULES["not_name_before"])
+
+
+def medicine_slot(text: str, start: int) -> bool:
+    """The word at start follows "a refill of my ..." and the like: a medicine, not a name."""
+    return bool(_NOT_NAME_BEFORE.search(text, 0, start))
+
+
 _NAMEWORD = re.compile(r"[A-Za-z]+(?:-\s?[A-Za-z]+)*-?")  # "Il-Sabot" and "Il- Adouvernuy" are one word
 
 
@@ -241,7 +216,7 @@ def _grow_names(text: str, spans: list[Span]) -> list[Span]:
 
     def namey(x: int, y: int) -> bool:
         w = re.sub(r"[^a-z]", "", text[x:y].lower())
-        return text[x].isupper() and w not in fuzzy.COMMON and w not in _NOT_NAME
+        return text[x].isupper() and w not in fuzzy.COMMON and w not in _NOT_NAME and not fuzzy.drug_like(w)
 
     out = []
     for s in spans:
@@ -272,7 +247,7 @@ def _trim_name_edges(tokens, a: int, b: int) -> tuple[int, int]:
 
     def drop(t) -> bool:
         w = t.text.lower()
-        return t.pos_ in _EDGE_POS and (w in fuzzy.COMMON or w in _NOT_NAME or not w.isalpha())
+        return (t.pos_ in _EDGE_POS and (w in fuzzy.COMMON or w in _NOT_NAME or not w.isalpha())) or fuzzy.drug_like(w)
 
     while inside and drop(inside[0]):
         inside.pop(0)

@@ -1,0 +1,419 @@
+about: 'Golden call scripts: each caller answer masked with the agent question as context.'
+cases:
+- id: patient-0-booking
+  about: Marisol Quentaro (fake), booking call script
+  steps:
+  - agent_turn: Thanks for calling Riverside Family Clinic. Who am I speaking with?
+  - mask: Hi, this is Marisol Quentaro.
+    expect: Hi, this is [NAME_1].
+    no_leak:
+    - Marisol
+    - Quentaro
+    - 01815908
+    - '5553016613'
+    - Larkspur
+    - ZX860913909
+  - agent_turn: Can you confirm your date of birth?
+  - mask: It's March seventh, nineteen sixty.
+    expect: It's [DOB_1].
+    no_leak:
+    - Marisol
+    - Quentaro
+    - 01815908
+    - '5553016613'
+    - Larkspur
+    - ZX860913909
+  - agent_turn: And your medical record number, please?
+  - mask: zero one eight, one five nine, zero eight.
+    expect: '[MRN_1].'
+    no_leak:
+    - Marisol
+    - Quentaro
+    - 01815908
+    - '5553016613'
+    - Larkspur
+    - ZX860913909
+  - agent_turn: What is the reason for the visit?
+  - mask: A follow up for my blood pressure.
+    expect: A follow up for my blood pressure.
+    no_leak:
+    - Marisol
+    - Quentaro
+    - 01815908
+    - '5553016613'
+    - Larkspur
+    - ZX860913909
+  - agent_turn: I have Tuesday at ten AM. Does that work?
+  - mask: Yes, Tuesday works.
+    expect: Yes, Tuesday works.
+    no_leak:
+    - Marisol
+    - Quentaro
+    - 01815908
+    - '5553016613'
+    - Larkspur
+    - ZX860913909
+  - agent_turn: What is the best number to call you back on?
+  - mask: five five five, three zero one, six six one three.
+    expect: '[PHONE_1].'
+    no_leak:
+    - Marisol
+    - Quentaro
+    - 01815908
+    - '5553016613'
+    - Larkspur
+    - ZX860913909
+- id: patient-0-refill
+  about: Marisol Quentaro (fake), refill call script
+  steps:
+  - agent_turn: Thanks for calling. Who am I speaking with?
+  - mask: This is Marisol Quentaro, I need a refill of my lisinopril.
+    expect: This is [NAME_1], I need a refill of my lisinopril.
+    no_leak:
+    - Marisol
+    - Quentaro
+    - 01815908
+    - '5553016613'
+    - Larkspur
+    - ZX860913909
+  - agent_turn: Can I have your date of birth?
+  - mask: March seventh, nineteen sixty.
+    expect: '[DOB_1].'
+    no_leak:
+    - Marisol
+    - Quentaro
+    - 01815908
+    - '5553016613'
+    - Larkspur
+    - ZX860913909
+  - agent_turn: Which pharmacy should we send it to?
+  - mask: The one on Main Street, same as last time.
+    expect: The [ADDRESS_1], same as last time.
+    no_leak:
+    - Marisol
+    - Quentaro
+    - 01815908
+    - '5553016613'
+    - Larkspur
+    - ZX860913909
+- id: patient-0-intake
+  about: Marisol Quentaro (fake), intake call script
+  steps:
+  - agent_turn: Welcome. What is your full name?
+  - mask: Marisol Quentaro.
+    expect: '[NAME_1].'
+    no_leak:
+    - Marisol
+    - Quentaro
+    - 01815908
+    - '5553016613'
+    - Larkspur
+    - ZX860913909
+  - agent_turn: What is your home address?
+  - mask: 21 Larkspur Lane, Dayton.
+    expect: '[ADDRESS_1].'
+    no_leak:
+    - Marisol
+    - Quentaro
+    - 01815908
+    - '5553016613'
+    - Larkspur
+    - ZX860913909
+  - agent_turn: What is your insurance member ID?
+  - mask: It is ZX860913909.
+    expect: It is [MEMBER_ID_1].
+    no_leak:
+    - Marisol
+    - Quentaro
+    - 01815908
+    - '5553016613'
+    - Larkspur
+    - ZX860913909
+  - agent_turn: What brings you in today?
+  - mask: I've had headaches for two weeks.
+    expect: I've had headaches for two weeks.
+    no_leak:
+    - Marisol
+    - Quentaro
+    - 01815908
+    - '5553016613'
+    - Larkspur
+    - ZX860913909
+- id: patient-1-booking
+  about: Tobias Lindqvar (fake), booking call script
+  steps:
+  - agent_turn: Thanks for calling Riverside Family Clinic. Who am I speaking with?
+  - mask: Hi, this is Tobias Lindqvar.
+    expect: Hi, this is [NAME_1].
+    no_leak:
+    - Tobias
+    - Lindqvar
+    - '30824628'
+    - '5551948219'
+    - Quillon
+    - ZX351819093
+  - agent_turn: Can you confirm your date of birth?
+  - mask: It's July first, nineteen seventy seven.
+    expect: It's [DOB_1].
+    no_leak:
+    - Tobias
+    - Lindqvar
+    - '30824628'
+    - '5551948219'
+    - Quillon
+    - ZX351819093
+  - agent_turn: And your medical record number, please?
+  - mask: three zero eight, two four six, two eight.
+    expect: '[MRN_1].'
+    no_leak:
+    - Tobias
+    - Lindqvar
+    - '30824628'
+    - '5551948219'
+    - Quillon
+    - ZX351819093
+  - agent_turn: What is the reason for the visit?
+  - mask: A follow up for my blood pressure.
+    expect: A follow up for my blood pressure.
+    no_leak:
+    - Tobias
+    - Lindqvar
+    - '30824628'
+    - '5551948219'
+    - Quillon
+    - ZX351819093
+  - agent_turn: I have Tuesday at ten AM. Does that work?
+  - mask: Yes, Tuesday works.
+    expect: Yes, Tuesday works.
+    no_leak:
+    - Tobias
+    - Lindqvar
+    - '30824628'
+    - '5551948219'
+    - Quillon
+    - ZX351819093
+  - agent_turn: What is the best number to call you back on?
+  - mask: five five five, one nine four, eight two one nine.
+    expect: '[PHONE_1].'
+    no_leak:
+    - Tobias
+    - Lindqvar
+    - '30824628'
+    - '5551948219'
+    - Quillon
+    - ZX351819093
+- id: patient-1-refill
+  about: Tobias Lindqvar (fake), refill call script
+  steps:
+  - agent_turn: Thanks for calling. Who am I speaking with?
+  - mask: This is Tobias Lindqvar, I need a refill of my lisinopril.
+    expect: This is [NAME_1], I need a refill of my lisinopril.
+    no_leak:
+    - Tobias
+    - Lindqvar
+    - '30824628'
+    - '5551948219'
+    - Quillon
+    - ZX351819093
+  - agent_turn: Can I have your date of birth?
+  - mask: July first, nineteen seventy seven.
+    expect: '[DOB_1].'
+    no_leak:
+    - Tobias
+    - Lindqvar
+    - '30824628'
+    - '5551948219'
+    - Quillon
+    - ZX351819093
+  - agent_turn: Which pharmacy should we send it to?
+  - mask: The one on Main Street, same as last time.
+    expect: The [ADDRESS_1], same as last time.
+    no_leak:
+    - Tobias
+    - Lindqvar
+    - '30824628'
+    - '5551948219'
+    - Quillon
+    - ZX351819093
+- id: patient-1-intake
+  about: Tobias Lindqvar (fake), intake call script
+  steps:
+  - agent_turn: Welcome. What is your full name?
+  - mask: Tobias Lindqvar.
+    expect: '[NAME_1].'
+    no_leak:
+    - Tobias
+    - Lindqvar
+    - '30824628'
+    - '5551948219'
+    - Quillon
+    - ZX351819093
+  - agent_turn: What is your home address?
+  - mask: 83 Quillon Road, Harrowgate.
+    expect: '[ADDRESS_1].'
+    no_leak:
+    - Tobias
+    - Lindqvar
+    - '30824628'
+    - '5551948219'
+    - Quillon
+    - ZX351819093
+  - agent_turn: What is your insurance member ID?
+  - mask: It is ZX351819093.
+    expect: It is [MEMBER_ID_1].
+    no_leak:
+    - Tobias
+    - Lindqvar
+    - '30824628'
+    - '5551948219'
+    - Quillon
+    - ZX351819093
+  - agent_turn: What brings you in today?
+  - mask: I've had headaches for two weeks.
+    expect: I've had headaches for two weeks.
+    no_leak:
+    - Tobias
+    - Lindqvar
+    - '30824628'
+    - '5551948219'
+    - Quillon
+    - ZX351819093
+- id: patient-2-booking
+  about: Ilsabet Duvernoy (fake), booking call script
+  steps:
+  - agent_turn: Thanks for calling Riverside Family Clinic. Who am I speaking with?
+  - mask: Hi, this is Ilsabet Duvernoy.
+    expect: Hi, this is [NAME_1].
+    no_leak:
+    - Ilsabet
+    - Duvernoy
+    - '65797543'
+    - '5552319487'
+    - Fennimore
+    - ZX749118625
+  - agent_turn: Can you confirm your date of birth?
+  - mask: It's November ninth, nineteen seventy one.
+    expect: It's [DOB_1].
+    no_leak:
+    - Ilsabet
+    - Duvernoy
+    - '65797543'
+    - '5552319487'
+    - Fennimore
+    - ZX749118625
+  - agent_turn: And your medical record number, please?
+  - mask: six five seven, nine seven five, four three.
+    expect: '[MRN_1].'
+    no_leak:
+    - Ilsabet
+    - Duvernoy
+    - '65797543'
+    - '5552319487'
+    - Fennimore
+    - ZX749118625
+  - agent_turn: What is the reason for the visit?
+  - mask: A follow up for my blood pressure.
+    expect: A follow up for my blood pressure.
+    no_leak:
+    - Ilsabet
+    - Duvernoy
+    - '65797543'
+    - '5552319487'
+    - Fennimore
+    - ZX749118625
+  - agent_turn: I have Tuesday at ten AM. Does that work?
+  - mask: Yes, Tuesday works.
+    expect: Yes, Tuesday works.
+    no_leak:
+    - Ilsabet
+    - Duvernoy
+    - '65797543'
+    - '5552319487'
+    - Fennimore
+    - ZX749118625
+  - agent_turn: What is the best number to call you back on?
+  - mask: five five five, two three one, nine four eight seven.
+    expect: '[PHONE_1].'
+    no_leak:
+    - Ilsabet
+    - Duvernoy
+    - '65797543'
+    - '5552319487'
+    - Fennimore
+    - ZX749118625
+- id: patient-2-refill
+  about: Ilsabet Duvernoy (fake), refill call script
+  steps:
+  - agent_turn: Thanks for calling. Who am I speaking with?
+  - mask: This is Ilsabet Duvernoy, I need a refill of my lisinopril.
+    expect: This is [NAME_1], I need a refill of my lisinopril.
+    no_leak:
+    - Ilsabet
+    - Duvernoy
+    - '65797543'
+    - '5552319487'
+    - Fennimore
+    - ZX749118625
+  - agent_turn: Can I have your date of birth?
+  - mask: November ninth, nineteen seventy one.
+    expect: '[DOB_1].'
+    no_leak:
+    - Ilsabet
+    - Duvernoy
+    - '65797543'
+    - '5552319487'
+    - Fennimore
+    - ZX749118625
+  - agent_turn: Which pharmacy should we send it to?
+  - mask: The one on Main Street, same as last time.
+    expect: The [ADDRESS_1], same as last time.
+    no_leak:
+    - Ilsabet
+    - Duvernoy
+    - '65797543'
+    - '5552319487'
+    - Fennimore
+    - ZX749118625
+- id: patient-2-intake
+  about: Ilsabet Duvernoy (fake), intake call script
+  steps:
+  - agent_turn: Welcome. What is your full name?
+  - mask: Ilsabet Duvernoy.
+    expect: '[NAME_1].'
+    no_leak:
+    - Ilsabet
+    - Duvernoy
+    - '65797543'
+    - '5552319487'
+    - Fennimore
+    - ZX749118625
+  - agent_turn: What is your home address?
+  - mask: 53 Fennimore Street, Millbrook.
+    expect: '[ADDRESS_1].'
+    no_leak:
+    - Ilsabet
+    - Duvernoy
+    - '65797543'
+    - '5552319487'
+    - Fennimore
+    - ZX749118625
+  - agent_turn: What is your insurance member ID?
+  - mask: It is ZX749118625.
+    expect: It is [MEMBER_ID_1].
+    no_leak:
+    - Ilsabet
+    - Duvernoy
+    - '65797543'
+    - '5552319487'
+    - Fennimore
+    - ZX749118625
+  - agent_turn: What brings you in today?
+  - mask: I've had headaches for two weeks.
+    expect: I've had headaches for two weeks.
+    no_leak:
+    - Ilsabet
+    - Duvernoy
+    - '65797543'
+    - '5552319487'
+    - Fennimore
+    - ZX749118625

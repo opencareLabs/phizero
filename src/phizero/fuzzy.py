@@ -22,24 +22,30 @@ from pathlib import Path
 import jellyfish
 from rapidfuzz import fuzz, process
 
-HIGH = 85.0
-LOW = 75.0
-MIN_LEN = 4
+from .rules import RULES
+
+_F = RULES["fuzzy"]
+HIGH = float(_F["high"])
+LOW = float(_F["low"])
+MIN_LEN = int(_F["min_len"])
 _VOWELS = "aeiou"
 _WORD = re.compile(r"[A-Za-z]+")
 # "Il-" or "Il- " glued before the match: a split-off piece of the same name.
 _FRAGMENT = re.compile(r"(?<![A-Za-z])[A-Za-z]{1,3}-\s?$")
 # Street words are not secret on their own.
-_STREET = {"street", "avenue", "road", "lane", "drive", "boulevard", "court", "place", "terrace",
-           "close", "crescent", "parkway", "highway", "square"}
+_STREET = frozenset(_F["street_words"])
 
 COMMON: frozenset[str] = frozenset(
     (Path(__file__).parent / "data" / "common_en.txt").read_text(encoding="utf-8").split())
 # Short words (under 4 letters, so not in COMMON) that are never part of a name.
-STOP = frozenset({"my", "is", "it", "its", "im", "i", "am", "the", "a", "an", "and", "or", "of", "on", "in", "at",
-                  "to", "for", "yes", "no", "hi", "hey", "so", "um", "uh", "ok", "me", "you", "we", "be", "s", "m",
-                  "by", "via", "per", "as", "but", "not", "his", "her", "our", "are", "was", "has", "had", "did",
-                  "do", "can", "may", "will", "all", "any", "new", "now", "see", "get", "got", "set", "up"})
+STOP = frozenset(_F["stop_words"])
+_DRUG = tuple(_F["drug_suffixes"])
+
+
+def drug_like(word: str) -> bool:
+    """A 7+ letter word ending like a drug name ("Listenapril"): never taken as a name."""
+    w = word.lower()
+    return len(w) >= 7 and w.endswith(_DRUG)
 
 
 @lru_cache(maxsize=8192)

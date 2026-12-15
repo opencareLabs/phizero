@@ -18,6 +18,7 @@ def build(policy: Policy, ledger: Ledger, hops: list[HopLock], findings: list[Fi
     blocked = [e for e in ledger.events if e.action == "blocked"]
     rep = {
         "phizero_version": __version__,
+        "phizero_impl": "python",
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "engines": [{"name": e.name, "kind": e.kind, "phi_allowed": e.phi_allowed, "endpoint": e.endpoint,
                      "vendor": e.vendor} for e in policy.engines],

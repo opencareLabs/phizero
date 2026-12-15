@@ -1,0 +1,317 @@
+about: >
+  Core cases, run by both packages. Garbled strings are what Whisper base.en really heard for the
+  fake name "Ilsabet Duvernoy" (DEMO-LARGE-MODEL.md). Every value is invented.
+cases:
+  - id: mrn-spoken-after-question
+    about: Presidio alone finds nothing in a spoken record number (presidio#2315); the question gives the label.
+    steps:
+      - agent_turn: And your medical record number, please?
+      - mask: Four four seven, two nine one, eight three.
+        expect: "[MRN_1]."
+        labels: [MRN]
+
+  - id: harmless-context-kept
+    steps:
+      - agent_turn: What would you like to know?
+      - mask: I had an A1C test last week and I'm on metformin.
+        present: [last week, metformin]
+
+  - id: tokens-stable-and-reversible
+    steps:
+      - agent_turn: Who am I speaking with?
+      - mask: Hi, this is Marisol Quentaro.
+        expect: Hi, this is [NAME_1].
+        labels: [NAME]
+      - agent_turn: What is the best number to call you back on?
+      - mask: Five five five, two one zero, four four nine one.
+        expect: "[PHONE_1]."
+      - mask: Marisol again, the number is 555 210 4491.
+        present: ["[NAME_1]", "[PHONE_1]"]
+        no_leak: [Marisol, "5552104491"]
+      - unmask: Thanks [NAME_1], I will call [PHONE_1].
+        present: [Marisol Quentaro, Five five five]
+
+  - id: known-name-catches-garbled-repeat
+    steps:
+      - mask: My name is Ilsabet Duvernoy.
+        previous_turn: Can I have your full name?
+        expect: My name is [NAME_1].
+      - mask: Il-Sabot, can I book a visit?
+        previous_turn: ""
+        present: ["[NAME_1]"]
+        no_leak: [Ilsabet, Duvernoy]
+      - mask: Yes, it's Il- Adouvernuy again.
+        previous_turn: ""
+        present: ["[NAME_1]"]
+        no_leak: [Ilsabet, Duvernoy]
+      - mask: This is Douvernoy calling back.
+        previous_turn: ""
+        present: ["[NAME_1]"]
+        no_leak: [Ilsabet, Duvernoy]
+      - mask: Il- Adouvernuy.
+        previous_turn: ""
+        absent: ["Il-"]
+
+  - id: seeded-record-catches-first-mention
+    steps:
+      - remember: {label: NAME, value: Ilsabet Duvernoy}
+      - mask: Hi, Il-Sabot here, about my refill.
+        previous_turn: ""
+        present: ["[NAME_1]"]
+        no_leak: [Ilsabet, Duvernoy]
+
+  - id: name-question-garbled-run1
+    steps:
+      - mask: Il-Sabot, Duvernoy.
+        previous_turn: Welcome. What is your full name?
+        no_leak: [Ilsabet, Duvernoy]
+
+  - id: name-question-garbled-run3
+    steps:
+      - mask: Il- Adouvernuy one two three four.
+        previous_turn: Welcome. What is your full name?
+        no_leak: [Ilsabet, Duvernoy]
+
+  - id: partial-name-grows-over-garbled-neighbour
+    steps:
+      - mask: This is Il-Sabot, Duvernoy, I need a refill of my lisinopril.
+        previous_turn: Thanks for calling. Who am I speaking with?
+        starts_with: This is [NAME_1]
+        present: [lisinopril]
+        no_leak: [Ilsabet, Duvernoy]
+
+  - id: name-answer-keeps-everyday-words
+    about: Whisper heard "My name Marisol Quentaro." (no "is"); "name" must not become part of the name.
+    steps:
+      - mask: My name Marisol Quentaro.
+        previous_turn: Sure. Can I have your full name?
+        expect: My name [NAME_1].
+      - mask: Can I have your full name?
+        previous_turn: ""
+        expect: Can I have your full name?
+      - remember: {label: NAME, value: Mark Ellison}
+      - mask: Thanks, mark it down for Mark.
+        previous_turn: ""
+        expect: Thanks, mark it down for [NAME_2].
+
+  - id: log-scrub-runs-the-full-check
+    steps:
+      - agent_turn: Welcome. What is your full name?
+      - mask: Il-Sabot, Duvernoy.
+      - agent_turn: Welcome. What is your full name?
+      - mask: Il- Adouvernuy one two three four.
+      - scrub: "call intake-p2-t0 heard: Il-Sabot called about Il- Adouvernuy."
+        no_leak: [Ilsabet, Duvernoy]
+        present: ["call intake-p2-t0 heard:"]
+
+  - id: appointment-list-catches-first-mention-1
+    steps:
+      - guard_watch_patients: 10
+      - mask: Hi, Il-Sabot here, about my refill.
+        previous_turn: ""
+        no_leak: [Ilsabet, Duvernoy]
+      - unmask_last:
+        count: {Ilsabet Duvernoy: 1}
+
+  - id: appointment-list-catches-first-mention-2
+    steps:
+      - guard_watch_patients: 10
+      - mask: Hello, this is Adouvernuy, I need my pills.
+        previous_turn: ""
+        no_leak: [Ilsabet, Duvernoy]
+        present: [I need my pills]
+      - unmask_last:
+        count: {Ilsabet Duvernoy: 1}
+
+  - id: appointment-list-adds-no-masks
+    steps:
+      - guard_watch_patients: 10
+      - mask: Thanks for calling Riverside Family Clinic.
+        previous_turn: ""
+        expect: Thanks for calling Riverside Family Clinic.
+      - mask: Hello, I need a refill of my lisinopril.
+        previous_turn: ""
+        expect: Hello, I need a refill of my lisinopril.
+      - mask: Can you read me my lab results?
+        previous_turn: ""
+        expect: Can you read me my lab results?
+      - mask: Yes, Tuesday works.
+        previous_turn: ""
+        expect: Yes, Tuesday works.
+      - mask: Hi, I would like to bulk an appointment.
+        previous_turn: ""
+        expect: Hi, I would like to bulk an appointment.
+      - mask: Let me transfer you to a nurse.
+        previous_turn: ""
+        expect: Let me transfer you to a nurse.
+
+  - id: record-watch-one-session
+    steps:
+      - watch: {label: NAME, values: [Ilsabet Duvernoy]}
+      - mask: Yes, it's Il- Adouvernuy.
+        previous_turn: ""
+        no_leak: [Ilsabet, Duvernoy]
+        labels: [NAME]
+
+  - id: scrub-sees-the-appointment-list
+    steps:
+      - guard_watch_patients: 10
+      - scrub: "heard: Il-Sabot wants a visit"
+        no_leak: [Ilsabet, Duvernoy]
+        present: [wants a visit]
+
+  - id: unsure-stt-words-masked
+    steps:
+      - unsure: [Adouvernuy, refill, lisinopril]
+      - mask: Hi, this is Adouvernuy, calling about a refill of lisinopril.
+        previous_turn: ""
+        absent: [Adouvernuy]
+        present: ["[NAME_1]", refill, lisinopril]
+
+  - id: garbled-medicine-after-refill-kept
+    about: Whisper.net heard lisinopril as "Listen-Up role", "Listen-Oprol", "Listenaprule" (.NET demo runs, 15 Dec 2026).
+    steps:
+      - unsure: [Listen-Up, Listen-Oprol, Listenaprule]
+      - mask: Hello, I need a refill of my Listen-Up role.
+        previous_turn: ""
+        expect: Hello, I need a refill of my Listen-Up role.
+      - mask: Hello, I need a refill of my Listen-Oprol.
+        previous_turn: ""
+        expect: Hello, I need a refill of my Listen-Oprol.
+      - mask: Hello, I need a refill of my Listenaprule.
+        previous_turn: Thanks for calling. Who am I speaking with?
+        expect: Hello, I need a refill of my Listenaprule.
+      - mask: Hello, I need a refill of my Listener Pro.
+        previous_turn: ""
+        expect: Hello, I need a refill of my Listener Pro.
+      - mask: Marisol Quentaro asked for a refill of her lisinopril.
+        previous_turn: ""
+        expect: "[NAME_1] asked for a refill of her lisinopril."
+
+  - id: unsure-everyday-contraction-kept
+    about: Whisper.net was unsure of "I'm" (.NET demo run, 15 Dec 2026); it is not a name.
+    steps:
+      - unsure: ["I'm", "Hi,", "That's", "Doesn't"]
+      - mask: Hi, I'm a new patient.
+        previous_turn: ""
+        expect: Hi, I'm a new patient.
+      - mask: That's fine. Doesn't matter.
+        previous_turn: ""
+        expect: That's fine. Doesn't matter.
+
+  - id: unsure-garbled-drug-name-kept
+    about: whisper.cpp heard lisinopril as "Listenapril" and was unsure of it (.NET demo, 15 Dec 2026).
+    steps:
+      - unsure: [Listenapril]
+      - mask: Hello, I need a refill of my Listenapril.
+        previous_turn: ""
+        expect: Hello, I need a refill of my Listenapril.
+      - mask: Marisol Quentaro needs her Listenapril.
+        previous_turn: ""
+        expect: "[NAME_1] needs her Listenapril."
+
+  - id: call-ids-kept-in-logs
+    steps:
+      - scrub: "call booking-p0-t0-1765723456789 heard: Hi, I would like to book."
+        expect: "call booking-p0-t0-1765723456789 heard: Hi, I would like to book."
+      - scrub: "call intake-p2-t0-1765723499999 said: Welcome."
+        expect: "call intake-p2-t0-1765723499999 said: Welcome."
+      - scrub: "call booking-lk-1797275794 user: Hi, I would like to book an appointment."
+        expect: "call booking-lk-1797275794 user: Hi, I would like to book an appointment."
+
+  - id: member-id-still-masked
+    steps:
+      - scrub: member ID ZX860913909 on file
+        absent: [ZX860913909]
+      - mask: It is ZX-860913909.
+        previous_turn: And your member ID?
+        absent: ["860913909"]
+        labels: [MEMBER_ID]
+
+  - id: source-files-and-traceback-lines-kept
+    steps:
+      - scrub: 'Traceback: File "/usr/local/lib/python3.12/site-packages/pydantic/main.py", line 1026, in __getattr__ (lk_agent.py)'
+        expect: 'Traceback: File "/usr/local/lib/python3.12/site-packages/pydantic/main.py", line 1026, in __getattr__ (lk_agent.py)'
+      - scrub: posted to https://evil.example.com/x
+        absent: [evil.example.com]
+
+  - id: real-numbers-still-masked
+    steps:
+      - scrub: call me back on 5552104491
+        absent: ["5552104491"]
+      - scrub: my number is 555-210-4491
+        absent: [555-210-4491]
+      - remember: {label: PHONE, value: "5552104491"}
+      - scrub: sms-to-5552104491 queued
+        absent: ["5552104491"]
+
+  - id: tool-result-name-keeps-neighbours
+    steps:
+      - tool_result: Booked Marisol Quentaro on Tuesday at 10am.
+        tool: book_appointment
+        expect: Booked [NAME_1] on Tuesday at 10am.
+
+  - id: address-split-by-stt-1
+    steps:
+      - mask: 21 Larks-pur Lane, Dayton.
+        previous_turn: What is your home address?
+        absent: ["21", Larks]
+  - id: address-split-by-stt-2
+    steps:
+      - mask: 21 Larks Pur Lane, Dayton.
+        previous_turn: What is your home address?
+        absent: ["21", Larks]
+  - id: address-split-by-stt-3
+    steps:
+      - mask: 21, Larks, Purr Lane in Dayton.
+        previous_turn: What is your home address?
+        absent: ["21", Larks]
+  - id: address-answer-keeps-later-words
+    steps:
+      - mask: It's 21 Larkspur Lane, and I moved last week.
+        previous_turn: What is your home address?
+        present: [last week]
+        absent: [Larkspur]
+  - id: address-garbled-town
+    steps:
+      - mask: 21 Larkspur Lane, Daytun.
+        previous_turn: What is your home address?
+        absent: [Daytun]
+
+  - id: everyday-word-name-kept-whole
+    steps:
+      - mask: Rose Quentaro called on Tuesday.
+        previous_turn: ""
+        expect: "[NAME_1] called on Tuesday."
+
+  - id: known-callers-add-no-masks
+    about: Knowing 3 callers adds no mask to turns without PHI.
+    steps:
+      - remember_patients: 3
+      - mask: A follow up for my blood pressure.
+        previous_turn: ""
+        expect: A follow up for my blood pressure.
+      - mask: I've had headaches for two weeks.
+        previous_turn: ""
+        expect: I've had headaches for two weeks.
+      - mask: Hello, I need a refill of my listen-up rule.
+        previous_turn: ""
+        expect: Hello, I need a refill of my listen-up rule.
+      - mask: Which pharmacy should we send it to?
+        previous_turn: ""
+        expect: Which pharmacy should we send it to?
+      - mask: Can you confirm your date of birth?
+        previous_turn: ""
+        expect: Can you confirm your date of birth?
+
+  - id: tts-routes-phi-to-local
+    steps:
+      - mask: Hi, this is Marisol Quentaro.
+        previous_turn: Who am I speaking with?
+      - for_tts: Thank you [NAME_1]. What is your date of birth?
+        engine: cloud-tts
+        route: {engine: local-piper, action: routed}
+        present: [Marisol Quentaro]
+      - for_tts: What is your date of birth?
+        engine: cloud-tts
+        route: {engine: cloud-tts, action: clean}

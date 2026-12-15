@@ -14,16 +14,13 @@ from dataclasses import dataclass
 from typing import Any
 
 from . import fuzzy
-from .detect import Detector, Span
+from .detect import Detector, Span, medicine_slot
 from .ledger import Ledger
 from .policy import Policy
+from .rules import RULES
 from .vault import TOKEN, Vault
 
-NEUTRAL = {
-    "NAME": "you", "PHONE": "the number on file", "DOB": "your date of birth",
-    "ADDRESS": "the address on file", "MRN": "your record number", "MEMBER_ID": "your member ID",
-    "EMAIL": "the email on file", "SSN": "that number", "DATE": "that date", "LOCATION": "that place",
-}
+NEUTRAL: dict[str, str] = RULES["neutral"]
 
 
 class PHIBlocked(Exception):
@@ -122,12 +119,15 @@ class Session:
     def _unsure_spans(self, bare: str) -> list[tuple[int, int, str]]:
         out = []
         for w in self.unsure:
-            lw = w.lower()
+            lw = w.lower().replace("'", "")  # "I'm" -> "im", a stop word
+            head = w.lower().split("'")[0]   # "That's" -> "that"
             if len(w) < 3 or not w[0].isupper() or not re.fullmatch(r"[A-Za-z][A-Za-z'\-]*", w) \
-                    or lw in fuzzy.COMMON or lw in fuzzy.STOP:
+                    or lw in fuzzy.COMMON or lw in fuzzy.STOP or fuzzy.drug_like(lw) \
+                    or ("'" in w and (head in fuzzy.COMMON or head in fuzzy.STOP)):
                 continue
             for m in re.finditer(rf"(?<![A-Za-z]){re.escape(w)}(?![A-Za-z])", bare):
-                out.append((m.start(), m.end(), "NAME"))
+                if not medicine_slot(bare, m.start()):
+                    out.append((m.start(), m.end(), "NAME"))
         return out
 
     @property

@@ -36,6 +36,9 @@ RULES: list[Rule] = [
     Rule("azure_speech", "custom_endpoint_logging", False, lambda v: v is True, "fail",
          "Custom Speech endpoint logging stores audio and transcripts. Turn it off, or keep it in your own storage.",
          "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/speech-encryption-of-data-at-rest (read 2026-12-14)"),
+    Rule("azure_speech", "enable_audio_logging", False, lambda v: v is True, "fail",
+         "Speech SDK audio logging (SpeechConfig.EnableAudioLogging) keeps audio and transcripts in Speech service storage for 30 days, unless the resource uses bring-your-own-storage.",
+         "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/logging-audio-transcription (updated 2026-11-30, read 2026-12-15)"),
     Rule("elevenlabs", "enable_logging", True, lambda v: v is not False, "fail",
          "ElevenLabs keeps request text and audio unless enable_logging=false (Zero Retention Mode, Enterprise only).",
          "https://elevenlabs.io/docs/eleven-api/resources/zero-retention-mode (read 2026-12-14); pipecat#1675"),
@@ -69,7 +72,9 @@ class Finding:
 
 def check_engine(e: Engine) -> list[Finding]:
     out: list[Finding] = []
-    if e.phi_allowed and e.endpoint not in ("inproc", "local") and not e.settings.get("baa_or_dpa"):
+    # self_hosted: true marks a service you run yourself on your own closed network (no vendor).
+    if e.phi_allowed and e.endpoint not in ("inproc", "local") and not e.settings.get("baa_or_dpa") \
+            and e.settings.get("self_hosted") is not True:
         out.append(Finding(e.name, e.vendor or "?", "baa_or_dpa", e.settings.get("baa_or_dpa"), "fail",
                            "This remote engine is allowed PHI but no signed BAA (US) or DPA (EU/UK) is recorded. Set baa_or_dpa: true only after signing.",
                            "45 CFR 164.502(e); GDPR Art 28"))

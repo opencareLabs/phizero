@@ -1,0 +1,101 @@
+# PHIZero shared rules, version 1. Read by the Python package and the .NET package.
+# Change a rule here, then run both test suites (pytest and dotnet test): both load spec/cases.
+#
+# Regex syntax: the subset that Python `re` and .NET System.Text.RegularExpressions read the same way.
+# Every regex is case-insensitive unless the entry says `case: sensitive`.
+version: 1
+
+# What the other speaker just asked -> the label of the answer. Only the last 160 characters
+# of the question are read ("Thanks. And your phone number?"). First match wins.
+ask:
+  - {label: DOB, regex: 'date of birth|birth ?date|birthday|\bdob\b|when were you born'}
+  - {label: MRN, regex: 'record number|\bmrn\b|chart number|patient (?:id|number)'}
+  - {label: MEMBER_ID, regex: 'member (?:id|number)|insurance (?:id|number)|policy number|subscriber'}
+  - {label: PHONE, regex: 'phone|number to (?:call|reach)|call you back|callback|mobile|cell'}
+  - {label: ADDRESS, regex: 'address|where do you live|postcode|zip code'}
+  - {label: EMAIL, regex: 'e-?mail'}
+  - {label: NAME, regex: 'who am i speaking|your (?:full )?name|spell your (?:last |first )?name'}
+
+# Pattern finders. A find scores `score`; when one of `context` is among the 5 words before it,
+# or in the question just asked, its score rises by 0.35 (at least 0.4). Finds under
+# detection.min_score (0.35) are dropped.
+recognizers:
+  - entity: PHZ_MRN
+    label: MRN
+    context: [mrn, medical, record, chart, patient, hospital]
+    patterns:
+      - {name: mrn_tagged, score: 0.9, regex: '\b(?:mrn|mr#|chart)[\s:#-]*[a-z0-9][a-z0-9-]{4,14}\b'}
+      - {name: mrn_digits, score: 0.3, regex: '\b\d{6,10}\b'}
+  - entity: PHZ_MEMBER_ID
+    label: MEMBER_ID
+    context: [member, insurance, policy, subscriber, plan, payer]
+    patterns:
+      - {name: member_id, score: 0.45, regex: '\b[a-z]{2,4}[- ]?\d{6,12}\b'}
+  - entity: PHZ_ADDRESS
+    label: ADDRESS
+    context: []
+    patterns:
+      - name: street
+        score: 0.75
+        regex: '\b(?:\d{1,6}|(?:(?:ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)|(?:zero|oh|one|two|three|four|five|six|seven|eight|nine))(?:[\s-]+(?:(?:ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)|(?:zero|oh|one|two|three|four|five|six|seven|eight|nine))){0,4})\s+(?:[a-z'']+\s+){1,3}(?:street|st|avenue|ave|road|rd|lane|ln|drive|dr|boulevard|blvd|way|court|ct|place|pl|terrace|close|crescent|parkway|highway|square)\b\.?'
+  - entity: PHZ_DOB
+    label: DOB
+    context: [born, birth, dob, birthday]
+    patterns:
+      - {name: numeric_date, score: 0.5, regex: '\b(?:\d{1,2}[/.-]\d{1,2}[/.-](?:\d{4}|\d{2})|\d{4}-\d{2}-\d{2})\b'}
+      - name: spoken_date
+        score: 0.6
+        regex: '\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+[a-z0-9]+(?:st|nd|rd|th)?,?\s+(?:\d{4}|nineteen(?:[\s-]+[a-z]+){1,2}|two thousand(?:\s+and)?(?:[\s-]+[a-z]+){0,2})\b'
+      - name: day_month_year
+        score: 0.6
+        regex: '\b[a-z0-9]+(?:st|nd|rd|th)?\s+(?:of\s+)?(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?),?\s+(?:\d{4}|nineteen(?:[\s-]+[a-z]+){1,2}|two thousand(?:\s+and)?(?:[\s-]+[a-z]+){0,2})\b'
+  - entity: PHZ_SPOKEN_NUMBER
+    label: ID_NUMBER
+    context: []
+    patterns:
+      - {name: spoken_digits, score: 0.5, regex: '(?:(?:\b(?:zero|oh|one|two|three|four|five|six|seven|eight|nine)\b|\b(?:double|triple)\s+(?:zero|oh|one|two|three|four|five|six|seven|eight|nine)\b|\d)[\s,.\-]*){4,}'}
+
+# When two finds overlap, the higher one keeps its label.
+priority: {DOB: 9, MRN: 9, MEMBER_ID: 9, PHONE: 8, SSN: 8, ADDRESS: 7, EMAIL: 7, NAME: 6, CARD: 6, IBAN: 6,
+           ID_NUMBER: 5, DATE: 4, LOCATION: 3, IP: 3, URL: 2}
+
+# A date the name finder found is PHI only when it is a specific date ("March 3rd", "1958"),
+# not "last week" or "tomorrow".
+specific_date: '\d{4}|\d{1,2}[/.-]\d{1,2}|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\w+|\w+\s+(?:of\s+)?(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b|nineteen|two thousand'
+
+# Words before a short answer that are not part of it ("Yes, it's ...", "My name is ...").
+filler: '^(?:(?:hi|hello|hey|yes|yeah|yep|sure|ok(?:ay)?|um+|uh+|so|well|it''?s|it is|that''?s|my \w+(?: \w+)? is|this is|i''?m|i am)[\s,.:]*)+'
+
+# Spoken or written digit runs ("four four seven, two nine one").
+spoken_digits: '(?:(?:\b(?:zero|oh|one|two|three|four|five|six|seven|eight|nine)\b|\b(?:double|triple)\s+(?:zero|oh|one|two|three|four|five|six|seven|eight|nine)\b|\d)[\s,.\-]*){4,}'
+
+# A word right after these words is a medicine, not a name, even when STT garbles and capitalises
+# it ("a refill of my Listen-Up role" for lisinopril). Read on the text just before the word.
+# Up to two words may sit between ("a refill of my Listener Pro").
+not_name_before: '(?:\b(?:refill|refills|dose|doses|supply|course)\s+of\s+(?:(?:my|the|your|his|her)\s+)?|\bprescriptions?\s+(?:of|for)\s+(?:my|the|your|his|her)\s+)(?:[A-Za-z][A-Za-z''-]*\s+){0,2}$'
+
+# Kept in log lines: source file names (not URLs), traceback line numbers, call ids.
+code_file: '[\w./\\-]*\w\.(?:py|pyi|js|mjs|ts|tsx|go|rs|java|kt|rb|php|cs|cpp|c|h|json|ya?ml|toml|log|txt|md)'
+trace_line: {case: sensitive, regex: 'File\s+\\?["''][^"'']+\\?["''],\s+line\s*$'}
+slug: {case: sensitive, regex: '[A-Za-z][A-Za-z0-9]*(?:[-_][A-Za-z0-9]+)+'}
+
+# Sound-alike name matching (garbled STT names).
+fuzzy:
+  high: 85.0        # spelling score at or above this: a match
+  low: 75.0         # at or above this, and the same Metaphone or NYSIIS key: a match
+  min_len: 4        # shorter known words match exactly only
+  street_words: [avenue, boulevard, close, court, crescent, drive, highway, lane, parkway, place, road, square, street, terrace]
+  # A word of 7+ letters ending like a drug name (USAN stems) is never taken as a name, even when
+  # STT garbles it and is unsure of it ("Listenapril" for lisinopril). Lower-case match.
+  drug_suffixes: [pril, sartan, olol, alol, statin, dipine, prazole, azole, tidine, cillin, mycin, cycline, floxacin,
+                  formin, gliptin, gliflozin, oxetine, triptan, azepam, azolam, lukast, dronate, parin, semide, thiazide,
+                  profen, codone, setron, lamide, vudine, previr, asvir, ciclovir, mab, tinib, zumab, ximab]
+  # Short words (under 4 letters, so not in the common-word list) that are never part of a name.
+  stop_words: [a, all, am, an, and, any, are, as, at, be, but, by, can, did, do, for, get, got, had, has, her, hey, hi, his,
+               i, im, in, is, it, its, m, may, me, my, new, 'no', not, now, of, ok, 'on', or, our, per, s, see, set, so, the,
+               to, uh, um, up, via, was, we, will, 'yes', you]
+
+# What a cloud TTS says instead of a value when PHI may not be spoken there (tts_on_phi: block).
+neutral: {NAME: you, PHONE: the number on file, DOB: your date of birth, ADDRESS: the address on file,
+          MRN: your record number, MEMBER_ID: your member ID, EMAIL: the email on file, SSN: that number,
+          DATE: that date, LOCATION: that place}
