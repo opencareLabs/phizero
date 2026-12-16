@@ -26,25 +26,21 @@ ruff check .
 CI runs the same checks with the smaller `en_core_web_md`
 (`PHIZERO_TEST_SPACY_MODEL=en_core_web_md`). Both must pass.
 
-## Set up: .NET
-
-Needs the .NET 10 SDK and the local NER model (MIT, about 104 MiB). The
-download commands are in the [README quick start](README.md#net) and in
-[`dotnet/README.md`](dotnet/README.md). Then:
-
-```bash
-export PHIZERO_NER_MODEL=$PWD/dotnet/models/bert-base-NER   # PowerShell: $env:PHIZERO_NER_MODEL = ...
-dotnet build dotnet/PHIZero.slnx -c Release
-dotnet test dotnet/PHIZero.slnx -c Release
-```
+The .NET package lives in
+[opencareLabs/phizero-dotnet](https://github.com/opencareLabs/phizero-dotnet)
+and has its own CONTRIBUTING.md.
 
 ## The shared spec rule
 
-[`spec/rules.yaml`](spec/rules.yaml) and [`spec/cases/`](spec/cases/) are read by
-both packages. **Both implementations must pass every `spec/` case.** A pull
-request that changes a rule or a case runs `pytest` and `dotnet test`, and CI
-runs both jobs. If you only work in one language, say so in the PR; a
-maintainer can port the other side before it merges.
+[`spec/rules.yaml`](spec/rules.yaml) and [`spec/cases/`](spec/cases/) are the
+source of truth for both packages. This repository owns them; phizero-dotnet
+fetches them at a pinned commit (`PHIZeroSpecRef`). **Both implementations must
+pass every `spec/` case.**
+
+* A pull request that changes a rule or a case runs `pytest` here (CI runs it).
+* After it merges, a pull request in phizero-dotnet bumps `PHIZeroSpecRef` to the
+  new commit and makes `dotnet test` pass. If you only work in Python, say so in
+  the PR; a maintainer can port the .NET side.
 
 Regexes in `spec/rules.yaml` must use the subset that Python `re` and .NET
 `System.Text.RegularExpressions` read the same way.

@@ -35,7 +35,7 @@ def test_main_fails_on_gpl_and_unreviewed(tmp_path, monkeypatch):
     bad.write_text(json.dumps({"components": [{"name": "b", "version": "2", "licenses": [{"license": {"id": "GPL-3.0-only"}}]},
                                               {"name": "c", "version": "3"}]}))
     reviewed = tmp_path / "reviewed.cdx.json"
-    reviewed.write_text(json.dumps({"components": [{"name": "Microsoft.ML.OnnxRuntime", "version": "1"}]}))
+    reviewed.write_text(json.dumps({"components": [{"name": "livekit-local-inference", "version": "1"}]}))
     assert lc.main(["--pip-licenses", str(ok)]) == 0
     assert lc.main(["--pip-licenses", str(ok), "--cyclonedx", str(bad)]) == 1
     assert lc.main(["--cyclonedx", str(reviewed)]) == 0

@@ -1,6 +1,6 @@
 """Dependency licence gate for an Apache-2.0 project.
 
-Reads pip-licenses JSON (Python) and CycloneDX JSON SBOMs (.NET or Python) and
+Reads pip-licenses JSON and CycloneDX JSON SBOMs and
 fails when a dependency is under a strong copyleft or non-commercial licence
 (GPL, AGPL, SSPL, ...), or under a licence nobody has reviewed yet.
 
@@ -8,7 +8,7 @@ Weak copyleft (LGPL, MPL) passes: PHIZero only depends on these packages and
 does not copy or change their code. An "A OR B" choice passes when one side
 passes.
 
-    python tools/license_check.py --pip-licenses py.json --cyclonedx dotnet.cdx.json
+    python tools/license_check.py --pip-licenses py.json [--cyclonedx sbom.cdx.json]
 """
 
 from __future__ import annotations
@@ -44,10 +44,6 @@ _ALLOW = re.compile(
 REVIEWED = {
     "livekit-local-inference": "Optional [livekit] extra only. Code is Apache-2.0; bundled model files use the LiveKit "
                                "model licence (LicenseRef-LiveKit-Model). PHIZero does not ship or change it.",
-    "microsoft.cognitiveservices.speech": "Optional PHIZero.Azure package only. Microsoft Speech SDK licence (proprietary, "
-                                          "redistributable). Not copyleft.",
-    "microsoft.ml.onnxruntime": "MIT (LICENSE file in the package; github.com/microsoft/onnxruntime/blob/main/LICENSE).",
-    "microsoft.ml.onnxruntime.managed": "MIT (LICENSE file in the package; github.com/microsoft/onnxruntime/blob/main/LICENSE).",
 }
 
 

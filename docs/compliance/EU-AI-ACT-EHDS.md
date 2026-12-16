@@ -27,8 +27,8 @@ as amended by the Digital Omnibus on AI,
 
 ### Does it apply to PHIZero itself?
 
-PHIZero is an Apache-2.0 library. It uses machine-learning name finders (spaCy,
-BERT NER) inside a larger system. Art. 2(12) says the Act does not apply to AI
+PHIZero is an Apache-2.0 library. It uses a machine-learning name finder (spaCy)
+inside a larger system. Art. 2(12) says the Act does not apply to AI
 systems released under free and open-source licences, unless they are placed
 on the market or put into service as high-risk systems, fall under Art. 5, or
 fall under Art. 50. A clinic voice agent built with PHIZero is a different
@@ -40,10 +40,10 @@ system: its provider and deployer have their own duties.
 |---|---|---|---|
 | Art. 50(1) tell people they are talking to an AI system (from 2 Aug 2026) | **Not covered.** PHIZero does not speak to the caller on its own. | - | The agent's greeting; provider and deployer. |
 | Art. 10 data and data governance (high-risk) | **Partly.** Evals use generated fake patients; the export gate lets only numbers, booleans, enums and IDs leave, so test data and scores carry no free text. | `src/phizero/evals.py`, `src/phizero/export.py`; `tests/test_export_evals.py`, `tests/test_spec.py::test_spec_patients_match_evals` | Training, validation and test data of the actual AI system. |
-| Art. 12 record-keeping, automatic logs (high-risk) | **Partly.** A counts-only event ledger (hop, action, engine, labels, session, time) and a per-run proof report. They hold no PHI values. | `src/phizero/ledger.py`, `src/phizero/report.py`; `tests/test_report_shape.py`; .NET `GuardTests.LedgerJsonlMatchesPythonFields` | Logs of the whole system over its lifetime; Art. 19 and Art. 26(6) keep them at least 6 months. |
-| Art. 13 transparency and instructions for deployers (high-risk) | **Partly, for this component.** The README states what PHIZero does not do (audio, first mentions, unknown names, English first, untested cloud vendors); reports give measured counts. | `README.md` ("What it does not do"), `V0.3-REPORT.md`, `DOTNET-V0.1-REPORT.md` | Instructions for the full system. |
+| Art. 12 record-keeping, automatic logs (high-risk) | **Partly.** A counts-only event ledger (hop, action, engine, labels, session, time) and a per-run proof report. They hold no PHI values. | `src/phizero/ledger.py`, `src/phizero/report.py`; `tests/test_report_shape.py` | Logs of the whole system over its lifetime; Art. 19 and Art. 26(6) keep them at least 6 months. |
+| Art. 13 transparency and instructions for deployers (high-risk) | **Partly, for this component.** The README states what PHIZero does not do (audio, first mentions, unknown names, English first, untested cloud vendors); reports give measured counts. | `README.md` ("What it does not do"), `V0.3-REPORT.md` | Instructions for the full system. |
 | Art. 14 human oversight (high-risk) | Not covered. | - | Provider design and deployer staff. |
-| Art. 15 accuracy, robustness, cybersecurity (high-risk) | **Partly.** PHI reaching the model, logs or cloud TTS is a cybersecurity risk; PHIZero lowers it and tests it (125 pytest, 78 xUnit, 41 shared cases on 2026-12-15). It does not measure the model's own accuracy. | `tests/`, `dotnet/tests/`, `spec/cases/` | The model's accuracy and robustness. |
+| Art. 15 accuracy, robustness, cybersecurity (high-risk) | **Partly.** PHI reaching the model, logs or cloud TTS is a cybersecurity risk; PHIZero lowers it and tests it (125 pytest tests, including the 41 shared cases, on 2026-12-15). It does not measure the model's own accuracy. | `tests/`, `spec/cases/` | The model's accuracy and robustness. |
 | Art. 26 deployer duties; Art. 27 fundamental rights impact assessment | Not covered. | - | The deployer. |
 | Using special-category data to find and fix bias (added by Reg. 2026/1744) | Not covered. | - | Provider. |
 

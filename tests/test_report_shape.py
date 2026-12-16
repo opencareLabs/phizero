@@ -1,4 +1,4 @@
-"""The proof report JSON has the shape in spec/report-shape.yaml (the .NET report is checked the same way)."""
+"""The proof report JSON has the shape in spec/report-shape.yaml (opencareLabs/phizero-dotnet checks its report the same way)."""
 
 from __future__ import annotations
 

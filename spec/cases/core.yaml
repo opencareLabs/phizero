@@ -12,7 +12,7 @@ cases:
 
   - id: question-for-several-items
     about: >
-      A model asked for three items at once (examples/dotnet-azure-chat). The answer is not masked
+      A model asked for three items at once (examples/dotnet-azure-chat in opencareLabs/phizero-dotnet). The answer is not masked
       whole as the first item asked; each value keeps its own label.
     steps:
       - agent_turn: Could you please provide your full name, date of birth, and record number?
