@@ -6,12 +6,13 @@ body:
     attributes:
       value: |
         **Fake data only.** Never paste real patient data, real names, real phone numbers or real recordings.
+        .NET package bugs go to [opencareLabs/phizero-dotnet](https://github.com/opencareLabs/phizero-dotnet/issues).
         If PHI gets past PHIZero, use the "PHI leak (fake data)" form or a private security report instead.
   - type: dropdown
     id: package
     attributes:
       label: Package
-      options: [Python, .NET, both, demo]
+      options: [library, adapter (Pipecat / LiveKit), CLI, demo]
     validations:
       required: true
   - type: input
@@ -38,7 +39,7 @@ body:
     id: env
     attributes:
       label: Environment
-      placeholder: "OS, Python or .NET version, spaCy model, Pipecat / LiveKit version"
+      placeholder: "OS, Python version, spaCy model, Pipecat / LiveKit version"
   - type: checkboxes
     id: fake
     attributes:

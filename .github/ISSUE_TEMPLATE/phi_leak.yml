@@ -32,7 +32,7 @@ body:
     id: package
     attributes:
       label: Package
-      options: [Python, .NET, both]
+      options: [Python, also seen in the .NET package]
     validations:
       required: true
   - type: textarea

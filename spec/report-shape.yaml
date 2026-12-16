@@ -1,5 +1,5 @@
 # The proof report JSON (phizero report --out DIR -> phizero-report.json), the same for the
-# Python and .NET packages. Both test suites check a built report against this shape.
+# Python and .NET (opencareLabs/phizero-dotnet) packages. Both test suites check a built report against this shape.
 # Types: string, bool, int, number, null; "a|b" = either; map = any keys, values of one type.
 # `extra` keys (for example `demo`) may be added by the caller.
 type: object

@@ -31,10 +31,12 @@ Please open a normal issue for it, with fake data.
 | Package | Supported |
 |---|---|
 | Python `phizero` 0.3.x | yes |
-| .NET `PHIZero` 0.1.x | yes |
 | anything older | no |
 
-PHIZero is alpha software. Neither package is on PyPI or NuGet yet; fixes land
+The .NET package has its own policy:
+[opencareLabs/phizero-dotnet](https://github.com/opencareLabs/phizero-dotnet/security/policy).
+
+PHIZero is alpha software. It is not on PyPI yet; fixes land
 on `main`.
 
 ## Not a guarantee

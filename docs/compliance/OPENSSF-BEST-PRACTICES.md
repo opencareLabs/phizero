@@ -20,8 +20,8 @@ Repo URLs below are relative to <https://github.com/opencareLabs/phizero>.
 | floss_license | Met | Apache-2.0, [LICENSE](../../LICENSE) |
 | floss_license_osi | Met | Apache-2.0 is OSI-approved |
 | license_location | Met | `LICENSE` at the repo root |
-| documentation_basics | Met | README quick start, [dotnet/README.md](../../dotnet/README.md) |
-| documentation_interface | Met | README "Pipecat", "LiveKit Agents", ".NET", "Configuration" |
+| documentation_basics | Met | README quick start |
+| documentation_interface | Met | README "Pipecat", "LiveKit Agents", "Configuration" |
 | sites_https | Met | GitHub only (HTTPS) |
 | discussion | Met | GitHub issues and pull requests |
 | english | Met | All docs in English |
@@ -35,7 +35,7 @@ Repo URLs below are relative to <https://github.com/opencareLabs/phizero>.
 | repo_track | Met | Git |
 | repo_interim | Met | Feature branches and PRs |
 | repo_distributed | Met | Git |
-| version_unique | Met | Tags (`v0.3.0`), `pyproject.toml`, `dotnet/Directory.Build.props` |
+| version_unique | Met | Tags (`v0.3.0`), `pyproject.toml` |
 | version_semver | Met | 0.MINOR.PATCH |
 | version_tags | Met | `v0.3.0` |
 | release_notes | Met | [CHANGELOG.md](../../CHANGELOG.md) |
@@ -58,11 +58,11 @@ Repo URLs below are relative to <https://github.com/opencareLabs/phizero>.
 
 | Criterion | Answer | Evidence |
 |---|---|---|
-| build | Met | `pip install -e .`; `dotnet build dotnet/PHIZero.slnx` |
-| build_common_tools | Met | pip/hatchling, .NET SDK |
+| build | Met | `pip install -e .` |
+| build_common_tools | Met | pip/hatchling |
 | build_floss_tools | Met | Same |
-| test | Met | pytest (125) and xUnit (78), 41 shared cases in `spec/cases/` |
-| test_invocation | Met | `pytest -q`, `dotnet test dotnet/PHIZero.slnx` |
+| test | Met | pytest (125, including the 41 shared cases in `spec/cases/`) |
+| test_invocation | Met | `pytest -q` |
 | test_most | Met | Every hop guard has tests (see [HIPAA.md](HIPAA.md) evidence column) |
 | test_continuous_integration | Met | `.github/workflows/ci.yml` on every push and PR |
 | test_policy | Met | CONTRIBUTING.md: "A fix for a leak starts with a test that shows the leak" |
@@ -79,8 +79,8 @@ Repo URLs below are relative to <https://github.com/opencareLabs/phizero>.
 | know_secure_design | **Owner to confirm** | About the main developer's knowledge |
 | know_common_errors | **Owner to confirm** | Same |
 | crypto_published | Met | AES-256-GCM, TLS 1.2+ |
-| crypto_call | Met | Uses the `cryptography` package and .NET `System.Security.Cryptography`; no own crypto |
-| crypto_floss | Met | Both are FLOSS |
+| crypto_call | Met | Uses the `cryptography` package; no own crypto |
+| crypto_floss | Met | It is FLOSS |
 | crypto_keylength | Met | 256-bit keys (`src/phizero/crypto.py`) |
 | crypto_working | Met | No MD5/SHA-1/DES/RC4 for security |
 | crypto_weaknesses | Met | Same |
@@ -88,7 +88,7 @@ Repo URLs below are relative to <https://github.com/opencareLabs/phizero>.
 | crypto_password_storage | N/A | No passwords stored |
 | crypto_random | Met | Keys from `AESGCM.generate_key` / OS random |
 | delivery_mitm | Met | GitHub over HTTPS; release files carry signed build provenance (`release.yml`) |
-| delivery_unsigned | Met | No hashes fetched over HTTP; the CI model download is checked by SHA-256 |
+| delivery_unsigned | Met | No hashes fetched over HTTP |
 | vulnerabilities_fixed_60_days | Met | No open vulnerabilities; Dependabot alerts and security updates on |
 | vulnerabilities_critical_fixed | Met | Same |
 | no_leaked_credentials | Met | gitleaks over full history: no leaks; secret scanning and push protection on |
@@ -97,11 +97,11 @@ Repo URLs below are relative to <https://github.com/opencareLabs/phizero>.
 
 | Criterion | Answer | Evidence |
 |---|---|---|
-| static_analysis | Met (once this PR merges) | CodeQL for Python and C# (`codeql.yml`), ruff |
+| static_analysis | Met (once this PR merges) | CodeQL for Python (`codeql.yml`), ruff |
 | static_analysis_common_vulnerabilities | Met | CodeQL default query suite |
 | static_analysis_fixed | Met | Fix CodeQL alerts before release |
 | static_analysis_often | Met | On every PR and push to main, and weekly |
 | dynamic_analysis | Unmet (suggested only) | No fuzzing yet |
-| dynamic_analysis_unsafe | N/A | Python and C# are memory-safe |
+| dynamic_analysis_unsafe | N/A | Python is memory-safe |
 | dynamic_analysis_enable_assertions | Met | Tests run with assertions |
 | dynamic_analysis_fixed | N/A | - |

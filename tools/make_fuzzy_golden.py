@@ -1,5 +1,5 @@
 """Write spec/fuzzy-golden.json: phonetic keys and sound-alike scores from the Python package
-(jellyfish + rapidfuzz), so the .NET port can be checked against them word for word.
+(jellyfish + rapidfuzz), so the .NET port (opencareLabs/phizero-dotnet) can be checked against them word for word.
 
     python tools/make_fuzzy_golden.py
 """

@@ -1,5 +1,5 @@
-# PHIZero shared rules, version 1. Read by the Python package and the .NET package.
-# Change a rule here, then run both test suites (pytest and dotnet test): both load spec/cases.
+# PHIZero shared rules, version 1. Read by the Python package and the .NET package (opencareLabs/phizero-dotnet).
+# Change a rule here, then run both test suites (pytest here, dotnet test in phizero-dotnet after it bumps PHIZeroSpecRef).
 #
 # Regex syntax: the subset that Python `re` and .NET System.Text.RegularExpressions read the same way.
 # Every regex is case-insensitive unless the entry says `case: sensitive`.

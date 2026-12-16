@@ -1,4 +1,4 @@
-"""The shared rules file (spec/rules.yaml). The .NET package reads the same file.
+"""The shared rules file (spec/rules.yaml). The .NET package (opencareLabs/phizero-dotnet) reads the same file.
 
 Installed from a wheel, the file sits in phizero/data/; in a source checkout it is read
 from spec/ at the repository root.

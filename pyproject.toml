@@ -41,12 +41,12 @@ phizero = "phizero.cli:main"
 packages = ["src/phizero"]
 
 [tool.hatch.build.targets.wheel.force-include]
-"spec/rules.yaml" = "phizero/data/rules.yaml"  # the shared rules file, also read by the .NET package
+"spec/rules.yaml" = "phizero/data/rules.yaml"  # the shared rules file, also read by opencareLabs/phizero-dotnet
 
 [tool.ruff]
 line-length = 130
 target-version = "py311"
-extend-exclude = ["demo/runs", "demo/models", "demo-dotnet/runs", "demo-dotnet/build", "dotnet"]
+extend-exclude = ["demo/runs", "demo/models"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP"]
@@ -55,7 +55,6 @@ ignore = ["E501", "E741"]  # long regex lines; short names like l in small loops
 [tool.ruff.lint.per-file-ignores]
 "demo/app/*" = ["I001", "E401"]  # netguard must be imported first (it installs the egress audit hook)
 "demo/livekit/*" = ["I001", "E401"]
-"demo-dotnet/app/*" = ["I001", "E401"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

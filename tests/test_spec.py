@@ -1,4 +1,4 @@
-"""Run every shared case in spec/cases/ (the .NET tests run the same files)."""
+"""Run every shared case in spec/cases/ (the .NET tests in opencareLabs/phizero-dotnet run the same files)."""
 
 from __future__ import annotations
 

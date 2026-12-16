@@ -13,6 +13,6 @@ https://github.com/opencareLabs/phizero/security/advisories/new
 
 **What is this about?**
 
-**Package:** Python / .NET / both / docs
+**Area:** library / adapters / CLI / shared spec / docs
 
 - [ ] Everything in this issue is fake data. It holds no real patient data.
