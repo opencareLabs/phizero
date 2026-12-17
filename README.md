@@ -307,6 +307,7 @@ here and, after it bumps its pinned spec, in
 
 * Questions and help: [SUPPORT.md](SUPPORT.md)
 * Code of conduct: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
+* Who decides and how changes merge: [GOVERNANCE.md](GOVERNANCE.md)
 * Changes per version: [CHANGELOG.md](CHANGELOG.md)
 
 ## Security
