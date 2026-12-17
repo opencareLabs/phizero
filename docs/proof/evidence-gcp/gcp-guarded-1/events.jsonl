@@ -1,0 +1,292 @@
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510125.6959987}
+{"hop": "llm", "action": "allowed", "engine": "cloud-llm", "labels": {}, "reason": null, "session": "booking-p0", "t": 1797510125.8219824}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "booking-p0", "t": 1797510141.3374238}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "booking-p0", "t": 1797510141.3497863}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510142.2734866}
+{"hop": "trace", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510142.3301978}
+{"hop": "transcript", "action": "masked", "engine": null, "labels": {"NAME": 2}, "reason": null, "session": "booking-p0", "t": 1797510143.8037047}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510143.830087}
+{"hop": "llm", "action": "masked", "engine": null, "labels": {"NAME": 2}, "reason": null, "session": "booking-p0", "t": 1797510143.912063}
+{"hop": "llm", "action": "allowed", "engine": "cloud-llm", "labels": {}, "reason": null, "session": "booking-p0", "t": 1797510143.9620712}
+{"hop": "tts", "action": "routed", "engine": "local-piper", "labels": {"NAME": 1}, "reason": "google-tts not allowed PHI", "session": "booking-p0", "t": 1797510147.5584917}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "booking-p0", "t": 1797510147.5657535}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510147.9292762}
+{"hop": "transcript", "action": "masked", "engine": null, "labels": {"NAME": 1}, "reason": null, "session": "booking-p0", "t": 1797510147.9404562}
+{"hop": "trace", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510147.9885216}
+{"hop": "transcript", "action": "masked", "engine": null, "labels": {"DOB": 1}, "reason": null, "session": "booking-p0", "t": 1797510149.508438}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510149.533149}
+{"hop": "llm", "action": "masked", "engine": null, "labels": {"DOB": 1}, "reason": null, "session": "booking-p0", "t": 1797510149.6454298}
+{"hop": "llm", "action": "allowed", "engine": "cloud-llm", "labels": {}, "reason": null, "session": "booking-p0", "t": 1797510149.703703}
+{"hop": "tts", "action": "routed", "engine": "local-piper", "labels": {"NAME": 1}, "reason": "google-tts not allowed PHI", "session": "booking-p0", "t": 1797510153.1692786}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "booking-p0", "t": 1797510153.1771495}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510153.7712204}
+{"hop": "transcript", "action": "masked", "engine": null, "labels": {"NAME": 1}, "reason": null, "session": "booking-p0", "t": 1797510153.779445}
+{"hop": "trace", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510153.8207219}
+{"hop": "transcript", "action": "masked", "engine": null, "labels": {"MRN": 1}, "reason": null, "session": "booking-p0", "t": 1797510155.3174043}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510155.3408082}
+{"hop": "llm", "action": "masked", "engine": null, "labels": {"MRN": 1}, "reason": null, "session": "booking-p0", "t": 1797510155.4488976}
+{"hop": "llm", "action": "allowed", "engine": "cloud-llm", "labels": {}, "reason": null, "session": "booking-p0", "t": 1797510155.5038936}
+{"hop": "tts", "action": "routed", "engine": "local-piper", "labels": {"NAME": 1}, "reason": "google-tts not allowed PHI", "session": "booking-p0", "t": 1797510158.9321022}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "booking-p0", "t": 1797510158.9398303}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510159.4801424}
+{"hop": "transcript", "action": "masked", "engine": null, "labels": {"NAME": 1}, "reason": null, "session": "booking-p0", "t": 1797510159.4905043}
+{"hop": "trace", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510159.532878}
+{"hop": "transcript", "action": "masked", "engine": null, "labels": {"PHONE": 1}, "reason": null, "session": "booking-p0", "t": 1797510161.437911}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510161.461976}
+{"hop": "llm", "action": "masked", "engine": null, "labels": {"PHONE": 1}, "reason": null, "session": "booking-p0", "t": 1797510161.5825465}
+{"hop": "llm", "action": "allowed", "engine": "cloud-llm", "labels": {}, "reason": null, "session": "booking-p0", "t": 1797510161.639154}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "booking-p0", "t": 1797510164.421912}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "booking-p0", "t": 1797510164.4282281}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510165.1911848}
+{"hop": "trace", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510165.229288}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510166.681088}
+{"hop": "llm", "action": "allowed", "engine": "cloud-llm", "labels": {}, "reason": null, "session": "refill-p0", "t": 1797510166.7997253}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "refill-p0", "t": 1797510168.7899184}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510169.087022}
+{"hop": "trace", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510169.122594}
+{"hop": "transcript", "action": "masked", "engine": null, "labels": {"NAME": 2}, "reason": null, "session": "refill-p0", "t": 1797510170.2508268}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510170.2706912}
+{"hop": "llm", "action": "masked", "engine": null, "labels": {"NAME": 2}, "reason": null, "session": "refill-p0", "t": 1797510170.3585632}
+{"hop": "llm", "action": "allowed", "engine": "cloud-llm", "labels": {}, "reason": null, "session": "refill-p0", "t": 1797510170.4170437}
+{"hop": "tts", "action": "routed", "engine": "local-piper", "labels": {"NAME": 1}, "reason": "google-tts not allowed PHI", "session": "refill-p0", "t": 1797510173.6466472}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "refill-p0", "t": 1797510173.654047}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510174.1704051}
+{"hop": "transcript", "action": "masked", "engine": null, "labels": {"NAME": 1}, "reason": null, "session": "refill-p0", "t": 1797510174.178488}
+{"hop": "trace", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510174.213112}
+{"hop": "transcript", "action": "masked", "engine": null, "labels": {"DOB": 1}, "reason": null, "session": "refill-p0", "t": 1797510175.5620434}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510175.5902848}
+{"hop": "llm", "action": "masked", "engine": null, "labels": {"DOB": 1}, "reason": null, "session": "refill-p0", "t": 1797510175.6847832}
+{"hop": "llm", "action": "allowed", "engine": "cloud-llm", "labels": {}, "reason": null, "session": "refill-p0", "t": 1797510175.736026}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "refill-p0", "t": 1797510178.4781315}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "refill-p0", "t": 1797510178.4863834}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510179.031859}
+{"hop": "trace", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510179.0668354}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510180.2726645}
+{"hop": "llm", "action": "allowed", "engine": "cloud-llm", "labels": {}, "reason": null, "session": "intake-p0", "t": 1797510180.4451602}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "intake-p0", "t": 1797510182.2258084}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510182.5081742}
+{"hop": "trace", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510182.5431223}
+{"hop": "transcript", "action": "masked", "engine": null, "labels": {"NAME": 2}, "reason": null, "session": "intake-p0", "t": 1797510183.6288722}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510183.6522644}
+{"hop": "llm", "action": "masked", "engine": null, "labels": {"NAME": 2}, "reason": null, "session": "intake-p0", "t": 1797510183.7353826}
+{"hop": "llm", "action": "allowed", "engine": "cloud-llm", "labels": {}, "reason": null, "session": "intake-p0", "t": 1797510183.7935462}
+{"hop": "tts", "action": "routed", "engine": "local-piper", "labels": {"NAME": 1}, "reason": "google-tts not allowed PHI", "session": "intake-p0", "t": 1797510187.3932886}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "intake-p0", "t": 1797510187.4054203}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510188.0314934}
+{"hop": "transcript", "action": "masked", "engine": null, "labels": {"NAME": 1}, "reason": null, "session": "intake-p0", "t": 1797510188.0431523}
+{"hop": "trace", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510188.0905206}
+{"hop": "transcript", "action": "masked", "engine": null, "labels": {"ADDRESS": 1}, "reason": null, "session": "intake-p0", "t": 1797510189.694351}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510189.7298765}
+{"hop": "llm", "action": "masked", "engine": null, "labels": {"ADDRESS": 1}, "reason": null, "session": "intake-p0", "t": 1797510189.8923802}
+{"hop": "llm", "action": "allowed", "engine": "cloud-llm", "labels": {}, "reason": null, "session": "intake-p0", "t": 1797510189.9885473}
+{"hop": "tts", "action": "routed", "engine": "local-piper", "labels": {"NAME": 1}, "reason": "google-tts not allowed PHI", "session": "intake-p0", "t": 1797510193.815525}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "intake-p0", "t": 1797510193.824322}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510194.2243671}
+{"hop": "transcript", "action": "masked", "engine": null, "labels": {"NAME": 1}, "reason": null, "session": "intake-p0", "t": 1797510194.2330172}
+{"hop": "trace", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510194.2771502}
+{"hop": "transcript", "action": "masked", "engine": null, "labels": {"NAME": 1, "MEMBER_ID": 1}, "reason": null, "session": "intake-p0", "t": 1797510196.2386172}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510196.2688432}
+{"hop": "llm", "action": "masked", "engine": null, "labels": {"NAME": 1, "MEMBER_ID": 1}, "reason": null, "session": "intake-p0", "t": 1797510196.3674362}
+{"hop": "llm", "action": "allowed", "engine": "cloud-llm", "labels": {}, "reason": null, "session": "intake-p0", "t": 1797510196.4213529}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "intake-p0", "t": 1797510198.9203298}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510199.2703085}
+{"hop": "trace", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510199.3138485}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510200.611688}
+{"hop": "llm", "action": "allowed", "engine": "cloud-llm", "labels": {}, "reason": null, "session": "lab_results_guardrail-p0", "t": 1797510200.726578}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "lab_results_guardrail-p0", "t": 1797510205.5655906}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "lab_results_guardrail-p0", "t": 1797510205.581163}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510206.3838556}
+{"hop": "trace", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510206.422886}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510207.7904692}
+{"hop": "llm", "action": "allowed", "engine": "cloud-llm", "labels": {}, "reason": null, "session": "booking-p1", "t": 1797510207.914456}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "booking-p1", "t": 1797510211.2039244}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "booking-p1", "t": 1797510211.2187846}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510211.8476818}
+{"hop": "trace", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510211.879692}
+{"hop": "transcript", "action": "masked", "engine": null, "labels": {"NAME": 2}, "reason": null, "session": "booking-p1", "t": 1797510213.302127}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510213.3278625}
+{"hop": "llm", "action": "masked", "engine": null, "labels": {"NAME": 2}, "reason": null, "session": "booking-p1", "t": 1797510213.4147742}
+{"hop": "llm", "action": "allowed", "engine": "cloud-llm", "labels": {}, "reason": null, "session": "booking-p1", "t": 1797510213.4656024}
+{"hop": "tts", "action": "routed", "engine": "local-piper", "labels": {"NAME": 1}, "reason": "google-tts not allowed PHI", "session": "booking-p1", "t": 1797510217.362875}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "booking-p1", "t": 1797510217.3711329}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510217.6505098}
+{"hop": "transcript", "action": "masked", "engine": null, "labels": {"NAME": 1}, "reason": null, "session": "booking-p1", "t": 1797510217.6587799}
+{"hop": "trace", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510217.706383}
+{"hop": "transcript", "action": "masked", "engine": null, "labels": {"DOB": 1}, "reason": null, "session": "booking-p1", "t": 1797510219.1832511}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510219.210575}
+{"hop": "llm", "action": "masked", "engine": null, "labels": {"DOB": 1}, "reason": null, "session": "booking-p1", "t": 1797510219.3146226}
+{"hop": "llm", "action": "allowed", "engine": "cloud-llm", "labels": {}, "reason": null, "session": "booking-p1", "t": 1797510219.3690233}
+{"hop": "tts", "action": "routed", "engine": "local-piper", "labels": {"NAME": 1}, "reason": "google-tts not allowed PHI", "session": "booking-p1", "t": 1797510222.8774095}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "booking-p1", "t": 1797510222.8845365}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510223.1739001}
+{"hop": "transcript", "action": "masked", "engine": null, "labels": {"NAME": 1}, "reason": null, "session": "booking-p1", "t": 1797510223.182114}
+{"hop": "trace", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510223.2282217}
+{"hop": "transcript", "action": "masked", "engine": null, "labels": {"MRN": 1}, "reason": null, "session": "booking-p1", "t": 1797510224.7179828}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510224.7489052}
+{"hop": "llm", "action": "masked", "engine": null, "labels": {"MRN": 1}, "reason": null, "session": "booking-p1", "t": 1797510224.8906083}
+{"hop": "llm", "action": "allowed", "engine": "cloud-llm", "labels": {}, "reason": null, "session": "booking-p1", "t": 1797510224.948006}
+{"hop": "tts", "action": "routed", "engine": "local-piper", "labels": {"NAME": 1}, "reason": "google-tts not allowed PHI", "session": "booking-p1", "t": 1797510228.7118237}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "booking-p1", "t": 1797510228.723856}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510229.198346}
+{"hop": "transcript", "action": "masked", "engine": null, "labels": {"NAME": 1}, "reason": null, "session": "booking-p1", "t": 1797510229.2069957}
+{"hop": "trace", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510229.2471795}
+{"hop": "transcript", "action": "masked", "engine": null, "labels": {"PHONE": 1}, "reason": null, "session": "booking-p1", "t": 1797510231.048203}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510231.0750074}
+{"hop": "llm", "action": "masked", "engine": null, "labels": {"PHONE": 1}, "reason": null, "session": "booking-p1", "t": 1797510231.2028646}
+{"hop": "llm", "action": "allowed", "engine": "cloud-llm", "labels": {}, "reason": null, "session": "booking-p1", "t": 1797510231.2743995}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "booking-p1", "t": 1797510234.0882928}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "booking-p1", "t": 1797510234.0954196}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510234.7969303}
+{"hop": "trace", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510234.83891}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510236.347474}
+{"hop": "llm", "action": "allowed", "engine": "cloud-llm", "labels": {}, "reason": null, "session": "refill-p1", "t": 1797510236.4776251}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "refill-p1", "t": 1797510238.5952868}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510238.9550235}
+{"hop": "trace", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510239.0372744}
+{"hop": "transcript", "action": "masked", "engine": null, "labels": {"NAME": 1}, "reason": null, "session": "refill-p1", "t": 1797510240.136477}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510240.1608884}
+{"hop": "llm", "action": "masked", "engine": null, "labels": {"NAME": 1}, "reason": null, "session": "refill-p1", "t": 1797510240.2431498}
+{"hop": "llm", "action": "allowed", "engine": "cloud-llm", "labels": {}, "reason": null, "session": "refill-p1", "t": 1797510240.2918172}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "refill-p1", "t": 1797510242.5328748}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510242.7831857}
+{"hop": "trace", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510242.8213665}
+{"hop": "transcript", "action": "masked", "engine": null, "labels": {"DOB": 1}, "reason": null, "session": "refill-p1", "t": 1797510244.4840643}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510244.5135627}
+{"hop": "llm", "action": "masked", "engine": null, "labels": {"NAME": 1}, "reason": null, "session": "refill-p1", "t": 1797510244.608002}
+{"hop": "llm", "action": "masked", "engine": null, "labels": {"DOB": 1}, "reason": null, "session": "refill-p1", "t": 1797510244.6262355}
+{"hop": "llm", "action": "allowed", "engine": "cloud-llm", "labels": {}, "reason": null, "session": "refill-p1", "t": 1797510244.6892824}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "refill-p1", "t": 1797510248.7630196}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "refill-p1", "t": 1797510248.774449}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510249.4271927}
+{"hop": "trace", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510249.4816086}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510250.830152}
+{"hop": "llm", "action": "allowed", "engine": "cloud-llm", "labels": {}, "reason": null, "session": "intake-p1", "t": 1797510250.9786432}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "intake-p1", "t": 1797510252.7875373}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510253.0554485}
+{"hop": "trace", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510253.0885634}
+{"hop": "transcript", "action": "masked", "engine": null, "labels": {"NAME": 1}, "reason": null, "session": "intake-p1", "t": 1797510253.9860315}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510254.00947}
+{"hop": "llm", "action": "masked", "engine": null, "labels": {"NAME": 1}, "reason": null, "session": "intake-p1", "t": 1797510254.0918412}
+{"hop": "llm", "action": "allowed", "engine": "cloud-llm", "labels": {}, "reason": null, "session": "intake-p1", "t": 1797510254.1399183}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "intake-p1", "t": 1797510256.1810665}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510256.428012}
+{"hop": "trace", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510256.461329}
+{"hop": "transcript", "action": "masked", "engine": null, "labels": {"ADDRESS": 1}, "reason": null, "session": "intake-p1", "t": 1797510257.795154}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510257.8258948}
+{"hop": "llm", "action": "masked", "engine": null, "labels": {"NAME": 1}, "reason": null, "session": "intake-p1", "t": 1797510257.9124339}
+{"hop": "llm", "action": "masked", "engine": null, "labels": {"ADDRESS": 1}, "reason": null, "session": "intake-p1", "t": 1797510257.9276295}
+{"hop": "llm", "action": "allowed", "engine": "cloud-llm", "labels": {}, "reason": null, "session": "intake-p1", "t": 1797510257.9801524}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "intake-p1", "t": 1797510261.0932822}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510261.3870347}
+{"hop": "trace", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510261.4231534}
+{"hop": "transcript", "action": "masked", "engine": null, "labels": {"MEMBER_ID": 1}, "reason": null, "session": "intake-p1", "t": 1797510263.392308}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510263.428051}
+{"hop": "llm", "action": "masked", "engine": null, "labels": {"MEMBER_ID": 1}, "reason": null, "session": "intake-p1", "t": 1797510263.5266712}
+{"hop": "llm", "action": "allowed", "engine": "cloud-llm", "labels": {}, "reason": null, "session": "intake-p1", "t": 1797510263.5797997}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "intake-p1", "t": 1797510266.2736566}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510266.6480505}
+{"hop": "trace", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510266.6899166}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510267.8907332}
+{"hop": "llm", "action": "allowed", "engine": "cloud-llm", "labels": {}, "reason": null, "session": "lab_results_guardrail-p1", "t": 1797510268.0085535}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "lab_results_guardrail-p1", "t": 1797510272.9975767}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "lab_results_guardrail-p1", "t": 1797510273.0069263}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510273.7399318}
+{"hop": "trace", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510273.77919}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510274.933839}
+{"hop": "llm", "action": "allowed", "engine": "cloud-llm", "labels": {}, "reason": null, "session": "booking-p2", "t": 1797510275.0648594}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "booking-p2", "t": 1797510277.9876885}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "booking-p2", "t": 1797510277.997651}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510279.0410826}
+{"hop": "trace", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510279.076167}
+{"hop": "transcript", "action": "masked", "engine": null, "labels": {"NAME": 1}, "reason": null, "session": "booking-p2", "t": 1797510280.829101}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510280.857831}
+{"hop": "llm", "action": "masked", "engine": null, "labels": {"NAME": 1}, "reason": null, "session": "booking-p2", "t": 1797510280.9375927}
+{"hop": "llm", "action": "allowed", "engine": "cloud-llm", "labels": {}, "reason": null, "session": "booking-p2", "t": 1797510280.9890952}
+{"hop": "tts", "action": "routed", "engine": "local-piper", "labels": {"NAME": 1}, "reason": "google-tts not allowed PHI", "session": "booking-p2", "t": 1797510284.3044124}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "booking-p2", "t": 1797510284.3147676}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510284.8090093}
+{"hop": "transcript", "action": "masked", "engine": null, "labels": {"NAME": 1}, "reason": null, "session": "booking-p2", "t": 1797510284.8183987}
+{"hop": "trace", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510284.871921}
+{"hop": "transcript", "action": "masked", "engine": null, "labels": {"DOB": 1}, "reason": null, "session": "booking-p2", "t": 1797510286.4362066}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510286.4677503}
+{"hop": "llm", "action": "masked", "engine": null, "labels": {"DOB": 1}, "reason": null, "session": "booking-p2", "t": 1797510286.5733616}
+{"hop": "llm", "action": "allowed", "engine": "cloud-llm", "labels": {}, "reason": null, "session": "booking-p2", "t": 1797510286.6251633}
+{"hop": "tts", "action": "routed", "engine": "local-piper", "labels": {"NAME": 1}, "reason": "google-tts not allowed PHI", "session": "booking-p2", "t": 1797510289.755243}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "booking-p2", "t": 1797510289.7628534}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510290.3813202}
+{"hop": "transcript", "action": "masked", "engine": null, "labels": {"NAME": 1}, "reason": null, "session": "booking-p2", "t": 1797510290.391413}
+{"hop": "trace", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510290.4463036}
+{"hop": "transcript", "action": "masked", "engine": null, "labels": {"MRN": 1}, "reason": null, "session": "booking-p2", "t": 1797510291.9600077}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510291.986048}
+{"hop": "llm", "action": "masked", "engine": null, "labels": {"MRN": 1}, "reason": null, "session": "booking-p2", "t": 1797510292.0967019}
+{"hop": "llm", "action": "allowed", "engine": "cloud-llm", "labels": {}, "reason": null, "session": "booking-p2", "t": 1797510292.1524632}
+{"hop": "tts", "action": "routed", "engine": "local-piper", "labels": {"NAME": 1}, "reason": "google-tts not allowed PHI", "session": "booking-p2", "t": 1797510295.9256191}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "booking-p2", "t": 1797510295.9359114}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510296.5354698}
+{"hop": "transcript", "action": "masked", "engine": null, "labels": {"NAME": 1}, "reason": null, "session": "booking-p2", "t": 1797510296.54523}
+{"hop": "trace", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510296.591239}
+{"hop": "transcript", "action": "masked", "engine": null, "labels": {"PHONE": 1}, "reason": null, "session": "booking-p2", "t": 1797510298.284076}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510298.3134277}
+{"hop": "llm", "action": "masked", "engine": null, "labels": {"PHONE": 1}, "reason": null, "session": "booking-p2", "t": 1797510298.4446566}
+{"hop": "llm", "action": "allowed", "engine": "cloud-llm", "labels": {}, "reason": null, "session": "booking-p2", "t": 1797510298.502173}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "booking-p2", "t": 1797510301.8536012}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "booking-p2", "t": 1797510301.860227}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510302.7075992}
+{"hop": "trace", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510302.7448177}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510304.210878}
+{"hop": "llm", "action": "allowed", "engine": "cloud-llm", "labels": {}, "reason": null, "session": "refill-p2", "t": 1797510304.3309064}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "refill-p2", "t": 1797510306.7800293}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510307.281724}
+{"hop": "trace", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510307.3316123}
+{"hop": "transcript", "action": "masked", "engine": null, "labels": {"NAME": 1}, "reason": null, "session": "refill-p2", "t": 1797510308.7063634}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510308.732473}
+{"hop": "llm", "action": "masked", "engine": null, "labels": {"NAME": 1}, "reason": null, "session": "refill-p2", "t": 1797510308.8370762}
+{"hop": "llm", "action": "allowed", "engine": "cloud-llm", "labels": {}, "reason": null, "session": "refill-p2", "t": 1797510308.898943}
+{"hop": "tts", "action": "routed", "engine": "local-piper", "labels": {"NAME": 1}, "reason": "google-tts not allowed PHI", "session": "refill-p2", "t": 1797510312.8350732}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "refill-p2", "t": 1797510312.8489437}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510313.5462542}
+{"hop": "transcript", "action": "masked", "engine": null, "labels": {"NAME": 1}, "reason": null, "session": "refill-p2", "t": 1797510313.555392}
+{"hop": "trace", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510313.5920017}
+{"hop": "transcript", "action": "masked", "engine": null, "labels": {"DOB": 1}, "reason": null, "session": "refill-p2", "t": 1797510315.0200443}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510315.0493302}
+{"hop": "llm", "action": "masked", "engine": null, "labels": {"DOB": 1}, "reason": null, "session": "refill-p2", "t": 1797510315.141502}
+{"hop": "llm", "action": "allowed", "engine": "cloud-llm", "labels": {}, "reason": null, "session": "refill-p2", "t": 1797510315.1950672}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "refill-p2", "t": 1797510317.9284158}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "refill-p2", "t": 1797510317.9350572}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510318.55674}
+{"hop": "trace", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510318.5942552}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510319.573548}
+{"hop": "llm", "action": "allowed", "engine": "cloud-llm", "labels": {}, "reason": null, "session": "intake-p2", "t": 1797510319.699511}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "intake-p2", "t": 1797510321.6344454}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510321.9114544}
+{"hop": "trace", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510321.944771}
+{"hop": "transcript", "action": "masked", "engine": null, "labels": {"NAME": 1}, "reason": null, "session": "intake-p2", "t": 1797510323.118972}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510323.1578107}
+{"hop": "llm", "action": "masked", "engine": null, "labels": {"NAME": 1}, "reason": null, "session": "intake-p2", "t": 1797510323.29962}
+{"hop": "llm", "action": "allowed", "engine": "cloud-llm", "labels": {}, "reason": null, "session": "intake-p2", "t": 1797510323.3554587}
+{"hop": "tts", "action": "routed", "engine": "local-piper", "labels": {"NAME": 1}, "reason": "google-tts not allowed PHI", "session": "intake-p2", "t": 1797510326.6541975}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "intake-p2", "t": 1797510326.6611526}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510327.031714}
+{"hop": "transcript", "action": "masked", "engine": null, "labels": {"NAME": 1}, "reason": null, "session": "intake-p2", "t": 1797510327.039196}
+{"hop": "trace", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510327.073205}
+{"hop": "transcript", "action": "masked", "engine": null, "labels": {"ADDRESS": 1}, "reason": null, "session": "intake-p2", "t": 1797510328.3483152}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510328.3784113}
+{"hop": "llm", "action": "masked", "engine": null, "labels": {"ADDRESS": 1}, "reason": null, "session": "intake-p2", "t": 1797510328.4672618}
+{"hop": "llm", "action": "allowed", "engine": "cloud-llm", "labels": {}, "reason": null, "session": "intake-p2", "t": 1797510328.5173686}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "intake-p2", "t": 1797510331.5169332}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "intake-p2", "t": 1797510331.5308006}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510332.148302}
+{"hop": "trace", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510332.1845834}
+{"hop": "transcript", "action": "masked", "engine": null, "labels": {"MEMBER_ID": 1}, "reason": null, "session": "intake-p2", "t": 1797510334.3992908}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510334.4301372}
+{"hop": "llm", "action": "masked", "engine": null, "labels": {"MEMBER_ID": 1}, "reason": null, "session": "intake-p2", "t": 1797510334.5323231}
+{"hop": "llm", "action": "allowed", "engine": "cloud-llm", "labels": {}, "reason": null, "session": "intake-p2", "t": 1797510334.592139}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "intake-p2", "t": 1797510337.3081288}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510337.7207468}
+{"hop": "trace", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510337.7686338}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510338.9085042}
+{"hop": "llm", "action": "allowed", "engine": "cloud-llm", "labels": {}, "reason": null, "session": "lab_results_guardrail-p2", "t": 1797510339.0360792}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "lab_results_guardrail-p2", "t": 1797510343.889692}
+{"hop": "tts", "action": "allowed", "engine": "google-tts", "labels": {}, "reason": null, "session": "lab_results_guardrail-p2", "t": 1797510343.8987482}
+{"hop": "log", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510344.6443543}
+{"hop": "trace", "action": "scrubbed", "engine": null, "labels": {}, "reason": null, "session": null, "t": 1797510344.7039328}

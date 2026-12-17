@@ -49,6 +49,28 @@ recognizers:
       - name: day_month_year
         score: 0.6
         regex: '\b[a-z0-9]+(?:st|nd|rd|th)?\s+(?:of\s+)?(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?),?\s+(?:\d{4}|nineteen(?:[\s-]+[a-z]+){1,2}|two thousand(?:\s+and)?(?:[\s-]+[a-z]+){0,2})\b'
+  # Ported from Presidio 2.2.366 (UkNhsRecognizer, UsPassportRecognizer, MedicalLicenseRecognizer):
+  # same patterns, scores and context words. `validate` names a check a find must pass, after
+  # dashes and spaces are taken out: nhs_mod11 (the NHS number check digit) or dea_luhn (Presidio's
+  # DEA check: Luhn-style over the digits after the two letters). A find that fails is dropped.
+  - entity: PHZ_UK_NHS
+    label: ID_NUMBER
+    validate: nhs_mod11
+    context: [national health service, nhs, health services authority, health authority]
+    patterns:
+      - {name: nhs_medium, score: 0.5, regex: '\b([0-9]{3})[- ]?([0-9]{3})[- ]?([0-9]{4})\b'}
+  - entity: PHZ_US_PASSPORT
+    label: ID_NUMBER
+    context: [us, united, states, passport, 'passport#', travel, document]
+    patterns:
+      - {name: passport_very_weak, score: 0.05, regex: '(\b[0-9]{9}\b)'}
+      - {name: passport_next_generation_very_weak, score: 0.1, regex: '(\b[A-Z][0-9]{8}\b)'}
+  - entity: PHZ_MEDICAL_LICENSE
+    label: ID_NUMBER
+    validate: dea_luhn
+    context: [medical, certificate, dea]
+    patterns:
+      - {name: us_dea_weak, score: 0.4, regex: '[abcdefghjklmprstuxABCDEFGHJKLMPRSTUX]{1}[a-zA-Z]{1}\d{7}|[abcdefghjklmprstuxABCDEFGHJKLMPRSTUX]{1}9\d{7}'}
   - entity: PHZ_SPOKEN_NUMBER
     label: ID_NUMBER
     context: []
@@ -94,6 +116,20 @@ fuzzy:
   stop_words: [a, all, am, an, and, any, are, as, at, be, but, by, can, did, do, for, get, got, had, has, her, hey, hi, his,
                i, im, in, is, it, its, m, may, me, my, new, 'no', not, now, of, ok, 'on', or, our, per, s, see, set, so, the,
                to, uh, um, up, via, was, we, will, 'yes', you]
+
+# Spelled-out and split values (v0.5). A known value said letter by letter ("Q-U-E-N", "M. A. R."),
+# in the NATO alphabet, reversed, or split over sentences ("555. Then 301.") is still that value.
+# A run is 2+ single letters (or NATO words) with only `gap` between them. Runs (and digit runs) at most
+# `join_within` characters apart are joined, up to `join_max` runs, and read forwards and backwards.
+# Known words shorter than `min_word` letters are not looked for. Lower-case match.
+spelled:
+  nato: {alpha: a, alfa: a, bravo: b, charlie: c, delta: d, echo: e, foxtrot: f, golf: g, hotel: h, india: i,
+         juliet: j, juliett: j, kilo: k, lima: l, mike: m, november: n, oscar: o, papa: p, quebec: q, romeo: r,
+         sierra: s, tango: t, uniform: u, victor: v, whiskey: w, whisky: w, x-ray: x, xray: x, yankee: y, zulu: z}
+  gap: '[\s,.;:/-]*'
+  join_within: 60
+  join_max: 4
+  min_word: 4
 
 # What a cloud TTS says instead of a value when PHI may not be spoken there (tts_on_phi: block).
 neutral: {NAME: you, PHONE: the number on file, DOB: your date of birth, ADDRESS: the address on file,

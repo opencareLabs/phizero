@@ -16,7 +16,6 @@ Tools: llm.register_function("book", guard_tool(guard, call_id, "book", book_han
 from __future__ import annotations
 
 import dataclasses
-import re
 from collections.abc import Awaitable, Callable
 from typing import Any
 
@@ -33,9 +32,7 @@ from pipecat.pipeline.parallel_pipeline import ParallelPipeline
 from pipecat.processors.filters.function_filter import FunctionFilter
 from pipecat.processors.frame_processor import FrameDirection, FrameProcessor
 
-from ..guard import PHIBlocked, PHIGuard
-
-_SENTENCE_END = re.compile(r"[.!?](?:\s|$)")
+from ..guard import PHIBlocked, PHIGuard, sentence_cut
 
 
 def _text_of(content: Any) -> list[tuple[Any, str]]:
@@ -160,13 +157,8 @@ class PHIUnmaskProcessor(FrameProcessor):
         return self.guard.session(self.session_id)
 
     def _ready(self) -> int:
-        """Index up to which the buffer can be released."""
-        cut = 0
-        for m in _SENTENCE_END.finditer(self._buf):
-            head = self._buf[: m.end()]
-            if head.count("[") == head.count("]"):
-                cut = m.end()
-        return cut
+        """Index up to which the buffer can be released (phizero.guard.sentence_cut)."""
+        return sentence_cut(self._buf)
 
     async def _release(self, text: str):
         if not text.strip():
