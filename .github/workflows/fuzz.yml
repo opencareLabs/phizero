@@ -1,0 +1,45 @@
+name: Fuzz
+
+# Coverage-guided fuzzing (Atheris) of the text and crypto code: every pull request for a short run,
+# and a longer run every week. The property-based fuzz tests (Hypothesis) run in CI's pytest.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  atheris:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e . "atheris==3.1.0"
+      - name: Fuzz (2 min on pull requests, 15 min on the weekly run)
+        env:
+          SECONDS_TO_RUN: ${{ github.event_name == 'schedule' && '900' || '120' }}
+        run: |
+          mkdir -p corpus crashes
+          cp fuzz/seeds/* corpus/
+          python fuzz/fuzz_phizero.py -max_total_time="$SECONDS_TO_RUN" -rss_limit_mb=2048 -timeout=10 \
+            -artifact_prefix=crashes/ corpus/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: fuzz-crashes
+          path: crashes/
+          retention-days: 30
