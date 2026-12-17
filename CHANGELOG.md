@@ -7,6 +7,10 @@ Nothing has been published to PyPI yet.
 
 ## [Unreleased]
 
+### Docs
+- README proof images redrawn (`tools/proof_draw.py`): GitHub's own light and dark surfaces, bars and plain run
+  names instead of squares and run ids, no text under 13 px on a phone.
+
 ### Project
 - GOVERNANCE.md (maintainers, decisions, merges, design issues first). Commits need a DCO sign-off,
   checked by the `DCO` workflow on every pull request. CONTRIBUTING.md has the contribution rules.

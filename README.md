@@ -54,7 +54,8 @@ same `spec/` from this repository at a pinned commit and passes the same cases.
 </picture>
 
 Real Google Cloud Speech-to-Text V1 and Text-to-Speech (free tier), fake patients only, a local model.
-Each square is one fake value (name, record number, phone, street, member ID) that the leak scan looked for.
+Each bar shows the share of fake values (name, record number, phone, street, member ID) that got out; an empty bar means none did.
+A value Google's speech to text did not hear could not leak, so the card names it as not tested.
 Full report, the 18 values one by one and amounts sent: [docs/proof/google-cloud.md](docs/proof/google-cloud.md).
 Raw evidence: [docs/proof/evidence-gcp/](docs/proof/evidence-gcp/).
 
@@ -69,8 +70,10 @@ Raw evidence: [docs/proof/evidence-gcp/](docs/proof/evidence-gcp/).
 </picture>
 
 The images are drawn from those files and [docs/proof/evidence-v05/tricks.json](docs/proof/evidence-v05/tricks.json)
-by [`tools/proof_card.py`](tools/proof_card.py); no number in them is typed by hand. The local demo runs are in
-[Proof from the demo runs](#proof-from-the-demo-runs).
+by [`tools/proof_card.py`](tools/proof_card.py) (drawing in [`tools/proof_draw.py`](tools/proof_draw.py)); no number in
+them is typed by hand. The local demo runs are in [Proof from the demo runs](#proof-from-the-demo-runs).
+PHIZero measured against the Azure de-identification service alone, on the same fake calls and spec cases, is in the
+[.NET proof](https://github.com/opencareLabs/phizero-dotnet/blob/main/docs/proof/phizero-vs-azure-deid.md).
 
 **Azure:** the Azure cloud test (Azure Speech and Azure de-identification) was run on the .NET version:
 [phizero-dotnet proof](https://github.com/opencareLabs/phizero-dotnet/blob/main/docs/proof/azure-and-fish-audio.md).
