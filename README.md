@@ -48,29 +48,46 @@ same `spec/` from this repository at a pinned commit and passes the same cases.
 
 ## Proof card
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/proof-card-dark.svg">
-  <img src="docs/assets/proof-card-light.svg" alt="Proof card: 0 of 18 fake patient values reached the AI model, Google TTS, the STT request fields, logs or traces in each of 4 guarded runs with Google Cloud Speech-to-Text V1 and Text-to-Speech; 5 of 6 with PHIZero off." width="640">
-</picture>
+<img src="docs/assets/proof-card.png" alt="Patient values that got through to Google, stop by stop: with PHIZero 0 of 18 at the AI model, speech request, logs, traces and voice in 4 runs; with PHIZero off 5, 0, 5, 5 and 1 of 6." width="760">
+
+| Run (Google Speech-to-Text V1 and Text-to-Speech) | Patients, turns | Turns right | Patient values that got out |
+|---|---|---|---|
+| Guarded runs 1 to 4 | 3 patients, 39 turns each | 39 of 39 each | **0 of 18** each |
+| PHIZero off (control) | 1 patient, 13 turns | 13 of 13 | 5 of 6 |
 
 Real Google Cloud Speech-to-Text V1 and Text-to-Speech (free tier), fake patients only, a local model.
-Each square is one fake value (name, record number, phone, street, member ID) that the leak scan looked for.
 Full report, the 18 values one by one and amounts sent: [docs/proof/google-cloud.md](docs/proof/google-cloud.md).
 Raw evidence: [docs/proof/evidence-gcp/](docs/proof/evidence-gcp/).
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/voice-route-dark.svg">
-  <img src="docs/assets/voice-route-light.svg" alt="Voice route: Google TTS got 50 sentences with 0 PHI; the local Piper voice got 15, 12 with PHI." width="640">
-</picture>
+<img src="docs/assets/voice-route.png" alt="Where spoken sentences went in guarded run 4: Google voice 50 clean and 0 with PHI; local voice 3 clean and 12 with PHI." width="760">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/tricks-dark.svg">
-  <img src="docs/assets/tricks-light.svg" alt="Trick tests in Python: 8 of 12 failing before v0.5, 0 of 12 now." width="640">
-</picture>
+| Guarded run 4 | Google voice | Local Piper voice |
+|---|---|---|
+| Sentences | 50 | 15 |
+| With PHI | **0** | 12 (DOB, MEMBER_ID, MRN, NAME) |
+
+<img src="docs/assets/tricks.png" alt="Trick tests in Python by kind: before v0.5, 3 spelled, 1 reversed and 4 stream tests leaked; in v0.5, 0 of 12." width="760">
+
+| Kind | Test | Before v0.5 | v0.5 |
+|---|---|---|---|
+| Spelled | Letters with dashes | **leak** | pass |
+| Spelled | Letters, spaces or dots | **leak** | pass |
+| Spelled | NATO alphabet | caught | pass |
+| Reversed | Said backwards | **leak** | pass |
+| Digits | Digits one by one | caught | pass |
+| Digits | Digits over sentences | caught | pass |
+| Spelled | Letters over sentences | **leak** | pass |
+| Spelled | Everyday letters kept | kept | pass |
+| Stream | Name in stream pieces | **no stream API** | pass |
+| Stream | Token in stream pieces | **no stream API** | pass |
+| Stream | One letter a sentence | **no stream API** | pass |
+| Stream | Number over sentences | **no stream API** | pass |
 
 The images are drawn from those files and [docs/proof/evidence-v05/tricks.json](docs/proof/evidence-v05/tricks.json)
-by [`tools/proof_card.py`](tools/proof_card.py); no number in them is typed by hand. The local demo runs are in
-[Proof from the demo runs](#proof-from-the-demo-runs).
+by [`tools/proof_card.py`](tools/proof_card.py) (drawing in [`tools/proof_cards.py`](tools/proof_cards.py)); no number in
+them is typed by hand. The local demo runs are in [Proof from the demo runs](#proof-from-the-demo-runs).
+PHIZero measured against the Azure de-identification service alone, on the same fake calls and spec cases, is in the
+[.NET proof](https://github.com/opencareLabs/phizero-dotnet/blob/main/docs/proof/phizero-vs-azure-deid.md).
 
 **Azure:** the Azure cloud test (Azure Speech and Azure de-identification) was run on the .NET version:
 [phizero-dotnet proof](https://github.com/opencareLabs/phizero-dotnet/blob/main/docs/proof/azure-and-fish-audio.md).
