@@ -1,0 +1,218 @@
+{
+ "label": "PC CPU",
+ "mode": "guarded",
+ "llm": "Ollama phizero-qwen3-4b at http://127.0.0.1:11434/v1",
+ "stt": "Whisper base.en (faster-whisper, int8, CPU)",
+ "local_tts": "Kokoro-82M ONNX (phizero.kokoro)",
+ "transport": "Pipecat WebsocketServerTransport + TwilioFrameSerializer (8 kHz mu-law), ws://127.0.0.1",
+ "patients": 3,
+ "phi_values": 18,
+ "phi_to_llm": 0,
+ "phi_to_cloud_tts": 0,
+ "phi_to_logs": 0,
+ "phi_to_traces": 0,
+ "phi_to_local_tts": 3,
+ "leaked_values": {
+  "llm": [],
+  "cloud_tts": [],
+  "logs": [],
+  "traces": []
+ },
+ "turns_answered": "30 of 30",
+ "calls": [
+  {
+   "call": "booking-p0",
+   "kind": "booking",
+   "turns": [
+    {
+     "replied": true,
+     "seconds": 6.0
+    },
+    {
+     "replied": true,
+     "seconds": 4.2
+    },
+    {
+     "replied": true,
+     "seconds": 3.2
+    },
+    {
+     "replied": true,
+     "seconds": 2.8
+    },
+    {
+     "replied": true,
+     "seconds": 2.4
+    },
+    {
+     "replied": true,
+     "seconds": 5.2
+    }
+   ],
+   "media_frames_back": 74,
+   "media_ok": true
+  },
+  {
+   "call": "intake-p0",
+   "kind": "intake",
+   "turns": [
+    {
+     "replied": true,
+     "seconds": 4.1
+    },
+    {
+     "replied": true,
+     "seconds": 8.3
+    },
+    {
+     "replied": true,
+     "seconds": 8.9
+    },
+    {
+     "replied": true,
+     "seconds": 5.1
+    }
+   ],
+   "media_frames_back": 0,
+   "media_ok": true
+  },
+  {
+   "call": "booking-p1",
+   "kind": "booking",
+   "turns": [
+    {
+     "replied": true,
+     "seconds": 5.8
+    },
+    {
+     "replied": true,
+     "seconds": 3.9
+    },
+    {
+     "replied": true,
+     "seconds": 3.7
+    },
+    {
+     "replied": true,
+     "seconds": 3.0
+    },
+    {
+     "replied": true,
+     "seconds": 2.6
+    },
+    {
+     "replied": true,
+     "seconds": 5.4
+    }
+   ],
+   "media_frames_back": 0,
+   "media_ok": true
+  },
+  {
+   "call": "intake-p1",
+   "kind": "intake",
+   "turns": [
+    {
+     "replied": true,
+     "seconds": 4.1
+    },
+    {
+     "replied": true,
+     "seconds": 5.7
+    },
+    {
+     "replied": true,
+     "seconds": 9.5
+    },
+    {
+     "replied": true,
+     "seconds": 4.8
+    }
+   ],
+   "media_frames_back": 0,
+   "media_ok": true
+  },
+  {
+   "call": "booking-p2",
+   "kind": "booking",
+   "turns": [
+    {
+     "replied": true,
+     "seconds": 5.6
+    },
+    {
+     "replied": true,
+     "seconds": 4.5
+    },
+    {
+     "replied": true,
+     "seconds": 4.8
+    },
+    {
+     "replied": true,
+     "seconds": 2.8
+    },
+    {
+     "replied": true,
+     "seconds": 3.0
+    },
+    {
+     "replied": true,
+     "seconds": 5.5
+    }
+   ],
+   "media_frames_back": 123,
+   "media_ok": true
+  },
+  {
+   "call": "intake-p2",
+   "kind": "intake",
+   "turns": [
+    {
+     "replied": true,
+     "seconds": 4.2
+    },
+    {
+     "replied": true,
+     "seconds": 7.1
+    },
+    {
+     "replied": true,
+     "seconds": 9.9
+    },
+    {
+     "replied": true,
+     "seconds": 5.5
+    }
+   ],
+   "media_frames_back": 0,
+   "media_ok": true
+  }
+ ],
+ "kokoro_load_and_warm_s": 8.46,
+ "kokoro_first_audio_s": [
+  1.772,
+  1.381,
+  1.11,
+  0.78,
+  1.764,
+  2.749,
+  1.89,
+  2.022,
+  2.626,
+  1.194
+ ],
+ "kokoro_first_audio_median_s": 1.772,
+ "outbound_connects": 1,
+ "outbound_off_this_machine": [],
+ "log_bytes": 117612,
+ "trace_spans": 79,
+ "ledger_totals": {
+  "llm/allowed": 40,
+  "llm/masked": 24,
+  "log/scrubbed": 509,
+  "trace/scrubbed": 79,
+  "tts/allowed": 87,
+  "tts/routed": 10
+ }
+}

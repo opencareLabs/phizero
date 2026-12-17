@@ -101,7 +101,7 @@ Repo URLs below are relative to <https://github.com/opencareLabs/phizero>.
 | static_analysis_common_vulnerabilities | Met | CodeQL default query suite |
 | static_analysis_fixed | Met | Fix CodeQL alerts before release |
 | static_analysis_often | Met | On every PR and push to main, and weekly |
-| dynamic_analysis | Unmet (suggested only) | No fuzzing yet |
+| dynamic_analysis | Met (v0.6, to confirm on the form) | Atheris coverage-guided fuzzing in `.github/workflows/fuzz.yml` (every pull request, 2 min; weekly, 15 min; harness `fuzz/fuzz_phizero.py`), and Hypothesis property tests (`tests/test_fuzz_properties.py`) in every CI run |
 | dynamic_analysis_unsafe | N/A | Python is memory-safe |
 | dynamic_analysis_enable_assertions | Met | Tests run with assertions |
 | dynamic_analysis_fixed | N/A | - |

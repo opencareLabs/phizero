@@ -178,6 +178,9 @@ class KokoroVoice:
 
             nlp = spacy.load(spacy_model, enable=["tok2vec", "tagger"])
         opts = ort.SessionOptions()
+        # Threads sleep between runs instead of spinning: a voice agent shares the CPU with STT and
+        # often the model, and spinning threads slowed Kokoro's first audio on a busy PC CPU.
+        opts.add_session_config_entry("session.intra_op.allow_spinning", "0")
         if threads:
             opts.intra_op_num_threads = threads
         session = ort.InferenceSession(str(d / MODEL_FILES["model"]), opts, providers=["CPUExecutionProvider"])

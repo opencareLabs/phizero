@@ -39,6 +39,7 @@ same `spec/` from this repository at a pinned commit and passes the same cases.
 [Quick start](#quick-start) ·
 [Features](#features) ·
 [Pipecat](#pipecat) ·
+[Shared vault](#shared-vault-for-several-app-copies) ·
 [LiveKit](#livekit-agents) ·
 [Configuration](#configuration) ·
 [What it does not do](#what-it-does-not-do) ·
@@ -233,6 +234,8 @@ For .NET, see the quick start in
 | Evals | Fake patient calls. Only numbers, booleans, enums and IDs may leave. Free text is blocked. |
 | Vendors | Flags known traps: Google STT data logging, Azure batch output storage, ElevenLabs `enable_logging`, OpenAI 30-day retention, Deepgram's model improvement program. |
 | Garbled names | Sound-alike matching against names PHIZero knows: heard once, added with `remember`, or on a watch list (`guard.watch("NAME", todays_appointments)`). |
+| More kinds (v0.6) | Ages over 89 ("ninety-three years old", "aged 91", "in her late nineties"), employers ("I work at ..."), vehicle plates ("my plate is K J five one, Z R W"). Each needs the words around it, so no country's format is built in. Cases: [`spec/cases/details.yaml`](spec/cases/details.yaml). |
+| Several app copies | `PHIGuard(policy, vault_store=RedisVaultStore(...))`: every copy behind a load balancer sees the same tokens. Values sealed with AES-256-GCM, value forms and session ids only as keyed hashes, a time to live on every session. Same layout as the .NET store, so Python and .NET copies can share one. |
 | Proof | JSON and Markdown report: hops, locks, engines, blocked events, and a leak scan of what left. It holds counts, never values. The .NET package writes the same JSON shape ([`spec/report-shape.yaml`](spec/report-shape.yaml)). |
 
 ## Pipecat
@@ -250,6 +253,26 @@ pipeline = Pipeline([
 ])
 llm.register_function("book_appointment", guard_tool(guard, call_id, "book_appointment", book))
 ```
+
+Phone-style test on one PC ([`examples/pipecat-clinic-bot/phone_test.py`](examples/pipecat-clinic-bot/phone_test.py)):
+a fake caller streams 8 kHz mu-law in Twilio Media Streams JSON over a local WebSocket; Pipecat's Twilio serializer,
+Silero VAD, Whisper, a local model in Ollama and Kokoro answer. 3 fake patients, 6 calls, 30 turns: 0 of 18 details
+in what the model, the cloud TTS, the logs and the traces received. Report:
+[`docs/proof/pipecat-phone-ollama.md`](docs/proof/pipecat-phone-ollama.md).
+
+## Shared vault for several app copies
+
+```python
+import redis
+from phizero.crypto import key_from_env
+from phizero.redis_store import RedisVaultStore          # pip install "phizero[redis]"
+
+store = RedisVaultStore(redis.Redis.from_url(REDIS_URL), key_from_env("PHIZERO_VAULT_KEY"), ttl_seconds=7200)
+guard = PHIGuard(policy, vault_store=store)               # the same store in every copy
+```
+
+The server holds sealed values and keyed hashes only; `guard.end_session(call_id)` deletes the session. Any
+Redis-compatible server that runs Lua works (tested with Valkey 8).
 
 ## LiveKit Agents
 
@@ -358,7 +381,8 @@ where PHIZero does nothing, and says what stays the deployer's job.
 
 Supply chain: CodeQL (Python), OpenSSF Scorecard, dependency review on
 pull requests, a CycloneDX SBOM and a licence check on every pull request
-([`supply-chain.yml`](.github/workflows/supply-chain.yml)), and Actions pinned
+([`supply-chain.yml`](.github/workflows/supply-chain.yml)), fuzzing (an Atheris harness on every pull request and
+weekly, [`fuzz.yml`](.github/workflows/fuzz.yml), and Hypothesis property tests in every test run), and Actions pinned
 to commit SHAs. A tag push builds the packages, signs build provenance and attaches
 the packages and the SBOM to a draft GitHub Release
 ([`release.yml`](.github/workflows/release.yml)); verify a file with
