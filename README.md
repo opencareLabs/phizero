@@ -33,8 +33,9 @@ same `spec/` from this repository at a pinned commit and passes the same cases.
 
 ## Contents
 
+[Proof card](#proof-card) ·
 [How it works](#how-it-works) ·
-[Proof](#proof-from-the-demo-runs) ·
+[Proof from the demo runs](#proof-from-the-demo-runs) ·
 [Quick start](#quick-start) ·
 [Features](#features) ·
 [Pipecat](#pipecat) ·
@@ -44,6 +45,32 @@ same `spec/` from this repository at a pinned commit and passes the same cases.
 [Compliance](#compliance) ·
 [Roadmap](#roadmap) ·
 [Contributing](#contributing)
+
+## Proof card
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/proof-card-dark.svg">
+  <img src="docs/assets/proof-card-light.svg" alt="Proof card: 0 of 18 fake patient values found in what left the agent in 5 of 5 guarded demo runs; 0 of 6 over LiveKit with real WebRTC audio; 6 of 6 found with PHIZero off. 0 of 5 outside connection tries got out; 0 of 310 everyday words lost." width="100%">
+</picture>
+
+Each square is one fake value (name, record number, phone, street, member ID) that the leak scan looked for.
+Demo runs with a real local model and fake patients only. Details: [Proof from the demo runs](#proof-from-the-demo-runs),
+[docs/demo-report.md](docs/demo-report.md) (guarded) and [docs/demo-report-unguarded.md](docs/demo-report-unguarded.md)
+(PHIZero off). The card is drawn from [docs/v03-demo-runs.json](docs/v03-demo-runs.json),
+[docs/livekit-audio-test.json](docs/livekit-audio-test.json) and [docs/overmask-v03.json](docs/overmask-v03.json) by
+[`tools/proof_card.py`](tools/proof_card.py); no number in it is typed by hand.
+
+**Real cloud services:** the Azure cloud test (Azure Speech and Azure de-identification) was run on the .NET
+version, not on this Python package: [phizero-dotnet proof](https://github.com/opencareLabs/phizero-dotnet/blob/main/docs/proof/azure-and-fish-audio.md).
+
+### Try it yourself
+
+| Way | What you need | Cost |
+|---|---|---|
+| Local demo, no cloud | Docker; `demo\run.ps1` (see [`demo/`](demo/)) | $0 |
+| Your own app | `pip install -e .`, then the [Quick start](#quick-start) | $0 |
+| Real Azure services | The .NET harness and its steps: [reproduce](https://github.com/opencareLabs/phizero-dotnet/blob/main/docs/proof/azure-and-fish-audio.md#reproduce) | Azure Speech F0 is free; de-id has a free monthly allowance |
+| Another STT or TTS vendor | Add it as an engine in your policy ([Configuration](#configuration)), with `phi_allowed: true` only for STT under a signed BAA/DPA | the vendor's price |
 
 ## How it works
 
@@ -259,8 +286,9 @@ tools:
 * **The vendor check reads your policy file.** It does not log in to the
   vendor. Confirm each setting in the vendor console. The transit probe checks
   the TLS version and certificate, not the vendor's own handling.
-* **Not tested against real cloud vendors.** No real cloud STT, TTS, model,
-  Azure or LiveKit Cloud call has been made ($0, fake-data rule).
+* **This Python package is not tested against real cloud vendors.** No real cloud STT, TTS, model,
+  Azure or LiveKit Cloud call has been made from it ($0, fake-data rule). The .NET version was tested
+  with Azure Speech and Azure de-identification: [its proof](https://github.com/opencareLabs/phizero-dotnet/blob/main/docs/proof/azure-and-fish-audio.md).
 * **Not a compliance certification.**
 
 ## Compliance
