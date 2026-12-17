@@ -9,7 +9,10 @@ from __future__ import annotations
 
 import json
 import re
+import threading
+from dataclasses import dataclass
 from pathlib import Path
+from typing import Protocol
 
 from . import fuzzy, spelled
 from .crypto import open_sealed, seal
@@ -43,50 +46,129 @@ def canon(value: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", value.lower()).strip()
 
 
-class Vault:
+@dataclass(frozen=True)
+class VaultEntry:
+    """One vault entry: the token the LLM sees, the real value, its label."""
+
+    token: str
+    value: str
+    label: str
+
+
+class VaultStore(Protocol):
+    """Where vault entries live. The default, InMemoryVaultStore, keeps them in this process.
+    When several copies of an app serve the same calls (behind a load balancer), give every copy
+    the same shared store (phizero.redis_store.RedisVaultStore), so a token made by one copy is
+    put back by another. Same design as IVaultStore in phizero-dotnet."""
+
+    def token_for(self, session_id: str, label: str, canon: str, value: str) -> VaultEntry:
+        """The entry for this value in this session: the one already made for the same canon
+        form, or a new one with the next number for label. Atomic across every copy."""
+
+    def entries(self, session_id: str) -> list[VaultEntry]:
+        """Every entry of the session, oldest first."""
+
+    def purge(self, session_id: str) -> None:
+        """Forget the session (PHIGuard.end_session calls it)."""
+
+
+class InMemoryVaultStore:
+    """Vault entries in this process (the default store)."""
+
     def __init__(self) -> None:
+        self._sessions: dict[str, tuple[dict[str, VaultEntry], list[VaultEntry], dict[str, int]]] = {}
+        self._lock = threading.Lock()
+
+    def token_for(self, session_id: str, label: str, canon: str, value: str) -> VaultEntry:
+        with self._lock:
+            by_canon, entries, count = self._sessions.setdefault(session_id, ({}, [], {}))
+            e = by_canon.get(canon)
+            if e is None:
+                count[label] = n = count.get(label, 0) + 1
+                e = by_canon[canon] = VaultEntry(f"[{label}_{n}]", value, label)
+                entries.append(e)
+            return e
+
+    def entries(self, session_id: str) -> list[VaultEntry]:
+        with self._lock:
+            s = self._sessions.get(session_id)
+            return list(s[1]) if s else []
+
+    def purge(self, session_id: str) -> None:
+        with self._lock:
+            self._sessions.pop(session_id, None)
+
+    def _restore(self, session_id: str, entries: list[VaultEntry], count: dict[str, int]) -> None:
+        with self._lock:
+            self._sessions[session_id] = ({canon(e.value): e for e in entries}, list(entries), dict(count))
+
+
+class Vault:
+    """The vault of one session, kept in a store (in this process by default)."""
+
+    def __init__(self, store: VaultStore | None = None, session_id: str = "vault") -> None:
+        self._store = store if store is not None else InMemoryVaultStore()
+        self._session = session_id
+        # Entries never change once made, so this copy keeps the ones it has seen; find_known and
+        # items read the store each time, so tokens made by another copy of the app are seen too.
+        self._by_token: dict[str, VaultEntry] = {}
         self._by_canon: dict[str, str] = {}
-        self._values: dict[str, str] = {}
-        self._labels: dict[str, str] = {}
-        self._count: dict[str, int] = {}
+        self._lock = threading.Lock()
+
+    def _entries(self) -> list[VaultEntry]:
+        all_ = self._store.entries(self._session)
+        with self._lock:
+            for e in all_:
+                self._by_token[e.token] = e
+                self._by_canon.setdefault(canon(e.value), e.token)
+        return all_
+
+    def _entry(self, token: str) -> VaultEntry | None:
+        with self._lock:
+            e = self._by_token.get(token)
+        if e is not None or not TOKEN.fullmatch(token):
+            return e
+        self._entries()  # made by another copy since this one last looked?
+        with self._lock:
+            return self._by_token.get(token)
 
     def __len__(self) -> int:
-        return len(self._values)
+        return len(self._entries())
 
     def token_for(self, label: str, value: str) -> str:
         key = canon(value)
-        tok = self._by_canon.get(key)
-        if tok is None:
-            n = self._count.get(label, 0) + 1
-            self._count[label] = n
-            tok = f"[{label}_{n}]"
-            self._by_canon[key] = tok
-            self._values[tok] = value.strip()
-            self._labels[tok] = label
-        return tok
+        with self._lock:
+            tok = self._by_canon.get(key)
+        if tok is not None:
+            return tok
+        e = self._store.token_for(self._session, label, key, value.strip())  # atomic in the store
+        with self._lock:
+            self._by_token[e.token] = e
+            self._by_canon.setdefault(key, e.token)
+        return e.token
 
     def label_of(self, token: str) -> str | None:
-        return self._labels.get(token)
+        e = self._entry(token)
+        return e.label if e else None
 
     def value_of(self, token: str) -> str | None:
-        return self._values.get(token)
+        e = self._entry(token)
+        return e.value if e else None
 
     def values(self) -> list[str]:
-        return list(self._values.values())
+        return [e.value for e in self._entries()]
 
     def items(self) -> list[tuple[str, str, str]]:
         """(token, value, label) for every entry."""
-        return [(t, v, self._labels[t]) for t, v in self._values.items()]
+        return [(e.token, e.value, e.label) for e in self._entries()]
 
     def rehydrate(self, text: str, allow_labels: set[str] | None = None) -> str:
         """Put real values back. With allow_labels, only those labels come back."""
         def sub(m: re.Match) -> str:
-            tok = m.group(0)
-            if tok not in self._values:
-                return tok
-            if allow_labels is not None and self._labels[tok] not in allow_labels:
-                return tok
-            return self._values[tok]
+            e = self._entry(m.group(0))
+            if e is None or (allow_labels is not None and e.label not in allow_labels):
+                return m.group(0)
+            return e.value
         return TOKEN.sub(sub, text)
 
     def find_known(self, text: str) -> list[tuple[int, int, str]]:
@@ -96,7 +178,12 @@ class Vault:
         vs "five five five, two one zero ..."), and first or last names alone.
         """
         hits: list[tuple[int, int, str]] = []
-        digit_keys = {k[1:]: t for k, t in self._by_canon.items() if k.startswith("#")}
+        entries = self._entries()
+        by_canon: dict[str, str] = {}
+        for e in entries:
+            by_canon.setdefault(canon(e.value), e.token)
+        labels = {e.token: e.label for e in entries}
+        digit_keys = {k[1:]: t for k, t in by_canon.items() if k.startswith("#")}
         if digit_keys:
             runs = [(m.start(), m.start() + len(m.group(0).rstrip(" ,.-/()+")), d)
                     for m in _NUMRUN.finditer(text) if (d := spoken_to_digits(m.group(0)))]
@@ -113,7 +200,7 @@ class Vault:
             for i, j, tok in spelled.matches(runs, digit_test):
                 hits += [(a, b, tok) for a, b, _ in runs[i:j + 1]]
         words: dict[str, str] = {}
-        for key, tok in self._by_canon.items():
+        for key, tok in by_canon.items():
             if not key.startswith("#"):
                 for w in key.split():
                     if len(w) >= spelled.MIN_WORD and w.isalpha():
@@ -127,14 +214,14 @@ class Vault:
             for a, b, rev in spelled.reversed_words(text):  # "losiram"
                 if rev in words and rev not in fuzzy.COMMON:
                     hits.append((a, b, words[rev]))
-        for key, tok in self._by_canon.items():
+        for key, tok in by_canon.items():
             if key.startswith("#"):
                 continue
             words = key.split()
             if not words:
                 continue
             pats = [(r"[\W_]+".join(map(re.escape, words)), re.I)]
-            if self._labels.get(tok) == "NAME":
+            if labels.get(tok) == "NAME":
                 for w in words:
                     if len(w) >= 4:
                         # an everyday word ("Mark", "Rose") counts as the name only when capitalised
@@ -142,28 +229,33 @@ class Vault:
             for p, flags in pats:
                 for m in re.finditer(rf"(?<![A-Za-z0-9]){p}(?![A-Za-z0-9])", text, flags):
                     hits.append((m.start(), m.end(), tok))
-        hits += fuzzy.find(text, self._loose_words())
+        hits += fuzzy.find(text, _loose_words(entries))
         return hits
-
-    def _loose_words(self) -> dict[str, str]:
-        """Words of known names and places that may match by sound ("Il-Sabot" ~ Ilsabet)."""
-        out: dict[str, str] = {}
-        for tok, val in self._values.items():
-            if self._labels[tok] in _LOOSE_LABELS:
-                for w in fuzzy.secret_words(val):
-                    if w not in fuzzy.COMMON:
-                        out.setdefault(w, tok)
-        return out
 
     # ---- persistence (encrypted only) ----
     def save(self, path: str | Path, key: bytes) -> None:
-        data = json.dumps({"values": self._values, "labels": self._labels, "count": self._count}).encode()
+        entries = self._entries()
+        count: dict[str, int] = {}
+        for e in entries:
+            count[e.label] = max(count.get(e.label, 0), int(TOKEN.fullmatch(e.token).group(2)))
+        data = json.dumps({"values": {e.token: e.value for e in entries},
+                           "labels": {e.token: e.label for e in entries}, "count": count}).encode()
         Path(path).write_bytes(seal(key, data, _AAD))
 
     @classmethod
     def load(cls, path: str | Path, key: bytes) -> Vault:
         data = json.loads(open_sealed(key, Path(path).read_bytes(), _AAD))
-        v = cls()
-        v._values, v._labels, v._count = data["values"], data["labels"], data["count"]
-        v._by_canon = {canon(val): tok for tok, val in v._values.items()}
-        return v
+        store = InMemoryVaultStore()
+        store._restore("vault", [VaultEntry(t, v, data["labels"][t]) for t, v in data["values"].items()], data["count"])
+        return cls(store, "vault")
+
+
+def _loose_words(entries: list[VaultEntry]) -> dict[str, str]:
+    """Words of known names and places that may match by sound ("Il-Sabot" ~ Ilsabet)."""
+    out: dict[str, str] = {}
+    for e in entries:
+        if e.label in _LOOSE_LABELS:
+            for w in fuzzy.secret_words(e.value):
+                if w not in fuzzy.COMMON:
+                    out.setdefault(w, e.token)
+    return out
