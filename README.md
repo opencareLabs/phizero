@@ -33,8 +33,9 @@ same `spec/` from this repository at a pinned commit and passes the same cases.
 
 ## Contents
 
+[Proof card](#proof-card) ·
 [How it works](#how-it-works) ·
-[Proof](#proof-from-the-demo-runs) ·
+[Proof from the demo runs](#proof-from-the-demo-runs) ·
 [Quick start](#quick-start) ·
 [Features](#features) ·
 [Pipecat](#pipecat) ·
@@ -44,6 +45,45 @@ same `spec/` from this repository at a pinned commit and passes the same cases.
 [Compliance](#compliance) ·
 [Roadmap](#roadmap) ·
 [Contributing](#contributing)
+
+## Proof card
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/proof-card-dark.svg">
+  <img src="docs/assets/proof-card-light.svg" alt="Proof card: 0 of 18 fake patient values reached the AI model, Google TTS, the STT request fields, logs or traces in each of 4 guarded runs with Google Cloud Speech-to-Text V1 and Text-to-Speech; 5 of 6 with PHIZero off." width="640">
+</picture>
+
+Real Google Cloud Speech-to-Text V1 and Text-to-Speech (free tier), fake patients only, a local model.
+Each square is one fake value (name, record number, phone, street, member ID) that the leak scan looked for.
+Full report, the 18 values one by one and amounts sent: [docs/proof/google-cloud.md](docs/proof/google-cloud.md).
+Raw evidence: [docs/proof/evidence-gcp/](docs/proof/evidence-gcp/).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/voice-route-dark.svg">
+  <img src="docs/assets/voice-route-light.svg" alt="Voice route: Google TTS got 50 sentences with 0 PHI; the local Piper voice got 15, 12 with PHI." width="640">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/tricks-dark.svg">
+  <img src="docs/assets/tricks-light.svg" alt="Trick tests in Python: 8 of 12 failing before v0.5, 0 of 12 now." width="640">
+</picture>
+
+The images are drawn from those files and [docs/proof/evidence-v05/tricks.json](docs/proof/evidence-v05/tricks.json)
+by [`tools/proof_card.py`](tools/proof_card.py); no number in them is typed by hand. The local demo runs are in
+[Proof from the demo runs](#proof-from-the-demo-runs).
+
+**Azure:** the Azure cloud test (Azure Speech and Azure de-identification) was run on the .NET version:
+[phizero-dotnet proof](https://github.com/opencareLabs/phizero-dotnet/blob/main/docs/proof/azure-and-fish-audio.md).
+
+### Try it yourself
+
+| Way | What you need | Cost |
+|---|---|---|
+| Local demo, no cloud | Docker; `demo\run.ps1` (see [`demo/`](demo/)) | $0 |
+| Your own app | `pip install -e .`, then the [Quick start](#quick-start) | $0 |
+| Real Google Cloud | `gcloud auth application-default login`, then [`tools/gcp-live/run.ps1`](tools/gcp-live/run.ps1); steps in [Reproduce](docs/proof/google-cloud.md#reproduce) | free tier: 60 STT min and 4 M Standard TTS characters a month |
+| Real Azure services | The .NET harness and its steps: [reproduce](https://github.com/opencareLabs/phizero-dotnet/blob/main/docs/proof/azure-and-fish-audio.md#reproduce) | Azure Speech F0 is free; de-id has a free monthly allowance |
+| Another STT or TTS vendor | Add it as an engine in your policy ([Configuration](#configuration)), with `phi_allowed: true` only for STT under a signed BAA/DPA | the vendor's price |
 
 ## How it works
 
@@ -261,8 +301,9 @@ tools:
 * **The vendor check reads your policy file.** It does not log in to the
   vendor. Confirm each setting in the vendor console. The transit probe checks
   the TLS version and certificate, not the vendor's own handling.
-* **Not tested against real cloud vendors.** No real cloud STT, TTS, model,
-  Azure or LiveKit Cloud call has been made ($0, fake-data rule).
+* **Tested with one cloud vendor only.** Google Cloud Speech-to-Text V1 and Text-to-Speech, with fake data
+  ([proof](docs/proof/google-cloud.md)). No cloud model, Azure or LiveKit Cloud call has been made from
+  this package. The .NET version was tested with Azure: [its proof](https://github.com/opencareLabs/phizero-dotnet/blob/main/docs/proof/azure-and-fish-audio.md).
 * **Not a compliance certification.**
 
 ## Compliance
