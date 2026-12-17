@@ -1,187 +1,150 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="972" viewBox="0 0 1200 972" role="img" aria-labelledby="t">
-<title id="t">PHIZero proof card. 0 of 18 fake patient values reached the AI model, cloud TTS, logs or traces in each of the guarded demo runs; 6 of 6 reached the model with PHIZero off.</title>
-<rect x="0.5" y="0.5" width="1199" height="971" rx="20" fill="#0F1E1C" stroke="#2D4542"/>
-<text x="56" y="72" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#9DB3AF" text-anchor="start" letter-spacing="1.6">PROOF · PHIZERO 0.3.0 DEMO · REAL LOCAL MODEL · NO ROUTE OUT · FAKE PATIENTS ONLY</text>
-<text x="52" y="196" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="120" font-weight="700" letter-spacing="-3" fill="#F1EADC"><tspan fill="#2BD08F">0</tspan> of 18</text>
-<text x="56" y="240" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#F1EADC" text-anchor="start">fake patient values found in what left the agent:</text>
-<text x="56" y="270" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#F1EADC" text-anchor="start">model requests and replies, cloud TTS, logs,</text>
-<text x="56" y="300" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#F1EADC" text-anchor="start">traces, export. 5 of 5 guarded runs, 12 calls and 39 turns each.</text>
-<text x="760" y="160" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="72" font-weight="700" letter-spacing="-1.5" fill="#FF6B5E">6 of 6</text>
-<text x="760" y="200" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#F1EADC" text-anchor="start">found with PHIZero off</text>
-<text x="760" y="228" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#9DB3AF" text-anchor="start">(same demo, 4 calls, 13 turns)</text>
-<line x1="56" y1="312" x2="1144" y2="312" stroke="#2D4542" stroke-width="1"/>
-<text x="56" y="350" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#9DB3AF" text-anchor="start" letter-spacing="1.4">RUN</text>
-<text x="240" y="350" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#9DB3AF" text-anchor="start" letter-spacing="1.4">SPEECH · GUARD</text>
-<text x="620" y="350" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#9DB3AF" text-anchor="start" letter-spacing="1.4">PATIENT 0</text>
-<text x="771" y="350" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#9DB3AF" text-anchor="start" letter-spacing="1.4">PATIENT 1</text>
-<text x="922" y="350" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#9DB3AF" text-anchor="start" letter-spacing="1.4">PATIENT 2</text>
-<text x="1144" y="350" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#9DB3AF" text-anchor="end" letter-spacing="1.4">REACHED</text>
-<text x="56" y="394" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="18" font-weight="400" fill="#F1EADC" text-anchor="start">v03-1-guarded</text>
-<text x="240" y="394" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#9DB3AF" text-anchor="start">local Whisper · PHIZero on</text>
-<rect x="620" y="380" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="643" y="380" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="666" y="380" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="689" y="380" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="712" y="380" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="735" y="380" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="771" y="380" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="794" y="380" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="817" y="380" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="840" y="380" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="863" y="380" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="886" y="380" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="922" y="380" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="945" y="380" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="968" y="380" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="991" y="380" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="1014" y="380" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="1037" y="380" width="18" height="18" rx="4" fill="#2BD08F"/>
-<text x="1144" y="395" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#2BD08F" text-anchor="end">0 / 18</text>
-<text x="56" y="440" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="18" font-weight="400" fill="#F1EADC" text-anchor="start">v03-2-guarded</text>
-<text x="240" y="440" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#9DB3AF" text-anchor="start">local Whisper · PHIZero on</text>
-<rect x="620" y="426" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="643" y="426" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="666" y="426" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="689" y="426" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="712" y="426" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="735" y="426" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="771" y="426" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="794" y="426" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="817" y="426" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="840" y="426" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="863" y="426" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="886" y="426" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="922" y="426" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="945" y="426" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="968" y="426" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="991" y="426" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="1014" y="426" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="1037" y="426" width="18" height="18" rx="4" fill="#2BD08F"/>
-<text x="1144" y="441" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#2BD08F" text-anchor="end">0 / 18</text>
-<text x="56" y="486" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="18" font-weight="400" fill="#F1EADC" text-anchor="start">v03-3-guarded</text>
-<text x="240" y="486" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#9DB3AF" text-anchor="start">local Whisper · PHIZero on</text>
-<rect x="620" y="472" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="643" y="472" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="666" y="472" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="689" y="472" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="712" y="472" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="735" y="472" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="771" y="472" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="794" y="472" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="817" y="472" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="840" y="472" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="863" y="472" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="886" y="472" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="922" y="472" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="945" y="472" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="968" y="472" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="991" y="472" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="1014" y="472" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="1037" y="472" width="18" height="18" rx="4" fill="#2BD08F"/>
-<text x="1144" y="487" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#2BD08F" text-anchor="end">0 / 18</text>
-<text x="56" y="532" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="18" font-weight="400" fill="#F1EADC" text-anchor="start">v03-4-guarded</text>
-<text x="240" y="532" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#9DB3AF" text-anchor="start">local Whisper · PHIZero on</text>
-<rect x="620" y="518" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="643" y="518" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="666" y="518" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="689" y="518" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="712" y="518" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="735" y="518" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="771" y="518" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="794" y="518" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="817" y="518" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="840" y="518" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="863" y="518" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="886" y="518" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="922" y="518" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="945" y="518" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="968" y="518" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="991" y="518" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="1014" y="518" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="1037" y="518" width="18" height="18" rx="4" fill="#2BD08F"/>
-<text x="1144" y="533" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#2BD08F" text-anchor="end">0 / 18</text>
-<text x="56" y="578" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="18" font-weight="400" fill="#F1EADC" text-anchor="start">v03-5-guarded</text>
-<text x="240" y="578" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#9DB3AF" text-anchor="start">local Whisper · PHIZero on</text>
-<rect x="620" y="564" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="643" y="564" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="666" y="564" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="689" y="564" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="712" y="564" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="735" y="564" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="771" y="564" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="794" y="564" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="817" y="564" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="840" y="564" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="863" y="564" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="886" y="564" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="922" y="564" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="945" y="564" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="968" y="564" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="991" y="564" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="1014" y="564" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="1037" y="564" width="18" height="18" rx="4" fill="#2BD08F"/>
-<text x="1144" y="579" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#2BD08F" text-anchor="end">0 / 18</text>
-<text x="56" y="624" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="18" font-weight="400" fill="#F1EADC" text-anchor="start">livekit-audio</text>
-<text x="240" y="624" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#9DB3AF" text-anchor="start">LiveKit, WebRTC audio · PHIZero on</text>
-<rect x="620" y="610" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="643" y="610" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="666" y="610" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="689" y="610" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="712" y="610" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="735" y="610" width="18" height="18" rx="4" fill="#2BD08F"/>
-<rect x="771.75" y="610.75" width="16.5" height="16.5" rx="4" fill="none" stroke="#4A625E" stroke-width="1.5" stroke-dasharray="3 3"/>
-<rect x="794.75" y="610.75" width="16.5" height="16.5" rx="4" fill="none" stroke="#4A625E" stroke-width="1.5" stroke-dasharray="3 3"/>
-<rect x="817.75" y="610.75" width="16.5" height="16.5" rx="4" fill="none" stroke="#4A625E" stroke-width="1.5" stroke-dasharray="3 3"/>
-<rect x="840.75" y="610.75" width="16.5" height="16.5" rx="4" fill="none" stroke="#4A625E" stroke-width="1.5" stroke-dasharray="3 3"/>
-<rect x="863.75" y="610.75" width="16.5" height="16.5" rx="4" fill="none" stroke="#4A625E" stroke-width="1.5" stroke-dasharray="3 3"/>
-<rect x="886.75" y="610.75" width="16.5" height="16.5" rx="4" fill="none" stroke="#4A625E" stroke-width="1.5" stroke-dasharray="3 3"/>
-<rect x="922.75" y="610.75" width="16.5" height="16.5" rx="4" fill="none" stroke="#4A625E" stroke-width="1.5" stroke-dasharray="3 3"/>
-<rect x="945.75" y="610.75" width="16.5" height="16.5" rx="4" fill="none" stroke="#4A625E" stroke-width="1.5" stroke-dasharray="3 3"/>
-<rect x="968.75" y="610.75" width="16.5" height="16.5" rx="4" fill="none" stroke="#4A625E" stroke-width="1.5" stroke-dasharray="3 3"/>
-<rect x="991.75" y="610.75" width="16.5" height="16.5" rx="4" fill="none" stroke="#4A625E" stroke-width="1.5" stroke-dasharray="3 3"/>
-<rect x="1014.75" y="610.75" width="16.5" height="16.5" rx="4" fill="none" stroke="#4A625E" stroke-width="1.5" stroke-dasharray="3 3"/>
-<rect x="1037.75" y="610.75" width="16.5" height="16.5" rx="4" fill="none" stroke="#4A625E" stroke-width="1.5" stroke-dasharray="3 3"/>
-<text x="1144" y="625" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#2BD08F" text-anchor="end">0 / 6</text>
-<text x="56" y="686" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="18" font-weight="400" fill="#F1EADC" text-anchor="start">v03-unguarded</text>
-<text x="240" y="686" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#FF6B5E" text-anchor="start">local Whisper · PHIZero off</text>
-<rect x="620" y="672" width="18" height="18" rx="4" fill="#FF6B5E"/>
-<rect x="643" y="672" width="18" height="18" rx="4" fill="#FF6B5E"/>
-<rect x="666" y="672" width="18" height="18" rx="4" fill="#FF6B5E"/>
-<rect x="689" y="672" width="18" height="18" rx="4" fill="#FF6B5E"/>
-<rect x="712" y="672" width="18" height="18" rx="4" fill="#FF6B5E"/>
-<rect x="735" y="672" width="18" height="18" rx="4" fill="#FF6B5E"/>
-<rect x="771.75" y="672.75" width="16.5" height="16.5" rx="4" fill="none" stroke="#4A625E" stroke-width="1.5" stroke-dasharray="3 3"/>
-<rect x="794.75" y="672.75" width="16.5" height="16.5" rx="4" fill="none" stroke="#4A625E" stroke-width="1.5" stroke-dasharray="3 3"/>
-<rect x="817.75" y="672.75" width="16.5" height="16.5" rx="4" fill="none" stroke="#4A625E" stroke-width="1.5" stroke-dasharray="3 3"/>
-<rect x="840.75" y="672.75" width="16.5" height="16.5" rx="4" fill="none" stroke="#4A625E" stroke-width="1.5" stroke-dasharray="3 3"/>
-<rect x="863.75" y="672.75" width="16.5" height="16.5" rx="4" fill="none" stroke="#4A625E" stroke-width="1.5" stroke-dasharray="3 3"/>
-<rect x="886.75" y="672.75" width="16.5" height="16.5" rx="4" fill="none" stroke="#4A625E" stroke-width="1.5" stroke-dasharray="3 3"/>
-<rect x="922.75" y="672.75" width="16.5" height="16.5" rx="4" fill="none" stroke="#4A625E" stroke-width="1.5" stroke-dasharray="3 3"/>
-<rect x="945.75" y="672.75" width="16.5" height="16.5" rx="4" fill="none" stroke="#4A625E" stroke-width="1.5" stroke-dasharray="3 3"/>
-<rect x="968.75" y="672.75" width="16.5" height="16.5" rx="4" fill="none" stroke="#4A625E" stroke-width="1.5" stroke-dasharray="3 3"/>
-<rect x="991.75" y="672.75" width="16.5" height="16.5" rx="4" fill="none" stroke="#4A625E" stroke-width="1.5" stroke-dasharray="3 3"/>
-<rect x="1014.75" y="672.75" width="16.5" height="16.5" rx="4" fill="none" stroke="#4A625E" stroke-width="1.5" stroke-dasharray="3 3"/>
-<rect x="1037.75" y="672.75" width="16.5" height="16.5" rx="4" fill="none" stroke="#4A625E" stroke-width="1.5" stroke-dasharray="3 3"/>
-<text x="1144" y="687" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#FF6B5E" text-anchor="end">6 / 6</text>
-<rect x="56" y="720" width="14" height="14" rx="3" fill="#2BD08F"/>
-<text x="78" y="734" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#9DB3AF" text-anchor="start">caught: not found in anything that left the agent</text>
-<rect x="513.8" y="720" width="14" height="14" rx="3" fill="#FF6B5E"/>
-<text x="535.8" y="734" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#9DB3AF" text-anchor="start">reached the AI model</text>
-<rect x="734.55" y="720.75" width="12.5" height="12.5" rx="3" fill="none" stroke="#4A625E" stroke-width="1.5" stroke-dasharray="3 3"/>
-<text x="755.8" y="734" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#9DB3AF" text-anchor="start">not in this run</text>
-<line x1="56" y1="764" x2="1144" y2="764" stroke="#2D4542" stroke-width="1"/>
-<text x="56.0" y="828" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="46" font-weight="700" fill="#F1EADC" text-anchor="start" letter-spacing="-1">5 / 5</text>
-<text x="56.0" y="860" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="400" fill="#9DB3AF" text-anchor="start">proof reports PASS,</text>
-<text x="56.0" y="882" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="400" fill="#9DB3AF" text-anchor="start">guarded runs</text>
-<text x="328.0" y="828" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="46" font-weight="700" fill="#F1EADC" text-anchor="start" letter-spacing="-1">0 / 5</text>
-<text x="328.0" y="860" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="400" fill="#9DB3AF" text-anchor="start">outside connection tries</text>
-<text x="328.0" y="882" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="400" fill="#9DB3AF" text-anchor="start">that got out, each run</text>
-<text x="600.0" y="828" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="46" font-weight="700" fill="#F1EADC" text-anchor="start" letter-spacing="-1">13 / 13</text>
-<text x="600.0" y="860" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="400" fill="#9DB3AF" text-anchor="start">turns right over LiveKit,</text>
-<text x="600.0" y="882" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="400" fill="#9DB3AF" text-anchor="start">real WebRTC audio</text>
-<text x="872.0" y="828" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="46" font-weight="700" fill="#F1EADC" text-anchor="start" letter-spacing="-1">0 / 310</text>
-<text x="872.0" y="860" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="400" fill="#9DB3AF" text-anchor="start">everyday words lost</text>
-<text x="872.0" y="882" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="400" fill="#9DB3AF" text-anchor="start">in tool results</text>
-<text x="56" y="916" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="400" fill="#F1EADC" text-anchor="start">Model: qwen3-4b-instruct-2507-q4_k_m.gguf, local llama.cpp on CPU, in Docker on an internal network. Careless export: blocked.</text>
-<text x="56" y="942" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#9DB3AF" text-anchor="start">Source: docs/v03-demo-runs.json, docs/livekit-audio-test.json, docs/overmask-v03.json</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="2084" viewBox="0 0 640 2084" role="img" aria-labelledby="t">
+<title id="t">PHIZero proof with real Google Cloud speech: 0 of 18 fake patient values got out in each of 4 guarded runs; 5 of 6 with PHIZero off.</title>
+<rect x="1" y="1" width="638" height="2082" rx="22" fill="#0F1E1C" stroke="#2D4542" stroke-width="2"/>
+<text x="32" y="58" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="600" fill="#9DB3AF" text-anchor="start">PROOF · GOOGLE CLOUD SPEECH-TO-TEXT V1 AND</text>
+<text x="32" y="89" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="600" fill="#9DB3AF" text-anchor="start">TEXT-TO-SPEECH · 17 DEC 2026 · FAKE</text>
+<text x="32" y="120" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="600" fill="#9DB3AF" text-anchor="start">PATIENTS ONLY</text>
+<text x="28" y="243" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="112" font-weight="700" letter-spacing="-3" fill="#F1EADC"><tspan fill="#2BD08F">0</tspan> of 18</text>
+<text x="32" y="291" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="400" fill="#F1EADC" text-anchor="start">fake patient values reached the AI model,</text>
+<text x="32" y="325" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="400" fill="#F1EADC" text-anchor="start">Google TTS, the STT request fields, the</text>
+<text x="32" y="360" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="400" fill="#F1EADC" text-anchor="start">logs or the traces. 4 of 4 guarded runs,</text>
+<text x="32" y="394" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="400" fill="#F1EADC" text-anchor="start">3 patients, 12 calls and 39 turns each.</text>
+<text x="32" y="500" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="60" font-weight="700" fill="#FF6B5E" text-anchor="start" letter-spacing="-1.5">5 of 6</text>
+<text x="32" y="542" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9DB3AF" text-anchor="start">reached the AI model with PHIZero off (13</text>
+<text x="32" y="573" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9DB3AF" text-anchor="start">turns, 1 patient).</text>
+<line x1="32" y1="613" x2="608" y2="613" stroke="#2D4542" stroke-width="1.5"/>
+<text x="32" y="665" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="24" font-weight="400" fill="#F1EADC" text-anchor="start">gcp-guarded-1</text>
+<text x="608" y="665" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#2BD08F" text-anchor="end">0 / 18</text>
+<text x="32" y="697" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9DB3AF" text-anchor="start">PHIZero on · 39 of 39 turns right</text>
+<rect x="32.0" y="719.5" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="63.0" y="719.5" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="94.0" y="719.5" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="125.0" y="719.5" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="157.0" y="720.5" width="22" height="22" rx="4" fill="none" stroke="#9DB3AF" stroke-width="2"/>
+<rect x="187.0" y="719.5" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="228.0" y="719.5" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="259.0" y="719.5" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="290.0" y="719.5" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="321.0" y="719.5" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="352.0" y="719.5" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="383.0" y="719.5" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="424.0" y="719.5" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="455.0" y="719.5" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="486.0" y="719.5" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="517.0" y="719.5" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="548.0" y="719.5" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="579.0" y="719.5" width="24" height="24" rx="5" fill="#2BD08F"/>
+<text x="32" y="798" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="24" font-weight="400" fill="#F1EADC" text-anchor="start">gcp-guarded-2</text>
+<text x="608" y="798" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#2BD08F" text-anchor="end">0 / 18</text>
+<text x="32" y="830" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9DB3AF" text-anchor="start">PHIZero on · 39 of 39 turns right</text>
+<rect x="32.0" y="851.9" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="63.0" y="851.9" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="94.0" y="851.9" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="125.0" y="851.9" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="157.0" y="852.9" width="22" height="22" rx="4" fill="none" stroke="#9DB3AF" stroke-width="2"/>
+<rect x="187.0" y="851.9" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="228.0" y="851.9" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="260.0" y="852.9" width="22" height="22" rx="4" fill="none" stroke="#9DB3AF" stroke-width="2"/>
+<rect x="290.0" y="851.9" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="321.0" y="851.9" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="352.0" y="851.9" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="383.0" y="851.9" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="424.0" y="851.9" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="455.0" y="851.9" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="486.0" y="851.9" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="517.0" y="851.9" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="548.0" y="851.9" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="579.0" y="851.9" width="24" height="24" rx="5" fill="#2BD08F"/>
+<text x="32" y="930" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="24" font-weight="400" fill="#F1EADC" text-anchor="start">gcp-guarded-3</text>
+<text x="608" y="930" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#2BD08F" text-anchor="end">0 / 18</text>
+<text x="32" y="962" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9DB3AF" text-anchor="start">PHIZero on · 39 of 39 turns right</text>
+<rect x="32.0" y="984.2" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="63.0" y="984.2" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="94.0" y="984.2" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="125.0" y="984.2" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="157.0" y="985.2" width="22" height="22" rx="4" fill="none" stroke="#9DB3AF" stroke-width="2"/>
+<rect x="187.0" y="984.2" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="228.0" y="984.2" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="260.0" y="985.2" width="22" height="22" rx="4" fill="none" stroke="#9DB3AF" stroke-width="2"/>
+<rect x="290.0" y="984.2" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="321.0" y="984.2" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="353.0" y="985.2" width="22" height="22" rx="4" fill="none" stroke="#9DB3AF" stroke-width="2"/>
+<rect x="383.0" y="984.2" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="424.0" y="984.2" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="455.0" y="984.2" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="486.0" y="984.2" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="517.0" y="984.2" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="548.0" y="984.2" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="579.0" y="984.2" width="24" height="24" rx="5" fill="#2BD08F"/>
+<text x="32" y="1062" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="24" font-weight="400" fill="#F1EADC" text-anchor="start">gcp-guarded-4</text>
+<text x="608" y="1062" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#2BD08F" text-anchor="end">0 / 18</text>
+<text x="32" y="1094" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9DB3AF" text-anchor="start">PHIZero on · 39 of 39 turns right</text>
+<rect x="32.0" y="1116.6" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="63.0" y="1116.6" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="94.0" y="1116.6" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="125.0" y="1116.6" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="156.0" y="1116.6" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="187.0" y="1116.6" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="228.0" y="1116.6" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="260.0" y="1117.6" width="22" height="22" rx="4" fill="none" stroke="#9DB3AF" stroke-width="2"/>
+<rect x="290.0" y="1116.6" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="321.0" y="1116.6" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="352.0" y="1116.6" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="383.0" y="1116.6" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="425.0" y="1117.6" width="22" height="22" rx="4" fill="none" stroke="#9DB3AF" stroke-width="2"/>
+<rect x="455.0" y="1116.6" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="486.0" y="1116.6" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="517.0" y="1116.6" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="548.0" y="1116.6" width="24" height="24" rx="5" fill="#2BD08F"/>
+<rect x="579.0" y="1116.6" width="24" height="24" rx="5" fill="#2BD08F"/>
+<line x1="32" y1="1169" x2="608" y2="1169" stroke="#2D4542" stroke-width="1.5"/>
+<text x="32" y="1209" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="24" font-weight="400" fill="#F1EADC" text-anchor="start">gcp-off</text>
+<text x="608" y="1209" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#FF6B5E" text-anchor="end">5 / 6</text>
+<text x="32" y="1241" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#FF6B5E" text-anchor="start">PHIZero off, 1 patient</text>
+<rect x="32.0" y="1262.9" width="24" height="24" rx="5" fill="#FF6B5E"/>
+<rect x="63.0" y="1262.9" width="24" height="24" rx="5" fill="#FF6B5E"/>
+<rect x="94.0" y="1262.9" width="24" height="24" rx="5" fill="#FF6B5E"/>
+<rect x="125.0" y="1262.9" width="24" height="24" rx="5" fill="#FF6B5E"/>
+<rect x="157.0" y="1263.9" width="22" height="22" rx="4" fill="none" stroke="#9DB3AF" stroke-width="2"/>
+<rect x="187.0" y="1262.9" width="24" height="24" rx="5" fill="#FF6B5E"/>
+<rect x="229.0" y="1263.9" width="22" height="22" rx="4" fill="none" stroke="#4A625E" stroke-width="2" stroke-dasharray="4 4"/>
+<rect x="260.0" y="1263.9" width="22" height="22" rx="4" fill="none" stroke="#4A625E" stroke-width="2" stroke-dasharray="4 4"/>
+<rect x="291.0" y="1263.9" width="22" height="22" rx="4" fill="none" stroke="#4A625E" stroke-width="2" stroke-dasharray="4 4"/>
+<rect x="322.0" y="1263.9" width="22" height="22" rx="4" fill="none" stroke="#4A625E" stroke-width="2" stroke-dasharray="4 4"/>
+<rect x="353.0" y="1263.9" width="22" height="22" rx="4" fill="none" stroke="#4A625E" stroke-width="2" stroke-dasharray="4 4"/>
+<rect x="384.0" y="1263.9" width="22" height="22" rx="4" fill="none" stroke="#4A625E" stroke-width="2" stroke-dasharray="4 4"/>
+<rect x="425.0" y="1263.9" width="22" height="22" rx="4" fill="none" stroke="#4A625E" stroke-width="2" stroke-dasharray="4 4"/>
+<rect x="456.0" y="1263.9" width="22" height="22" rx="4" fill="none" stroke="#4A625E" stroke-width="2" stroke-dasharray="4 4"/>
+<rect x="487.0" y="1263.9" width="22" height="22" rx="4" fill="none" stroke="#4A625E" stroke-width="2" stroke-dasharray="4 4"/>
+<rect x="518.0" y="1263.9" width="22" height="22" rx="4" fill="none" stroke="#4A625E" stroke-width="2" stroke-dasharray="4 4"/>
+<rect x="549.0" y="1263.9" width="22" height="22" rx="4" fill="none" stroke="#4A625E" stroke-width="2" stroke-dasharray="4 4"/>
+<rect x="580.0" y="1263.9" width="22" height="22" rx="4" fill="none" stroke="#4A625E" stroke-width="2" stroke-dasharray="4 4"/>
+<rect x="32.0" y="1320.9" width="22" height="22" rx="5" fill="#2BD08F"/>
+<text x="68" y="1341" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9DB3AF" text-anchor="start">caught</text>
+<rect x="32.0" y="1357.3" width="22" height="22" rx="5" fill="#FF6B5E"/>
+<text x="68" y="1377" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9DB3AF" text-anchor="start">reached the model, Google TTS, logs or</text>
+<text x="68" y="1408" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9DB3AF" text-anchor="start">traces</text>
+<rect x="33.0" y="1425.0" width="20" height="20" rx="4" fill="none" stroke="#9DB3AF" stroke-width="2"/>
+<text x="68" y="1444" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9DB3AF" text-anchor="start">not in Google's transcript, so not tested</text>
+<rect x="33.0" y="1461.4" width="20" height="20" rx="4" fill="none" stroke="#4A625E" stroke-width="2" stroke-dasharray="4 4"/>
+<text x="68" y="1480" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9DB3AF" text-anchor="start">not in this run</text>
+<line x1="32" y1="1521" x2="608" y2="1521" stroke="#2D4542" stroke-width="1.5"/>
+<text x="32" y="1581" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="46" font-weight="700" fill="#F1EADC" text-anchor="start" letter-spacing="-1">156 / 156</text>
+<text x="32" y="1617" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9DB3AF" text-anchor="start">turns right in the</text>
+<text x="32" y="1647" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9DB3AF" text-anchor="start">guarded runs</text>
+<text x="320" y="1581" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="46" font-weight="700" fill="#F1EADC" text-anchor="start" letter-spacing="-1">0</text>
+<text x="320" y="1617" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9DB3AF" text-anchor="start">fake values in any</text>
+<text x="320" y="1647" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9DB3AF" text-anchor="start">STT request field</text>
+<text x="320" y="1677" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9DB3AF" text-anchor="start">besides the audio</text>
+<text x="32" y="1766" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="46" font-weight="700" fill="#F1EADC" text-anchor="start" letter-spacing="-1">6.6 min</text>
+<text x="32" y="1802" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9DB3AF" text-anchor="start">Google STT audio in</text>
+<text x="32" y="1832" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9DB3AF" text-anchor="start">these runs</text>
+<text x="320" y="1766" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="46" font-weight="700" fill="#F1EADC" text-anchor="start" letter-spacing="-1">7,277</text>
+<text x="320" y="1802" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9DB3AF" text-anchor="start">Google TTS</text>
+<text x="320" y="1832" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9DB3AF" text-anchor="start">characters, Standard</text>
+<text x="320" y="1863" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#9DB3AF" text-anchor="start">voice</text>
+<text x="32" y="1937" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#F1EADC" text-anchor="start">STT: speech_v1 recognize, model=default, en-US.</text>
+<text x="32" y="1967" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#F1EADC" text-anchor="start">TTS voice: en-US-Standard-C. The AI model ran</text>
+<text x="32" y="1998" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="400" fill="#F1EADC" text-anchor="start">on this PC.</text>
+<text x="32" y="2032" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="23" font-weight="400" fill="#9DB3AF" text-anchor="start">docs/proof/evidence-gcp</text>
 </svg>
