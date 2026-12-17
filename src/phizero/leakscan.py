@@ -32,7 +32,8 @@ def _digit_runs(text: str) -> list[str]:
 
 
 def _all_digit_runs(text: str) -> list[tuple[int, int, str]]:
-    return [(m.start(), m.end(), d) for m in _NUMRUN.finditer(text) if (d := spoken_to_digits(m.group(0)))]
+    return [(m.start(), m.start() + len(m.group(0).rstrip(" ,.-/()+")), d)
+            for m in _NUMRUN.finditer(text) if (d := spoken_to_digits(m.group(0)))]
 
 
 def scan_text_detail(text: str, secrets: list[Secret]) -> dict[int, str]:
