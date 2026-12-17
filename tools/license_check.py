@@ -44,6 +44,8 @@ _ALLOW = re.compile(
 REVIEWED = {
     "livekit-local-inference": "Optional [livekit] extra only. Code is Apache-2.0; bundled model files use the LiveKit "
                                "model licence (LicenseRef-LiveKit-Model). PHIZero does not ship or change it.",
+    "misaki": "Optional [kokoro] extra only. Apache-2.0 (its licence field holds the full Apache text; the classifier "
+              "says Apache). Installed without misaki's 'en' extra, which would pull phonemizer (GPL-3.0).",
 }
 
 

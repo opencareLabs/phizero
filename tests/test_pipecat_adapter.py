@@ -63,7 +63,7 @@ async def test_unmask_rejoins_split_tokens_and_routes(guard):
     s.mask("Hi, this is Marisol Quentaro.")
     cloud, local = Recorder(), Recorder()
     unmask = PHIUnmaskProcessor(guard, "p2", tts_engine="cloud-tts")
-    pipe = Pipeline([unmask, phi_tts_router(unmask, {"cloud-tts": cloud, "local-piper": local})])
+    pipe = Pipeline([unmask, phi_tts_router(unmask, {"cloud-tts": cloud, "local-kokoro": local})])
     chunks = ["Thanks [NAM", "E_1], you", " are booked. ", "Tuesday at ten", " works."]
     await run_test(pipe, frames_to_send=[LLMFullResponseStartFrame(), *[LLMTextFrame(c) for c in chunks],
                                          LLMFullResponseEndFrame()])

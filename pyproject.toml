@@ -32,7 +32,10 @@ dependencies = [
 pipecat = ["pipecat-ai>=1.18,<2"]
 livekit = ["livekit-agents>=1.9,<2"]
 otel = ["opentelemetry-sdk>=1.30,<2"]
-dev = ["pytest>=9", "pytest-asyncio>=1.0", "pipecat-ai>=1.18,<2", "livekit-agents>=1.9,<2", "opentelemetry-sdk>=1.30,<2"]
+# Local Kokoro TTS (phizero.kokoro). misaki without its "en" extra: that extra pulls phonemizer (GPL-3.0).
+kokoro = ["onnxruntime>=1.20,<2", "misaki>=0.9.4,<0.10", "num2words>=0.5.13,<0.6", "numpy>=1.26"]
+dev = ["pytest>=9", "pytest-asyncio>=1.0", "pipecat-ai>=1.18,<2", "livekit-agents>=1.9,<2", "opentelemetry-sdk>=1.30,<2",
+       "onnxruntime>=1.20,<2", "misaki>=0.9.4,<0.10", "num2words>=0.5.13,<0.6", "numpy>=1.26"]
 
 [project.scripts]
 phizero = "phizero.cli:main"

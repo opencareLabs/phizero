@@ -64,7 +64,7 @@ class _FakeChunked(tts.ChunkedStream):
 def _agent(guard, sid, **kw):
     cloud, local = FakeTTS(), FakeTTS()
     a = PHIZeroAgent(guard=guard, session_id=sid, llm_engine="cloud-llm", stt_engine="local-whisper",
-                     tts_engine="cloud-tts", tts_by_engine={"cloud-tts": cloud, "local-piper": local},
+                     tts_engine="cloud-tts", tts_by_engine={"cloud-tts": cloud, "local-kokoro": local},
                      instructions="You are a clinic phone agent.", **kw)
     return a, cloud, local
 
@@ -129,7 +129,7 @@ async def test_tts_routes_phi_sentences_to_the_allowed_engine(guard):
     assert local.texts == ["Thanks Marisol Quentaro, you are booked."]
     assert cloud.texts == ["Tuesday at ten works."]
     assert scan_text(" ".join(cloud.texts), SECRETS) == []
-    assert agent.phz_routes == ["local-piper", "cloud-tts"]
+    assert agent.phz_routes == ["local-kokoro", "cloud-tts"]
 
 
 async def test_tts_splits_a_whole_reply_into_sentences(guard):
@@ -156,9 +156,9 @@ async def test_tts_block_mode_speaks_neutral_words(guard, policy):
 def test_stt_must_be_allowed(guard):
     with pytest.raises(ValueError, match="raw audio"):
         PHIZeroAgent(guard=guard, session_id="x", llm_engine="cloud-llm", stt_engine="cloud-tts",
-                     tts_engine="cloud-tts", tts_by_engine={"cloud-tts": FakeTTS(), "local-piper": FakeTTS()},
+                     tts_engine="cloud-tts", tts_by_engine={"cloud-tts": FakeTTS(), "local-kokoro": FakeTTS()},
                      instructions="x")
-    with pytest.raises(ValueError, match="local-piper"):
+    with pytest.raises(ValueError, match="local-kokoro"):
         PHIZeroAgent(guard=guard, session_id="x", llm_engine="cloud-llm", tts_engine="cloud-tts",
                      tts_by_engine={"cloud-tts": FakeTTS()}, instructions="x")
 

@@ -7,7 +7,7 @@ on_user_turn_completed), so it needs no change in LiveKit itself.
     agent = PHIZeroAgent(
         guard=guard, session_id=ctx.room.name,
         llm_engine="cloud-llm", stt_engine="local-whisper",
-        tts_engine="cloud-tts", tts_by_engine={"cloud-tts": cloud_tts, "local-piper": piper_tts},
+        tts_engine="cloud-tts", tts_by_engine={"cloud-tts": cloud_tts, "local-kokoro": kokoro_tts},
         instructions="You are a clinic phone agent.",
     )
     await AgentSession(stt=..., llm=..., vad=...).start(agent=agent, room=ctx.room)

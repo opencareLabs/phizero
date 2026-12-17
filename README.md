@@ -177,7 +177,7 @@ cd phizero
 ```bash
 python -m venv .venv
 . .venv/bin/activate            # Windows: .venv\Scripts\activate
-pip install -e .                # add extras as needed: -e ".[pipecat,livekit,otel]"
+pip install -e ".[kokoro]"      # local Kokoro voice; more extras: -e ".[kokoro,pipecat,livekit,otel]"
 python -m spacy download en_core_web_lg
 phizero check examples/policy.yaml            # transit + vendor check, prints RESULT: PASS
 phizero check examples/policy.yaml --probe    # also real TLS handshakes
@@ -196,8 +196,26 @@ s.note_agent_turn("Who am I speaking with?")
 s.mask("My name is Marisol Quentaro.")                    # -> "My name is [NAME_1]."
 
 route = s.for_tts("Thanks [NAME_1], see you Tuesday.", "cloud-tts")
-route.engine   # -> "local-piper": the sentence carries PHI, so it skips the cloud TTS
+route.engine   # -> "local-kokoro": the sentence carries PHI, so it skips the cloud TTS
 ```
+
+### Local voice (Kokoro by default)
+
+Sentences that carry PHI are spoken on your machine. The default local engine is
+`local-kokoro`: [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0) on
+CPU through onnxruntime, in [`phizero.kokoro`](src/phizero/kokoro.py). It has no espeak-ng
+and no other GPL code. Piper (`local-piper`) still works: name it in `engines` and `local_tts`.
+
+```python
+import wave
+from phizero.kokoro import KokoroVoice
+
+voice = KokoroVoice.load("models/kokoro")          # 4 model files + a voice; see docs/local-tts.md
+with wave.open("reply.wav", "wb") as w:
+    voice.synthesize_wav(route.text, w)            # same call as Piper's PiperVoice
+```
+
+Model files, checksums, the Piper fallback and speed on a PC CPU: [docs/local-tts.md](docs/local-tts.md).
 
 For .NET, see the quick start in
 [opencareLabs/phizero-dotnet](https://github.com/opencareLabs/phizero-dotnet#quick-start).
@@ -227,7 +245,7 @@ pipeline = Pipeline([
     transport.input(), stt, user_aggregator,
     PHIMaskProcessor(guard, call_id, llm_engine="cloud-llm"),
     llm, unmask,
-    phi_tts_router(unmask, {"cloud-tts": cloud_tts, "local-piper": piper_tts}),
+    phi_tts_router(unmask, {"cloud-tts": cloud_tts, "local-kokoro": kokoro_tts}),
     transport.output(), assistant_aggregator,
 ])
 llm.register_function("book_appointment", guard_tool(guard, call_id, "book_appointment", book))
@@ -243,7 +261,7 @@ from phizero.logs import install_log_filter
 
 agent = PHIZeroAgent(guard=guard, session_id=ctx.room.name,
                      llm_engine="cloud-llm", stt_engine="local-whisper",
-                     tts_engine="cloud-tts", tts_by_engine={"cloud-tts": cloud_tts, "local-piper": piper_tts},
+                     tts_engine="cloud-tts", tts_by_engine={"cloud-tts": cloud_tts, "local-kokoro": kokoro_tts},
                      instructions="You are a clinic phone agent.", tools=[book_appointment])
 await AgentSession(stt=stt, llm=llm, vad=vad).start(agent=agent, room=ctx.room, record=False)
 install_log_filter(guard)  # LiveKit puts transcripts in extra={"lk.pii.*": ...}; the filter scrubs extras too
@@ -284,7 +302,7 @@ engines:
     vendor: openai
     settings: {zero_data_retention: true}
 tts_on_phi: route_local          # or block (speak "the number on file" instead)
-local_tts: local-piper
+local_tts: local-kokoro          # the default local voice; local-piper also works
 transit: {min_tls: "1.2", require_mtls: false}
 transcripts: {encrypt: true, key_env: PHIZERO_TRANSCRIPT_KEY, retention_days: 30}
 tools:
