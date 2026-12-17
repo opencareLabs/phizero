@@ -3,15 +3,17 @@
 import io
 import os
 import re
+import time
 import wave
 from pathlib import Path
 
+import numpy as np
 import pytest
 import yaml
 
 from phizero import PHIGuard
 from phizero.evals import SCRIPTS, fake_patients
-from phizero.kokoro import spell_digits, split_phonemes, split_sentences
+from phizero.kokoro import KokoroVoice, plan_pieces, spell_digits, split_phonemes, split_sentences
 from phizero.leakscan import scan_text
 from phizero.policy import DEFAULT_LOCAL_TTS, load_policy
 
@@ -102,6 +104,59 @@ def test_split_sentences_and_long_phonemes():
     assert all(len(x) <= 508 for x in split_phonemes("a" * 2000))  # no space to cut at
 
 
+def test_plan_pieces_short_first_piece_then_growing():
+    assert plan_pieces("") == [] and plan_pieces("  ") == []
+    assert plan_pieces("Thanks.") == ["Thanks."] and plan_pieces("Thanks Marisol.") == ["Thanks Marisol."]
+    p = plan_pieces("Thanks Marisol Quentaro, you are booked for Tuesday at ten. See you then.")
+    assert p[0] == "Thanks Marisol" and p[-1] == "See you then."
+    assert " ".join(p) == "Thanks Marisol Quentaro, you are booked for Tuesday at ten. See you then."
+    # Digits count as spoken: "01815908" is 8 spoken digits, so it is not glued to the first word.
+    assert plan_pieces("MRN 01815908 is on file for you.")[0] == "MRN 01815908"
+    long = plan_pieces("I have your medical record number as 01815908 and your member ID on file today.")
+    assert long[0] == "I have your" and len(long) == 4 and len(long[1]) < len(long[2])
+    assert all(len(x) for x in long)
+
+
+class _FakeVoice(KokoroVoice):
+    """KokoroVoice without the model: one 'sample' per character, 50 ms of work per piece."""
+
+    def __init__(self):
+        super().__init__(session=None, vocab={}, style=np.zeros((1, 256), np.float32), g2p=None)
+        self.spoken = []
+
+    def phonemize(self, text):
+        return text
+
+    def _speak(self, ps):
+        time.sleep(0.05)
+        self.spoken.append(ps)
+        return np.ones(len(ps), np.float32)
+
+
+def test_stream_yields_first_piece_early_and_stops_when_closed():
+    v = _FakeVoice()
+    text = "Thanks Marisol Quentaro, you are booked for Tuesday at ten. Bring your card. See you then."
+    it = v.stream(text)
+    first = next(it)
+    assert first.size == len("Thanks Marisol")
+    it.close()
+    time.sleep(0.2)
+    assert len(v.spoken) < len(plan_pieces(text))  # the thread stopped; not every piece was rendered
+    v2 = _FakeVoice()
+    whole = np.concatenate(list(v2.stream(text)))
+    assert whole.size == sum(len(p) for p in plan_pieces(text))
+    assert v2.synthesize(text).size == sum(len(p) for p in split_sentences(text))  # whole sentences
+
+
+def test_stream_passes_errors_to_the_caller():
+    class Broken(_FakeVoice):
+        def _speak(self, ps):
+            raise RuntimeError("model failed")
+
+    with pytest.raises(RuntimeError, match="model failed"):
+        list(Broken().stream("Thanks Marisol Quentaro, see you."))
+
+
 @pytest.fixture(scope="module")
 def kokoro():
     if not KOKORO_DIR:
@@ -119,6 +174,10 @@ def test_kokoro_speaks_names_numbers_and_edge_cases(kokoro):
     assert short.size > 0.3 * kokoro.sample_rate and abs(short).max() <= 1.5
     long = kokoro.synthesize(" ".join(["Please bring your insurance card and a list of your medicines."] * 12))
     assert long.size > 20 * kokoro.sample_rate  # past one 510-token window, still whole
+    it = kokoro.stream("Thanks Marisol Quentaro, you are booked for Tuesday at ten.")
+    first = next(it)
+    assert 0.3 * kokoro.sample_rate < first.size < 2.5 * kokoro.sample_rate  # "Thanks Marisol" only
+    assert sum(a.size for a in it) > 2 * kokoro.sample_rate
     buf = io.BytesIO()
     with wave.open(buf, "wb") as w:
         kokoro.synthesize_wav("Call 555 301 6613.", w)
