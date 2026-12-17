@@ -8,6 +8,8 @@ Nothing has been published to PyPI yet.
 ## [Unreleased]
 
 ### Changed
+- README: proof card (light and dark) drawn from the v0.3 demo data by `tools/proof_card.py`, a link to the
+  .NET Azure proof and a table of ways to try it.
 - The .NET package moved to its own repository, [opencareLabs/phizero-dotnet](https://github.com/opencareLabs/phizero-dotnet),
   with its git history: `dotnet/`, `demo-dotnet/`, `examples/dotnet-azure-chat/`, the NuGet smoke tools and the .NET
   reports. `spec/` stays here as the source of truth; phizero-dotnet fetches it at a pinned commit. CI, CodeQL,
