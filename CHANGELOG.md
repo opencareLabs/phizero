@@ -7,6 +7,17 @@ Nothing has been published to PyPI yet.
 
 ## [Unreleased]
 
+### Added (v0.5)
+- Spelled-out values: a known value said letter by letter ("Q-U-E-N", "M. A. R."), in the NATO alphabet,
+  reversed, or split over sentences ("555. Then 301.") is masked and routed like the value (`phizero.spelled`,
+  `Vault.find_known`). The leak scan reads the same forms, so a missed one is reported.
+- `Session.tts_stream(engine)` and `phizero.guard.sentence_cut`: streamed LLM text is held while a sentence
+  may be one piece of a spelled or split value. The Pipecat and LiveKit adapters use the same cut.
+- Shared rules: Presidio's UK NHS (with the check digit), US passport and DEA medical licence (with the check)
+  recognizers in `spec/rules.yaml` (`validate: nhs_mod11 | dea_luhn`), so the .NET package finds them the same way.
+- Shared spec cases: `spec/cases/tricks.yaml` (12) and `spec/cases/ids.yaml` (3); the spec runner has a
+  `tts_stream` step.
+
 ### Changed
 - The .NET package moved to its own repository, [opencareLabs/phizero-dotnet](https://github.com/opencareLabs/phizero-dotnet),
   with its git history: `dotnet/`, `demo-dotnet/`, `examples/dotnet-azure-chat/`, the NuGet smoke tools and the .NET

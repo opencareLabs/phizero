@@ -11,7 +11,7 @@ import json
 import re
 from pathlib import Path
 
-from . import fuzzy
+from . import fuzzy, spelled
 from .crypto import open_sealed, seal
 
 _LOOSE_LABELS = {"NAME", "ADDRESS", "LOCATION"}
@@ -98,15 +98,35 @@ class Vault:
         hits: list[tuple[int, int, str]] = []
         digit_keys = {k[1:]: t for k, t in self._by_canon.items() if k.startswith("#")}
         if digit_keys:
-            for m in _NUMRUN.finditer(text):
-                d = spoken_to_digits(m.group(0))
-                for kd, tok in digit_keys.items():
-                    if len(d) >= 4 and (kd in d or (len(d) >= 6 and d in kd)):
-                        s, e = m.start(), m.end()
-                        frag = m.group(0)
-                        e = s + len(frag.rstrip(" ,.-/()+"))
-                        hits.append((s, e, tok))
-                        break
+            runs = [(m.start(), m.start() + len(m.group(0).rstrip(" ,.-/()+")), d)
+                    for m in _NUMRUN.finditer(text) if (d := spoken_to_digits(m.group(0)))]
+            # one run, or neighbouring runs joined ("555. Then 301. Then 6613."), forwards or backwards
+            for i, _ in enumerate(runs):  # one run alone: also a part of a value ("210 4491")
+                d = runs[i][2]
+                tok = next((t for kd, t in digit_keys.items() if len(d) >= 6 and d in kd), None)
+                if tok:
+                    hits.append((runs[i][0], runs[i][1], tok))
+
+            def digit_test(d: str) -> str | None:
+                return next((t for kd, t in digit_keys.items() if len(d) >= 4 and spelled.holds_value(d, kd)), None)
+
+            for i, j, tok in spelled.matches(runs, digit_test):
+                hits += [(a, b, tok) for a, b, _ in runs[i:j + 1]]
+        words: dict[str, str] = {}
+        for key, tok in self._by_canon.items():
+            if not key.startswith("#"):
+                for w in key.split():
+                    if len(w) >= spelled.MIN_WORD and w.isalpha():
+                        words.setdefault(w, tok)
+        if words:
+            # spelled letter by letter or in the NATO alphabet, maybe split over sentences or reversed
+            lruns = spelled.letter_runs(text)
+            for i, j, tok in spelled.matches(lruns, lambda acc: next(
+                    (t for w, t in words.items() if spelled.holds_value(acc, w)), None)):
+                hits += [(a, b, tok) for a, b, _ in lruns[i:j + 1]]
+            for a, b, rev in spelled.reversed_words(text):  # "losiram"
+                if rev in words and rev not in fuzzy.COMMON:
+                    hits.append((a, b, words[rev]))
         for key, tok in self._by_canon.items():
             if key.startswith("#"):
                 continue

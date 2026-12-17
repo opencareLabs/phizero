@@ -1,0 +1,35 @@
+about: >
+  ID numbers from Presidio's UK NHS, US passport and US medical licence (DEA) recognizers, ported into
+  spec/rules.yaml in v0.5 so both packages find them the same way. The numbers are invented; the NHS and
+  DEA ones pass their check digit.
+cases:
+  - id: id-uk-nhs-number
+    steps:
+      - mask: My NHS number is 485 777 3457.
+        previous_turn: ""
+        present: [My NHS number is]
+        no_leak: ["4857773457"]
+      - mask: It's 721-004-9835 on the NHS letter.
+        previous_turn: ""
+        present: [on the NHS letter]
+        no_leak: ["7210049835"]
+
+  - id: id-us-passport-next-generation
+    steps:
+      - mask: My passport number is C31415926 if you need it.
+        previous_turn: ""
+        present: [My passport number is, if you need it]
+        absent: [C31415926]
+      - mask: For travel, the passport document is X27182818.
+        previous_turn: ""
+        absent: [X27182818]
+
+  - id: id-us-medical-licence
+    steps:
+      - mask: The prescriber's DEA certificate is BQ3141594.
+        previous_turn: ""
+        present: [The prescriber's DEA certificate is]
+        absent: [BQ3141594]
+      - mask: Medical licence AM2718281 is on file.
+        previous_turn: ""
+        absent: [AM2718281]

@@ -78,5 +78,9 @@ def test_spec_case(case, detector):
             r = s.for_tts(step["for_tts"], step["engine"])
             assert (r.engine, r.action) == (step["route"]["engine"], step["route"]["action"])
             check(step, r.text)
+        elif "tts_stream" in step:
+            st = s.tts_stream(step["engine"])
+            routes = [r for chunk in step["tts_stream"] for r in st.push(chunk)] + st.end()
+            check(step, "".join(r.text for r in routes if r.engine == step["sent_to"]))
         else:
             raise ValueError(f"unknown step {step}")

@@ -13,7 +13,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import fuzzy
+from . import fuzzy, spelled
 from .vault import _NUMRUN, spoken_to_digits
 
 _WORD = re.compile(r"[a-z]{4,}")
@@ -31,21 +31,31 @@ def _digit_runs(text: str) -> list[str]:
     return [d for d in (spoken_to_digits(m.group(0)) for m in _NUMRUN.finditer(text)) if len(d) >= 4]
 
 
+def _all_digit_runs(text: str) -> list[tuple[int, int, str]]:
+    return [(m.start(), m.start() + len(m.group(0).rstrip(" ,.-/()+")), d)
+            for m in _NUMRUN.finditer(text) if (d := spoken_to_digits(m.group(0)))]
+
+
 def scan_text_detail(text: str, secrets: list[Secret]) -> dict[int, str]:
-    """{secret index: "exact" | "fuzzy"} for each secret found in text."""
+    """{secret index: "exact" | "fuzzy"} for each secret found in text. Spelled ("Q-U-E-N"),
+    NATO, reversed and split forms (phizero.spelled) count as exact."""
     low = text.lower()
     runs = _digit_runs(low)
-    words = set(_WORD.findall(low))
+    joined_digits = [acc for _, _, acc in spelled.combos(_all_digit_runs(low)) if len(acc) >= 4]
+    joined_letters = [acc for _, _, acc in spelled.combos(spelled.letter_runs(text))]
+    words = set(_WORD.findall(low)) | {w for _, _, w in spelled.reversed_words(text)}
     found: dict[int, str] = {}
     loose: dict[str, int] = {}
     for i, s in enumerate(secrets):
         d = spoken_to_digits(s.value)
         if len(d) >= 4:
-            if any(d in r or (len(r) >= 6 and r in d) for r in runs):
+            if any(d in r or (len(r) >= 6 and r in d) for r in runs) \
+                    or any(spelled.holds_value(acc, d) for acc in joined_digits):
                 found[i] = "exact"
             continue
         targets = [w for w in fuzzy.secret_words(s.value) if w not in _COMMON]
-        if any(t in words for t in targets):
+        if any(t in words for t in targets) \
+                or any(spelled.holds_value(acc, t) for acc in joined_letters for t in targets):
             found[i] = "exact"
             continue
         for t in targets:

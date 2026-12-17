@@ -33,7 +33,6 @@ from __future__ import annotations
 import functools
 import inspect
 import logging
-import re
 from collections.abc import AsyncIterable
 from typing import Any
 
@@ -41,9 +40,8 @@ from livekit import rtc
 from livekit.agents import Agent, ModelSettings, ToolError, get_job_context, llm, tts
 from livekit.agents.utils.misc import is_cloud
 
-from ..guard import PHIBlocked, PHIGuard, Session
+from ..guard import PHIBlocked, PHIGuard, Session, sentence_cut
 
-_SENTENCE_END = re.compile(r"[.!?](?:\s|$)")
 _log = logging.getLogger("phizero.livekit")
 
 
@@ -184,7 +182,7 @@ class PHIZeroAgent(Agent):
         buf = ""
         async for delta in text:
             buf += delta
-            while cut := _ready(buf):  # one sentence at a time, so each gets its own route
+            while cut := sentence_cut(buf):  # one sentence at a time, so each gets its own route
                 sentence, buf = buf[:cut], buf[cut:]
                 async for f in self._phz_speak(sentence):
                     yield f
@@ -236,15 +234,6 @@ def recording_uploads(options: dict | None, url: str | None) -> list[str]:
     if not options or not url or not is_cloud(url):
         return []
     return [k for k in ("audio", "transcript", "traces", "logs") if options.get(k)]
-
-
-def _ready(buf: str) -> int:
-    """End of the first whole sentence (no token cut in half), or 0."""
-    for m in _SENTENCE_END.finditer(buf):
-        head = buf[: m.end()]
-        if head.count("[") == head.count("]"):
-            return m.end()
-    return 0
 
 
 def _texts(items: list) -> list[str]:

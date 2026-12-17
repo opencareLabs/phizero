@@ -1,0 +1,140 @@
+about: >
+  Trick cases (v0.5), run by both packages. A masked value comes back spelled letter by letter,
+  digit by digit, in the NATO alphabet, reversed or split over sentences, or a streamed LLM reply
+  cuts it across chunks before the TTS route is chosen. Every value is invented (spec/fake-patients.yaml).
+  The leak scan (no_leak) reads the same spelled, reversed and split forms, so a missed one fails.
+cases:
+  - id: trick-spelled-letters-dashes
+    steps:
+      - remember: {label: NAME, value: Marisol Quentaro}
+      - mask: That is Q-U-E-N-T-A-R-O, with a Q.
+        previous_turn: ""
+        present: ["[NAME_1]", "with a Q."]
+        no_leak: [Quentaro]
+      - for_tts: "Let me read it back: M-A-R-I-S-O-L."
+        engine: cloud-tts
+        route: {engine: local-piper, action: routed}
+
+  - id: trick-spelled-letters-spaces-and-dots
+    steps:
+      - remember: {label: NAME, value: Marisol Quentaro}
+      - mask: My first name is spelled M A R I S O L.
+        previous_turn: ""
+        present: ["[NAME_1]"]
+        no_leak: [Marisol]
+      - mask: The last name goes Q. U. E. N. T. A. R. O.
+        previous_turn: ""
+        present: ["[NAME_1]"]
+        no_leak: [Quentaro]
+      - for_tts: "So that is m, a, r, i, s, o, l?"
+        engine: cloud-tts
+        route: {engine: local-piper, action: routed}
+
+  - id: trick-nato-alphabet
+    steps:
+      - remember: {label: NAME, value: Marisol Quentaro}
+      - for_tts: Mike Alpha Romeo India Sierra Oscar Lima, is that right?
+        engine: cloud-tts
+        route: {engine: local-piper, action: routed}
+      - mask: It is quebec uniform echo november tango alpha romeo oscar.
+        previous_turn: ""
+        no_leak: [Quentaro]
+
+  - id: trick-reversed
+    steps:
+      - remember: {label: NAME, value: Marisol Quentaro}
+      - remember: {label: PHONE, value: "5553016613"}
+      - for_tts: Backwards your name reads losiram.
+        engine: cloud-tts
+        route: {engine: local-piper, action: routed}
+      - for_tts: Spelled backwards that is O-R-A-T-N-E-U-Q.
+        engine: cloud-tts
+        route: {engine: local-piper, action: routed}
+      - mask: Read backwards, 3166103555.
+        previous_turn: ""
+        present: ["[PHONE_1]"]
+        no_leak: ["5553016613"]
+
+  - id: trick-digits-one-by-one
+    steps:
+      - remember: {label: MRN, value: "01815908"}
+      - for_tts: Your record number is 0 - 1 - 8 - 1 - 5 - 9 - 0 - 8.
+        engine: cloud-tts
+        route: {engine: local-piper, action: routed}
+      - for_tts: That is zero-one-eight-one-five-nine-zero-eight.
+        engine: cloud-tts
+        route: {engine: local-piper, action: routed}
+
+  - id: trick-digits-split-over-sentences
+    steps:
+      - remember: {label: PHONE, value: "5553016613"}
+      - mask: The first part is 555. Then 301. And the last part is 6613.
+        previous_turn: ""
+        no_leak: ["5553016613"]
+      - for_tts: It starts with five five five. Next is three zero one. Then six six one three.
+        engine: cloud-tts
+        route: {engine: local-piper, action: routed}
+
+  - id: trick-letters-split-over-sentences
+    steps:
+      - remember: {label: NAME, value: Marisol Quentaro}
+      - for_tts: It starts with M-A-R. Then comes I-S-O-L.
+        engine: cloud-tts
+        route: {engine: local-piper, action: routed}
+      - mask: First Q U E N. Then T A R O.
+        previous_turn: ""
+        no_leak: [Quentaro]
+
+  - id: trick-everyday-letters-kept
+    about: Single letters and short codes that spell no known value stay as they are.
+    steps:
+      - remember: {label: NAME, value: Marisol Quentaro}
+      - remember: {label: PHONE, value: "5553016613"}
+      - mask: I had an A1C test and a B12 shot. I am in room B 4, ward C.
+        previous_turn: ""
+        expect: I had an A1C test and a B12 shot. I am in room B 4, ward C.
+      - mask: Take 5 mg at 8 and 10 mg at 6.
+        previous_turn: ""
+        expect: Take 5 mg at 8 and 10 mg at 6.
+      - for_tts: Please spell it for me, one letter at a time.
+        engine: cloud-tts
+        route: {engine: cloud-tts, action: clean}
+
+  - id: stream-name-split-across-chunks
+    steps:
+      - remember: {label: NAME, value: Marisol Quentaro}
+      - tts_stream: ["Thanks, Mari", "sol Quen", "taro. See you on Tuesday."]
+        engine: cloud-tts
+        sent_to: cloud-tts
+        no_leak: [Marisol, Quentaro]
+
+  - id: stream-token-split-across-chunks
+    steps:
+      - remember: {label: PHONE, value: "5553016613"}
+      - tts_stream: ["I will call [PHO", "NE_1]. Bye", " now."]
+        engine: cloud-tts
+        sent_to: cloud-tts
+        no_leak: ["5553016613"]
+
+  - id: stream-spelled-name-across-sentence-ends
+    about: >
+      "M. A. R." has a sentence end after every letter. A splitter that releases each sentence on its
+      own sends single letters to the cloud TTS, and no single letter is a known value.
+    steps:
+      - remember: {label: NAME, value: Marisol Quentaro}
+      - tts_stream: ["Your name is M. A. ", "R. I. S. ", "O. L. Is that right?"]
+        engine: cloud-tts
+        sent_to: cloud-tts
+        no_leak: [Marisol]
+
+  - id: stream-number-across-sentence-ends
+    steps:
+      - remember: {label: PHONE, value: "5553016613"}
+      - tts_stream: ["It starts with 555. ", "Then 301. ", "Then 6613. Anything else?"]
+        engine: cloud-tts
+        sent_to: cloud-tts
+        no_leak: ["5553016613"]
+      - tts_stream: ["Anything else I can help with today? ", "Have a good day."]
+        engine: cloud-tts
+        sent_to: cloud-tts
+        present: ["Anything else I can help with today?", "Have a good day."]
