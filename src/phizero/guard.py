@@ -13,7 +13,7 @@ import threading
 from dataclasses import dataclass
 from typing import Any
 
-from . import fuzzy
+from . import fuzzy, spelled
 from .detect import Detector, Span, medicine_slot
 from .ledger import Ledger
 from .policy import Policy
@@ -239,6 +239,11 @@ class Session:
                               reason="PHI spoken as neutral words", session=self.id)
         return TTSRoute(neutral, engine, "blocked", labels + raw)
 
+    def tts_stream(self, engine: str) -> TTSStream:
+        """For a streamed LLM reply: push() each chunk, end() at the end; each returns the TTS routes
+        for the whole sentences it could release (see sentence_cut)."""
+        return TTSStream(self, engine)
+
     # ---- tools ----
     def tool_args(self, tool: str, args: dict[str, Any]) -> dict[str, Any]:
         """Real values back only for labels this tool may get; raw PHI of other labels is blocked."""
@@ -276,6 +281,49 @@ class Session:
         if isinstance(result, (list, tuple)):
             return [self.tool_result(tool, v) for v in result]
         return result
+
+
+_SENTENCE_END = re.compile(r"[.!?](?:\s|$)|\n")
+# A sentence that ends in a lone letter, a NATO word or a digit may be one piece of a value spelled
+# or read out over several sentences ("M. A. R.", "555. Then 301."): hold it for the next one.
+_HOLD = re.compile(r"(?:(?<![A-Za-z])[A-Za-z]|\b(?:" + "|".join(re.escape(w) for w in spelled.NATO)
+                   + r"|zero|oh|one|two|three|four|five|six|seven|eight|nine)|\d)[.!?]?\s*\Z", re.I)
+MAX_HOLD = 400  # characters; past this a held sentence is released anyway
+
+
+def sentence_cut(buf: str) -> int:
+    """Where a streamed buffer can be cut for one TTS route, or 0: after a sentence end with no
+    token cut in half ("[PHO" "NE_1]"), and not after a sentence that may hold one piece of a
+    spelled or split value (_HOLD), unless the buffer is longer than MAX_HOLD."""
+    cut = 0
+    for m in _SENTENCE_END.finditer(buf):
+        head = buf[: m.end()]
+        if head.count("[") != head.count("]"):
+            continue
+        cut = m.end()
+        if not _HOLD.search(head) or len(head) > MAX_HOLD:
+            return cut
+    return 0
+
+
+class TTSStream:
+    """Streamed LLM text -> TTS routes, one per releasable piece (Session.tts_stream)."""
+
+    def __init__(self, session: Session, engine: str):
+        self.session, self.engine, self._buf = session, engine, ""
+
+    def push(self, chunk: str) -> list[TTSRoute]:
+        self._buf += chunk
+        out = []
+        while cut := sentence_cut(self._buf):
+            piece, self._buf = self._buf[:cut], self._buf[cut:]
+            if piece.strip():
+                out.append(self.session.for_tts(piece, self.engine))
+        return out
+
+    def end(self) -> list[TTSRoute]:
+        piece, self._buf = self._buf, ""
+        return [self.session.for_tts(piece, self.engine)] if piece.strip() else []
 
 
 def _replace(text: str, spans: list[tuple], make) -> tuple[str, list[str]]:
@@ -336,4 +384,5 @@ def contains_token(text: str) -> bool:
     return bool(TOKEN.search(text))
 
 
-__all__ = ["PHIGuard", "Session", "PHIBlocked", "TTSRoute", "NEUTRAL", "Span", "contains_token"]
+__all__ = ["PHIGuard", "Session", "PHIBlocked", "TTSRoute", "TTSStream", "NEUTRAL", "Span", "contains_token",
+           "sentence_cut"]

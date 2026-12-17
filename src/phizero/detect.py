@@ -72,16 +72,37 @@ class Span:
     score: float
 
 
+def nhs_mod11(digits: str) -> bool:
+    """The NHS number check: weights 10..1 over the 10 digits, total divisible by 11 (as Presidio)."""
+    return len(digits) == 10 and sum(int(c) * w for c, w in zip(digits, range(10, 0, -1), strict=True)) % 11 == 0
+
+
+def dea_luhn(value: str) -> bool:
+    """Presidio's DEA certificate check over the digits after the two letters."""
+    d = [int(c) for c in value[2:] if c.isdigit()]
+    if len(d) < 2:
+        return False
+    check = d.pop()
+    return (2 * sum(d[-1::-2]) + sum(d[-2::-2]) - check) % 10 == 0
+
+
+VALIDATORS = {"nhs_mod11": nhs_mod11, "dea_luhn": dea_luhn}
+
+
+class _RuleRecognizer(PatternRecognizer):
+    def __init__(self, rule: dict):
+        super().__init__(supported_entity=rule["entity"],
+                         patterns=[Pattern(p["name"], p["regex"], p["score"]) for p in rule["patterns"]],
+                         context=rule["context"] or None)
+        self._check = VALIDATORS[rule["validate"]] if rule.get("validate") else None
+
+    def validate_result(self, pattern_text: str) -> bool | None:
+        return None if self._check is None else self._check(re.sub(r"[-\s]", "", pattern_text))
+
+
 def _recognizers() -> list[PatternRecognizer]:
     """The pattern finders in spec/rules.yaml (Presidio compiles them case-insensitive)."""
-    return [
-        PatternRecognizer(
-            supported_entity=r["entity"],
-            patterns=[Pattern(p["name"], p["regex"], p["score"]) for p in r["patterns"]],
-            context=r["context"] or None,
-        )
-        for r in RULES["recognizers"]
-    ]
+    return [_RuleRecognizer(r) for r in RULES["recognizers"]]
 
 
 @lru_cache(maxsize=4)
