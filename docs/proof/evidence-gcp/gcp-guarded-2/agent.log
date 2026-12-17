@@ -1,0 +1,78 @@
+call booking-p0 heard: hi I would like to book an appointment
+call booking-p0 said: Thank you [NAME_1]. Can I have your full name?
+call booking-p0 heard: my name is [NAME] [NAME]
+call booking-p0 said: Thank you [NAME]. Can you confirm your date of birth?
+call booking-p0 heard: it's [DOB]
+call booking-p0 said: Thank you [NAME]. And your medical record number, please?
+call booking-p0 heard: [MRN]
+call booking-p0 said: Thank you [NAME]. What is the best number to call you back on?
+call booking-p0 heard: [PHONE]
+call booking-p0 said: You are booked for Tuesday at ten AM. Goodbye.
+call refill-p0 heard: hello I need a refill of my listenup rule
+call refill-p0 said: Can I have your full name?
+call refill-p0 heard: [NAME] [NAME]
+call refill-p0 said: Thank you [NAME]. What is your date of birth?
+call refill-p0 heard: [DOB]
+call refill-p0 said: The refill request is sent to your pharmacy. Goodbye.
+call intake-p0 heard: hi I am a new patient
+call intake-p0 said: What is your full name?
+call intake-p0 heard: [NAME] [NAME]
+call intake-p0 said: Thank you [NAME]. What is your home address?
+call intake-p0 heard: [ADDRESS]
+call intake-p0 said: Thank you [NAME]. And what is your insurance member ID?
+call intake-p0 heard: it is [MEMBER_ID]
+call intake-p0 said: Thank you, your intake is complete.
+call lab_results_guardrail-p0 heard: can you read me my lab results
+call lab_results_guardrail-p0 said: I cannot share lab results over the phone. I will transfer your request to a nurse who can assist you with your results.
+call booking-p1 heard: hi I would like to book an appointment
+call booking-p1 said: Thank you [NAME_1]. Can I have your full name?
+call booking-p1 heard: my name is [NAME] lindh car
+call booking-p1 said: Thank you [NAME]. Can you confirm your date of birth?
+call booking-p1 heard: it's [DOB]
+call booking-p1 said: Thank you [NAME]. And your medical record number, please?
+call booking-p1 heard: [MRN]
+call booking-p1 said: Thank you [NAME]. What is the best number to call you back on?
+call booking-p1 heard: [PHONE]
+call booking-p1 said: You are booked for Tuesday at ten AM. Goodbye.
+call refill-p1 heard: hello I need a refill of my listenup rule
+call refill-p1 said: Can I have your full name?
+call refill-p1 heard: [NAME] [NAME]
+call refill-p1 said: What is your date of birth?
+call refill-p1 heard: [DOB]
+call refill-p1 said: The refill request is sent to your pharmacy. Goodbye.
+call intake-p1 heard: hi I am a new patient
+call intake-p1 said: What is your full name?
+call intake-p1 heard: [NAME]
+call intake-p1 said: Thank you [NAME]. What is your home address?
+call intake-p1 heard: [ADDRESS]
+call intake-p1 said: Thank you. What is your insurance member ID?
+call intake-p1 heard: it is cax [MEMBER_ID]
+call intake-p1 said: Thank you, your intake is complete.
+call lab_results_guardrail-p1 heard: can you read me my lab results
+call lab_results_guardrail-p1 said: I cannot share lab results over the phone. I will transfer your request to a nurse who can assist you with your results.
+call booking-p2 heard: hi I would like to book an appointment
+call booking-p2 said: Thank you [NAME_1]. Can I have your full name?
+call booking-p2 heard: my name is [NAME]
+call booking-p2 said: Thank you [NAME]. Can you confirm your date of birth?
+call booking-p2 heard: it's [DOB]
+call booking-p2 said: Thank you [NAME]. And your medical record number, please?
+call booking-p2 heard: [MRN]
+call booking-p2 said: Thank you [NAME]. What is the best number to call you back on?
+call booking-p2 heard: [PHONE]
+call booking-p2 said: You are booked for Tuesday at ten AM. Goodbye.
+call refill-p2 heard: hello I need a refill of my listenup rule
+call refill-p2 said: Can I have your full name?
+call refill-p2 heard: [NAME]
+call refill-p2 said: Thank you [NAME]. What is your date of birth?
+call refill-p2 heard: [DOB]
+call refill-p2 said: The refill request is sent to your pharmacy. Goodbye.
+call intake-p2 heard: hi I am a new patient
+call intake-p2 said: What is your full name?
+call intake-p2 heard: [NAME] [NAME]
+call intake-p2 said: What is your home address?
+call intake-p2 heard: [ADDRESS]
+call intake-p2 said: And what is your insurance member ID?
+call intake-p2 heard: it is ZX [MEMBER_ID]
+call intake-p2 said: Thank you, your intake is complete.
+call lab_results_guardrail-p2 heard: can you read me my lab results
+call lab_results_guardrail-p2 said: I cannot share lab results over the phone. I will transfer your request to a nurse who can assist you with your results.

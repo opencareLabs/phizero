@@ -1,0 +1,21 @@
+{
+ "google-tts": {
+  "sentences": 50,
+  "with_known_value": 0,
+  "with_detector_phi": 0,
+  "with_either": 0,
+  "labels": []
+ },
+ "local-piper": {
+  "sentences": 15,
+  "with_known_value": 10,
+  "with_detector_phi": 12,
+  "with_either": 12,
+  "labels": [
+   "DOB",
+   "MEMBER_ID",
+   "MRN",
+   "NAME"
+  ]
+ }
+}

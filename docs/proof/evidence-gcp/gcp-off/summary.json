@@ -1,0 +1,54 @@
+{
+ "run": "gcp-off",
+ "phizero": "off",
+ "patients": 1,
+ "calls": 4,
+ "calls_all_turns_right": 4,
+ "turns": 13,
+ "turns_right": 13,
+ "values_checked": 6,
+ "values_found": {
+  "model_requests": 5,
+  "google_tts_text": 1,
+  "google_stt_request_fields": 0,
+  "log": 5,
+  "traces": 5
+ },
+ "values_found_fuzzy": {
+  "model_requests": 1,
+  "google_tts_text": 0,
+  "google_stt_request_fields": 0,
+  "log": 1,
+  "traces": 1
+ },
+ "tts_sentences": {
+  "google-tts": 14,
+  "local-piper": 0
+ },
+ "amounts": {
+  "stt_calls": 13,
+  "stt_audio_s": 31.3,
+  "stt_billed_s_if_15s_rounding": 195,
+  "tts_calls": 14,
+  "tts_chars": 666,
+  "local_tts_sentences": 0,
+  "llm_calls": 13
+ },
+ "ledger_totals": {},
+ "hosts_looked_up": [
+  "142.250.143.95",
+  "172.217.113.4",
+  "192.178.211.95",
+  "oauth2.googleapis.com",
+  "speech.googleapis.com",
+  "texttospeech.googleapis.com"
+ ],
+ "net_by_class": {
+  "name": 4,
+  "EXTERNAL": 4,
+  "internal": 2
+ },
+ "wall_s": 70,
+ "tts_voice": "en-US-Standard-C",
+ "stt": "speech_v1 recognize, model=default, en-US"
+}

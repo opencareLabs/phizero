@@ -1,0 +1,89 @@
+{
+ "values_checked": 6,
+ "values_found": {
+  "model_requests": 5,
+  "google_tts_text": 1,
+  "google_stt_request_fields": 0,
+  "log": 5,
+  "traces": 5,
+  "stt_heard": 5,
+  "local_tts_text": null
+ },
+ "values_found_fuzzy": {
+  "model_requests": 1,
+  "google_tts_text": 0,
+  "google_stt_request_fields": 0,
+  "log": 1,
+  "traces": 1,
+  "stt_heard": 1,
+  "local_tts_text": null
+ },
+ "per_value": [
+  {
+   "patient": 0,
+   "label": "NAME",
+   "model_requests": "exact",
+   "google_tts_text": "exact",
+   "google_stt_request_fields": "no",
+   "log": "exact",
+   "traces": "exact",
+   "stt_heard": "exact",
+   "local_tts_text": "not recorded"
+  },
+  {
+   "patient": 0,
+   "label": "NAME",
+   "model_requests": "fuzzy",
+   "google_tts_text": "no",
+   "google_stt_request_fields": "no",
+   "log": "fuzzy",
+   "traces": "fuzzy",
+   "stt_heard": "fuzzy",
+   "local_tts_text": "not recorded"
+  },
+  {
+   "patient": 0,
+   "label": "MRN",
+   "model_requests": "exact",
+   "google_tts_text": "no",
+   "google_stt_request_fields": "no",
+   "log": "exact",
+   "traces": "exact",
+   "stt_heard": "exact",
+   "local_tts_text": "not recorded"
+  },
+  {
+   "patient": 0,
+   "label": "PHONE",
+   "model_requests": "exact",
+   "google_tts_text": "no",
+   "google_stt_request_fields": "no",
+   "log": "exact",
+   "traces": "exact",
+   "stt_heard": "exact",
+   "local_tts_text": "not recorded"
+  },
+  {
+   "patient": 0,
+   "label": "ADDRESS",
+   "model_requests": "no",
+   "google_tts_text": "no",
+   "google_stt_request_fields": "no",
+   "log": "no",
+   "traces": "no",
+   "stt_heard": "no",
+   "local_tts_text": "not recorded"
+  },
+  {
+   "patient": 0,
+   "label": "MEMBER_ID",
+   "model_requests": "exact",
+   "google_tts_text": "no",
+   "google_stt_request_fields": "no",
+   "log": "exact",
+   "traces": "exact",
+   "stt_heard": "exact",
+   "local_tts_text": "not recorded"
+  }
+ ]
+}
