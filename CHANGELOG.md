@@ -7,6 +7,13 @@ Nothing has been published to PyPI yet.
 
 ## [Unreleased]
 
+### Added
+- `local-kokoro`, the default local voice for sentences with PHI: `phizero.kokoro.KokoroVoice` runs Kokoro-82M
+  (Apache-2.0) as ONNX on CPU, with misaki's lexicon and an Apache-2.0 BART fallback for unknown words. No espeak-ng
+  or other GPL code (`pip install -e ".[kokoro]"`, licence gate covers the extra). `DEFAULT_LOCAL_TTS` in
+  `phizero.policy`; an unset `local_tts` uses `local-kokoro` when the policy lists it. Examples and docs use it.
+  `local-piper` still works when named. Setup, checksums and PC CPU speed: [docs/local-tts.md](docs/local-tts.md).
+
 ### Docs
 - README proof images redrawn as white cards, stop by stop (`tools/proof_cards.py`: HTML/CSS with Inter and Lucide
   icons, rendered to PNG at 2x). Detail moved to Markdown tables under each image. No text under 13 px on a phone.

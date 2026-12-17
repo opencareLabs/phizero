@@ -28,7 +28,7 @@ def test_without_guard_cloud_tts_gets_phi(guard):
 
 def test_route_local(guard):
     r = _session(guard).for_tts(REPLY, "cloud-tts")
-    assert r.engine == "local-piper" and r.action == "routed"
+    assert r.engine == "local-kokoro" and r.action == "routed"
     assert len(scan_text(r.text, SECRETS)) == 2  # the caller still hears their own details
 
 
@@ -42,7 +42,7 @@ def test_block_speaks_neutral_words(detector):
 
 def test_raw_phi_from_llm_is_caught(guard):
     r = _session(guard).for_tts("Calling 555 210 4491 now.", "cloud-tts")
-    assert r.engine == "local-piper"
+    assert r.engine == "local-kokoro"
 
 
 def test_clean_text_goes_to_cloud(guard):
@@ -51,6 +51,6 @@ def test_clean_text_goes_to_cloud(guard):
 
 
 def test_policy_refuses_stt_without_phi_allowed():
-    pol = make_policy(engines=[{"name": "cloud-stt", "kind": "stt"}, {"name": "local-piper", "kind": "tts", "phi_allowed": True}])
+    pol = make_policy(engines=[{"name": "cloud-stt", "kind": "stt"}, {"name": "local-kokoro", "kind": "tts", "phi_allowed": True}])
     assert any("stt engine 'cloud-stt'" in p for p in pol.check_consistency())
     assert make_policy().check_consistency() == []

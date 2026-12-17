@@ -13,10 +13,10 @@ BASE = {
          "settings": {"zero_data_retention": True}},
         {"name": "cloud-tts", "kind": "tts", "endpoint": "wss://tts.example.com/v1", "vendor": "elevenlabs",
          "settings": {"enable_logging": False}},
-        {"name": "local-piper", "kind": "tts", "phi_allowed": True},
+        {"name": "local-kokoro", "kind": "tts", "phi_allowed": True},
     ],
     "tts_on_phi": "route_local",
-    "local_tts": "local-piper",
+    "local_tts": "local-kokoro",
     "tools": {"book_appointment": {"allow_phi": ["NAME", "DOB"]}, "send_sms": {"allow_phi": []}},
     "export": {"allowed_enums": ["pass", "fail"]},
 }

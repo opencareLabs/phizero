@@ -6,7 +6,7 @@
         PHIMaskProcessor(guard, call_id, llm_engine="cloud-llm"),     # LLM sees tokens only
         llm,
         unmask := PHIUnmaskProcessor(guard, call_id, tts_engine="cloud-tts"),
-        phi_tts_router(unmask, {"cloud-tts": cloud_tts, "local-piper": piper}),
+        phi_tts_router(unmask, {"cloud-tts": cloud_tts, "local-kokoro": kokoro_tts}),
         transport.output(), assistant_aggregator,
     ])
 

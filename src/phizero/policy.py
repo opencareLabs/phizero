@@ -10,9 +10,13 @@ from pathlib import Path
 from typing import Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 Kind = Literal["stt", "tts", "llm", "tool", "log", "trace", "storage", "other"]
+
+# The local engine the examples and docs use for sentences that carry PHI (phizero.kokoro).
+# "local-piper" still works: name it in engines and in local_tts.
+DEFAULT_LOCAL_TTS = "local-kokoro"
 
 
 class _Strict(BaseModel):
@@ -94,11 +98,18 @@ class Policy(_Strict):
     engines: list[Engine] = Field(default_factory=list)
     # What to do when text with PHI is headed for a TTS engine not allowed PHI.
     tts_on_phi: Literal["route_local", "block"] = "route_local"
+    # Unset + route_local: DEFAULT_LOCAL_TTS when the policy lists that engine.
     local_tts: str | None = None
     transit: Transit = Field(default_factory=Transit)
     transcripts: Transcripts = Field(default_factory=Transcripts)
     tools: dict[str, Tool] = Field(default_factory=dict)
     export: Export = Field(default_factory=Export)
+
+    @model_validator(mode="after")
+    def _default_local_tts(self) -> Policy:
+        if self.tts_on_phi == "route_local" and not self.local_tts and any(e.name == DEFAULT_LOCAL_TTS for e in self.engines):
+            self.local_tts = DEFAULT_LOCAL_TTS
+        return self
 
     @field_validator("engines")
     @classmethod
@@ -120,7 +131,7 @@ class Policy(_Strict):
         problems = []
         if self.tts_on_phi == "route_local":
             if not self.local_tts:
-                problems.append("tts_on_phi is route_local but local_tts is not set")
+                problems.append(f"tts_on_phi is route_local but local_tts is not set (the default local engine is {DEFAULT_LOCAL_TTS!r})")
             else:
                 try:
                     e = self.engine(self.local_tts)
