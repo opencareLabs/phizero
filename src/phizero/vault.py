@@ -14,7 +14,7 @@ from pathlib import Path
 from . import fuzzy, spelled
 from .crypto import open_sealed, seal
 
-_LOOSE_LABELS = {"NAME", "ADDRESS", "LOCATION"}
+_LOOSE_LABELS = {"NAME", "ADDRESS", "LOCATION", "EMPLOYER"}
 
 TOKEN = re.compile(r"\[([A-Z][A-Z_]*)_(\d+)\]")
 _WORDNUM = {"zero": "0", "oh": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5",

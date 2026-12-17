@@ -86,7 +86,41 @@ def dea_luhn(value: str) -> bool:
     return (2 * sum(d[-1::-2]) + sum(d[-2::-2]) - check) % 10 == 0
 
 
-VALIDATORS = {"nhs_mod11": nhs_mod11, "dea_luhn": dea_luhn}
+_WORDS = re.compile(r"[a-z]+")
+_PLATE_NUMBER_WORDS = {"zero", "oh", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+                       "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen",
+                       "nineteen", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"}
+
+
+def not_everyday(value: str) -> bool:
+    """An employer: has a letter, and a capitalised word or a word that is not everyday English
+    ("Quillon Freight", "quillon freight"), not "home", "kids" or "myself"."""
+    if not re.search(r"[A-Za-z]", value):
+        return False
+    words = value.split()
+    return any(w[0].isupper() for w in words) or any(
+        w not in fuzzy.COMMON and w not in _NOT_NAME for w in _WORDS.findall(value.lower()))
+
+
+def plate_like(value: str) -> bool:
+    """A plate: at least one letter and one digit (a number word counts as a digit), 2 to 12 of them."""
+    letters = digits = 0
+    for tok in re.split(r"[\s,\-]+", value.lower().strip()):
+        if tok in _PLATE_NUMBER_WORDS:
+            digits += 1
+        else:
+            letters += sum(c.isalpha() for c in tok)
+            digits += sum(c.isdigit() for c in tok)
+    return letters >= 1 and digits >= 1 and 2 <= letters + digits <= 12
+
+
+def _no_gaps(check):
+    return lambda value: check(re.sub(r"[-\s]", "", value))
+
+
+# A rule's `validate` names one of these. Each gets the found value (the `group` when the pattern has one).
+VALIDATORS = {"nhs_mod11": _no_gaps(nhs_mod11), "dea_luhn": _no_gaps(dea_luhn),
+              "not_everyday": not_everyday, "plate_like": plate_like}
 
 
 class _RuleRecognizer(PatternRecognizer):
@@ -95,9 +129,28 @@ class _RuleRecognizer(PatternRecognizer):
                          patterns=[Pattern(p["name"], p["regex"], p["score"]) for p in rule["patterns"]],
                          context=rule["context"] or None)
         self._check = VALIDATORS[rule["validate"]] if rule.get("validate") else None
+        # Patterns with `group`: only that group is the value ("I work at [Quillon Freight]").
+        self._groups = [(re.compile(p["regex"], re.I), p["group"]) for p in rule["patterns"] if p.get("group")]
+
+    def _value_span(self, text: str, start: int, end: int) -> tuple[int, int]:
+        for rx, g in self._groups:
+            m = rx.match(text, start)  # not fullmatch: a pattern may look past its end ("93" then " years old")
+            if m and m.end() == end and m.start(g) >= 0:
+                return m.span(g)
+        return start, end
 
     def validate_result(self, pattern_text: str) -> bool | None:
-        return None if self._check is None else self._check(re.sub(r"[-\s]", "", pattern_text))
+        if self._check is None:
+            return None
+        a, b = self._value_span(pattern_text, 0, len(pattern_text))
+        return self._check(pattern_text[a:b])
+
+    def analyze(self, text, entities, nlp_artifacts=None, regex_flags=None):
+        results = super().analyze(text, entities, nlp_artifacts, regex_flags)
+        if self._groups:
+            for r in results:
+                r.start, r.end = self._value_span(text, r.start, r.end)
+        return results
 
 
 def _recognizers() -> list[PatternRecognizer]:
