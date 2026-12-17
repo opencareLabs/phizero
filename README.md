@@ -103,6 +103,8 @@ row names an older version or mode.
 | Shared cases in `spec/cases/` | 41 (32 core + 9 golden call scripts), also run by the .NET tests | [DOTNET-V0.1-REPORT.md](https://github.com/opencareLabs/phizero-dotnet/blob/main/DOTNET-V0.1-REPORT.md) |
 
 .NET demo numbers are in [opencareLabs/phizero-dotnet](https://github.com/opencareLabs/phizero-dotnet#proof-from-the-demo-runs).
+Real Google Cloud Speech-to-Text and Text-to-Speech (free tier, fake patients, 0 of 18 values out in 4 runs):
+[docs/proof/google-cloud.md](docs/proof/google-cloud.md).
 Earlier history: [BUILD-REPORT.md](BUILD-REPORT.md) (v0.1),
 [V0.2-REPORT.md](V0.2-REPORT.md) (v0.2). Raw run data is in [`docs/`](docs/).
 
