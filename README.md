@@ -68,6 +68,8 @@ Raw evidence: [docs/proof/evidence-gcp/](docs/proof/evidence-gcp/).
 | Sentences | 50 | 15 |
 | With PHI | **0** | 12 (DOB, MEMBER_ID, MRN, NAME) |
 
+This Google run used Piper as the local voice, before v0.6 made Kokoro the default.
+
 <img src="docs/assets/tricks.png" alt="Trick tests in Python by kind: before v0.5, 3 spelled, 1 reversed and 4 stream tests leaked; in v0.5, 0 of 12." width="760">
 
 | Kind | Test | Before v0.5 | v0.5 |
@@ -429,7 +431,8 @@ These are open items from the reports, not dates.
 
 * Publish to PyPI (owner's decision; nothing is published yet).
 * Languages other than English.
-* Tests against real cloud vendors under a BAA/DPA, with fake data.
+* A run under a signed BAA/DPA. Real Google Cloud Speech-to-Text and Text-to-Speech were tested with fake data
+  and no BAA ([proof](docs/proof/google-cloud.md)).
 
 ## Contributing
 
