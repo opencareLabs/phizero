@@ -28,6 +28,12 @@ Nothing has been published to PyPI yet.
   next ones on a thread, with ONNX Runtime threads that do not spin. First audio on the PC CPU: median 0.91 s
   (v0.5 way in the same run: 2.8 s). `synthesize` keeps whole sentences.
 
+### Docs (v0.6)
+- README brought up to v0.6: a new proof image and table for the phone-style Pipecat test (`docs/assets/phone-test.png`,
+  drawn by `tools/proof_card.py` from `docs/proof/evidence-v06/pipecat-phone/`), the v0.6 test counts (221 pytest,
+  69 shared cases, fuzzing), the trace event allow list, the v0.6 limits, and the re-run of PHIZero against the Azure
+  de-identification service alone on v0.6 (phizero-dotnet).
+
 ### Fixed (v0.6)
 - `examples/pipecat-clinic-bot/bot.py` routed PHI sentences to a `local-piper` branch while the example policy names
   `local-kokoro`, so those sentences reached no voice. The branch now uses the policy's `local_tts`.

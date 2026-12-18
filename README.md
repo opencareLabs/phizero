@@ -28,8 +28,9 @@ same `spec/` from this repository at a pinned commit and passes the same cases.
 > **Not a compliance certification. Not legal advice.** PHIZero lowers what
 > leaks and reports what it saw. It does not make a system HIPAA or GDPR
 > compliant. You stay responsible for your BAA/DPA, your vendors' settings and
-> your own risk review. Alpha software (v0.3.0). This repository holds fake
-> data only; use fake data to try it.
+> your own risk review. Alpha software: the last tagged release is v0.3.0, and
+> `main` (this README) is v0.6. This repository holds fake data only; use fake
+> data to try it.
 
 ## Contents
 
@@ -84,10 +85,31 @@ Raw evidence: [docs/proof/evidence-gcp/](docs/proof/evidence-gcp/).
 | Stream | One letter a sentence | **no stream API** | pass |
 | Stream | Number over sentences | **no stream API** | pass |
 
+<img src="docs/assets/phone-test.png" alt="Phone-style Pipecat test, stop by stop: with PHIZero 0 of 18 details at the AI model, cloud voice, logs and traces; with PHIZero off 4, 0, 4 and 6 of 6." width="760">
+
+| Phone-style test (v0.6, one PC) | PHIZero on, 3 patients | PHIZero off, 1 patient |
+|---|---|---|
+| Details in what the AI model got | **0 of 18** | 4 of 6 |
+| Details sent to the cloud voice | **0 of 18** | 0 of 6 |
+| Details in the Pipecat logs (DEBUG) | **0 of 18** | 4 of 6 |
+| Details in the traces (OpenTelemetry) | **0 of 18** | 6 of 6 |
+| Turns answered | 30 of 30 (6 calls) | 10 of 10 |
+
+A fake caller sends 8 kHz mu-law audio in the Twilio Media Streams format over a local WebSocket. Pipecat's Twilio
+serializer, Silero VAD, Whisper base.en, Qwen3-4B in Ollama and Kokoro answer, all on the PC CPU; the cloud voice is a
+stand-in that records what it gets. Not a real phone line. Report:
+[docs/proof/pipecat-phone-ollama.md](docs/proof/pipecat-phone-ollama.md), raw evidence:
+[docs/proof/evidence-v06/pipecat-phone/](docs/proof/evidence-v06/pipecat-phone/).
+
 The images are drawn from those files and [docs/proof/evidence-v05/tricks.json](docs/proof/evidence-v05/tricks.json)
 by [`tools/proof_card.py`](tools/proof_card.py) (drawing in [`tools/proof_cards.py`](tools/proof_cards.py)); no number in
 them is typed by hand. The local demo runs are in [Proof from the demo runs](#proof-from-the-demo-runs).
-PHIZero measured against the Azure de-identification service alone, on the same fake calls and spec cases, is in the
+
+**PHIZero and the Azure de-identification service alone**, re-run on v0.6 (18 Dec 2026, same fake calls and every
+shared spec case, scored the same way): spec cases where a value got through, Azure alone 23 of 68, PHIZero 0 of 69.
+Other kinds of detail (doctor, age over 89, employer, plate, IP address ...): Azure alone hid 9 of 10, PHIZero 10 of
+10 (7 of 10 before v0.6). Azure still tags things PHIZero leaves, such as a job title ("forklift driver"). Details,
+the call numbers and where Azure is better: the
 [.NET proof](https://github.com/opencareLabs/phizero-dotnet/blob/main/docs/proof/phizero-vs-azure-deid.md).
 
 **Azure:** the Azure cloud test (Azure Speech and Azure de-identification) was run on the .NET version:
@@ -155,10 +177,13 @@ row names an older version or mode.
 | Everyday words lost in tool results (over-masking) | 46 of 310 (v0.2) | **0 of 310** (v0.3) | [V0.3-REPORT.md](V0.3-REPORT.md) |
 | Proof report verdict | FAIL | **PASS** | both reports |
 
-| Tests | Count | Source |
+| Tests (v0.6) | Count | Source |
 |---|---|---|
-| pytest | 120 passed (77 at the v0.3.0 tag) | [DOTNET-V0.1-REPORT.md](https://github.com/opencareLabs/phizero-dotnet/blob/main/DOTNET-V0.1-REPORT.md), [V0.3-REPORT.md](V0.3-REPORT.md) |
-| Shared cases in `spec/cases/` | 41 (32 core + 9 golden call scripts), also run by the .NET tests | [DOTNET-V0.1-REPORT.md](https://github.com/opencareLabs/phizero-dotnet/blob/main/DOTNET-V0.1-REPORT.md) |
+| pytest, CI | 221 passed, 1 skipped (the skip needs the Kokoro model files) | [CI](https://github.com/opencareLabs/phizero/actions/workflows/ci.yml) |
+| Shared cases in `spec/cases/` | 69, also run by the .NET tests (12 new in v0.6: ages, employers, plates) | [`spec/cases/`](spec/cases/) |
+| Atheris fuzzing | 312,566 inputs in 121 s in CI, 127,154 in 60 s on a PC; no crash | [`fuzz.yml`](.github/workflows/fuzz.yml) |
+| Hypothesis properties | 7, in every pytest run | [`tests/test_fuzz_properties.py`](tests/test_fuzz_properties.py) |
+| Kokoro first audio, PC CPU (median of 15) | 0.91 s (v0.5 way in the same run: 2.8 s) | [docs/local-tts.md](docs/local-tts.md) |
 
 .NET demo numbers are in [opencareLabs/phizero-dotnet](https://github.com/opencareLabs/phizero-dotnet#proof-from-the-demo-runs).
 Real Google Cloud Speech-to-Text and Text-to-Speech (free tier, fake patients, 0 of 18 values out in 4 runs):
@@ -230,7 +255,7 @@ For .NET, see the quick start in
 | Tools | Each tool gets real values only for the labels it is allowed. Raw PHI to any other tool is blocked. Tool results are masked before they go back to the model. |
 | Transcripts | Masked, sealed with your key (AES-256-GCM), deleted after N days. |
 | Transit | Refuses `http://`, `ws://`, plain RTP/SIP. Checks TLS 1.2+ with a real handshake. mTLS can be required. |
-| Logs, traces | A `logging` filter, a loguru patcher and an OpenTelemetry span processor. All scrub PHI before it is written. |
+| Logs, traces | A `logging` filter, a loguru patcher and an OpenTelemetry span processor. All scrub PHI before it is written. A span event name that is not on the allow list is renamed to `phizero.event` or dropped (`unknown_events="drop"`). |
 | Evals | Fake patient calls. Only numbers, booleans, enums and IDs may leave. Free text is blocked. |
 | Vendors | Flags known traps: Google STT data logging, Azure batch output storage, ElevenLabs `enable_logging`, OpenAI 30-day retention, Deepgram's model improvement program. |
 | Garbled names | Sound-alike matching against names PHIZero knows: heard once, added with `remember`, or on a watch list (`guard.watch("NAME", todays_appointments)`). |
@@ -354,6 +379,15 @@ tools:
   tools return on a watch list.
 * **English first.** Spoken digits and the context rules are English. Other
   languages need their own model and patterns.
+* **Ages, employers and plates need words around them (v0.6).** An age over 89
+  needs a cue such as "years old" or "aged", and "the building is 100 years old"
+  is masked too. A lower-case employer made only of everyday words ("i work at
+  home depot") is missed. A plate needs a cue word ("plate", "registration") and
+  at least one letter and one digit, so all-letter or all-digit plates are missed.
+* **Kokoro is slower than Piper.** First audio is 0.91 s on a busy PC CPU; a
+  whole reply takes about as long as in v0.5.
+* **The phone test is not a real phone line.** The caller is a local voice on a
+  local WebSocket; there is no carrier audio and no barge-in.
 * **No detector is perfect.** The leak scan proves 0 of the values you know. It
   cannot prove an unknown value was caught.
 * **The vendor check reads your policy file.** It does not log in to the
