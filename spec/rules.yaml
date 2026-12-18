@@ -76,10 +76,53 @@ recognizers:
     context: []
     patterns:
       - {name: spoken_digits, score: 0.5, regex: '(?:(?:\b(?:zero|oh|one|two|three|four|five|six|seven|eight|nine)\b|\b(?:double|triple)\s+(?:zero|oh|one|two|three|four|five|six|seven|eight|nine)\b|\d)[\s,.\-]*){4,}'}
+  # v0.6: three kinds the Azure de-identification service found and PHIZero did not
+  # (docs/proof/phizero-vs-azure-deid.md in phizero-dotnet). Each regex needs the words around the
+  # value, so no country's number format is built in. `group: 1` masks only the value, not the cue
+  # words ("I work at"). `validate` (not_everyday, plate_like) is a check on that value; a find that
+  # fails is dropped, one that passes scores 1.0, as for nhs_mod11.
+  # Ages over 89 (HIPAA Safe Harbor): 90-119 in digits or words, also misheard "ninty", "nighty".
+  - entity: PHZ_AGE_OVER_89
+    label: AGE
+    context: []
+    patterns:
+      - name: age_years_old
+        score: 0.85
+        group: 1
+        regex: '\b(9\d|1[01]\d|(?:nine?ty|ninty|nighty)(?:[\s-]+(?:one|two|three|four|five|six|seven|eight|nine))?|(?:a|one)[\s-]+hundred(?:[\s-]+and)?(?:[\s-]+(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen))?)(?=[\s-]*(?:years?|yrs?)[\s-]*(?:old|of\s+age)\b|[\s-]*y[./]?o\b)'
+      - name: age_after_cue
+        score: 0.85
+        group: 1
+        regex: '\b(?:aged|age(?:\s+is|\s+of)?|turn(?:ed|ing|s))\s*[:-]?\s*(9\d|1[01]\d|(?:nine?ty|ninty|nighty)(?:[\s-]+(?:one|two|three|four|five|six|seven|eight|nine))?|(?:a|one)[\s-]+hundred(?:[\s-]+and)?(?:[\s-]+(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen))?)\b'
+      - {name: age_decade, score: 0.85, group: 1, regex: '\bin\s+(?:her|his|their|my|your)\s+(?:(?:late|early|mid)[\s-]+)?(nineties|90''?s)\b'}
+  # Where someone works, after "I work at / for", "employed by", "my employer is". The value is up to
+  # 4 words and stops at words such as "as", "in", "since". not_everyday drops an all-everyday
+  # lower-case value ("I work at home", "work with kids") and one with no letter.
+  - entity: PHZ_EMPLOYER
+    label: EMPLOYER
+    validate: not_everyday
+    context: []
+    patterns:
+      - name: employer_after_cue
+        score: 0.6
+        group: 1
+        regex: '\b(?:(?:work(?:s|ed|ing)?|employed|a\s+job|my\s+job|shifts?|driv(?:e|es|ing))\s+(?:at|for|by|with)|employer(?:\s+is|\s*:))\s+(?:the\s+)?((?!(?:as|in|on|at|since|for|and|but|because|now|until|from|near|every|so|then|when|where|which|who|part|full|the|a|an|is|was|or|of|to|with|my|our|their|his|her|i|you|we|they|it|this|that|there|here|home|today|tomorrow|yesterday|last|next|nights?|days?|weekends?|mornings?|evenings?)\b)[a-z0-9][\w&''.-]*(?:\s+(?:&\s+)?(?!(?:as|in|on|at|since|for|and|but|because|now|until|from|near|every|so|then|when|where|which|who|part|full|the|a|an|is|was|or|of|to|with|my|our|their|his|her|i|you|we|they|it|this|that|there|here|home|today|tomorrow|yesterday|last|next|nights?|days?|weekends?|mornings?|evenings?)\b)[a-z0-9][\w&''.-]*){0,3})'
+  # A vehicle plate after "plate", "registration", "rego" or "tag number": letter and digit groups,
+  # written ("KJ51 ZRW", "7ABC123") or spoken ("K J five one, Z R W"). plate_like needs at least one
+  # letter and one digit (number words count as digits).
+  - entity: PHZ_PLATE
+    label: PLATE
+    validate: plate_like
+    context: []
+    patterns:
+      - name: plate_after_cue
+        score: 0.6
+        group: 1
+        regex: '\b(?:(?:licen[cs]e\s+|number\s+|car\s+|vehicle\s+)?(?:plates?|plait)(?:''s)?|registration|rego|reg\b|tag(?=\s+(?:number|no\b)))(?:\s+(?:number|no\.?|mark))?(?:\s+(?:is|was|reads|says|of)|\s*[:#-])*\s+((?!(?-i:(?:so|and|is|it|in|on|at|to|or|the|my|a|an|but|if|by|we|you|he|she|ok|okay|yes|no|i|please|thanks|right)\b))(?:zero|oh|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|[a-z]{1,4}|(?=[a-z]*\d)[a-z0-9]{1,8})\b(?:(?:[\s-]+|,\s*(?!(?-i:I\b)))(?!(?-i:(?:so|and|is|it|in|on|at|to|or|the|my|a|an|but|if|by|we|you|he|she|ok|okay|yes|no|i|please|thanks|right)\b))(?:zero|oh|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|[a-z]{1,4}|(?=[a-z]*\d)[a-z0-9]{1,8})\b){0,9})'
 
 # When two finds overlap, the higher one keeps its label.
 priority: {DOB: 9, MRN: 9, MEMBER_ID: 9, PHONE: 8, SSN: 8, ADDRESS: 7, EMAIL: 7, NAME: 6, CARD: 6, IBAN: 6,
-           ID_NUMBER: 5, DATE: 4, LOCATION: 3, IP: 3, URL: 2}
+           PLATE: 6, ID_NUMBER: 5, AGE: 5, EMPLOYER: 5, DATE: 4, LOCATION: 3, IP: 3, URL: 2}
 
 # A date the name finder found is PHI only when it is a specific date ("March 3rd", "1958"),
 # not "last week" or "tomorrow".
@@ -134,4 +177,4 @@ spelled:
 # What a cloud TTS says instead of a value when PHI may not be spoken there (tts_on_phi: block).
 neutral: {NAME: you, PHONE: the number on file, DOB: your date of birth, ADDRESS: the address on file,
           MRN: your record number, MEMBER_ID: your member ID, EMAIL: the email on file, SSN: that number,
-          DATE: that date, LOCATION: that place}
+          DATE: that date, LOCATION: that place, AGE: your age, EMPLOYER: your workplace, PLATE: your plate number}

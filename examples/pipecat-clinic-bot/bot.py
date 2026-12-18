@@ -140,9 +140,10 @@ def build(guard: PHIGuard, call_id: str, out: Path, *, stt, llm, local_tts, guar
     piper = Pipeline([Record(out / "localtts-received.jsonl", "tts"), local_tts])
     if guarded:
         unmask = PHIUnmaskProcessor(guard, call_id, tts_engine="cloud-tts")
+        # the branch name must be the policy's local engine (local_tts), or sentences with PHI reach no branch
         procs = [stt, TurnToContext(context), PHIMaskProcessor(guard, call_id, llm_engine="cloud-llm"),
                  Record(out / "llm-received.jsonl", "llm"), llm, unmask,
-                 phi_tts_router(unmask, {"cloud-tts": cloud_tts, "local-piper": piper}), end]
+                 phi_tts_router(unmask, {"cloud-tts": cloud_tts, guard.policy.local_tts or "local-piper": piper}), end]
     else:  # PHIZero off: the same bot, everything to the "cloud" engines
         procs = [stt, TurnToContext(context), Record(out / "llm-received.jsonl", "llm"), llm, cloud_tts, end]
     return Pipeline(procs), context, end

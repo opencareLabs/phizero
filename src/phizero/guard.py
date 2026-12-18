@@ -18,7 +18,7 @@ from .detect import Detector, Span, medicine_slot
 from .ledger import Ledger
 from .policy import Policy
 from .rules import RULES
-from .vault import TOKEN, Vault
+from .vault import TOKEN, InMemoryVaultStore, Vault, VaultStore
 
 NEUTRAL: dict[str, str] = RULES["neutral"]
 
@@ -40,10 +40,15 @@ class TTSRoute:
 
 
 class PHIGuard:
-    def __init__(self, policy: Policy, detector: Detector | None = None, ledger: Ledger | None = None):
+    def __init__(self, policy: Policy, detector: Detector | None = None, ledger: Ledger | None = None,
+                 vault_store: VaultStore | None = None):
+        """vault_store: where the sessions' tokens live. Default: this process. Give every copy of
+        an app the same shared store (phizero.redis_store.RedisVaultStore) when several copies
+        serve the same calls."""
         self.policy = policy
         self.detector = detector or Detector(policy.detection)
         self.ledger = ledger or Ledger()
+        self.vault_store: VaultStore = vault_store if vault_store is not None else InMemoryVaultStore()
         self._sessions: dict[str, Session] = {}
         self._lock = threading.Lock()
         self.watched: list[tuple[str, str]] = []
@@ -63,9 +68,10 @@ class PHIGuard:
             return s
 
     def end_session(self, session_id: str) -> None:
-        """Drop the session and its vault (memory mode keeps tokens only for the call)."""
+        """Drop the session and its vault, in the store too (memory mode keeps tokens only for the call)."""
         with self._lock:
             self._sessions.pop(session_id, None)
+        self.vault_store.purge(session_id)
 
     def all_vault_values(self) -> list[str]:
         with self._lock:
@@ -99,7 +105,7 @@ class Session:
     def __init__(self, guard: PHIGuard, session_id: str):
         self.guard = guard
         self.id = session_id
-        self.vault = Vault()
+        self.vault = Vault(guard.vault_store, session_id)
         self.last_agent_turn: str | None = None
         self.watched: list[tuple[str, str]] = []
         self.unsure: set[str] = set()

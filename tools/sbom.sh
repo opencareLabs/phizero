@@ -12,7 +12,7 @@ py_version=$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml
 # Python: the runtime set a user gets with every extra, in its own venv, so the tools are not counted.
 python3 -m venv "$work/rt"
 "$work/rt/bin/python" -m pip install -q --upgrade pip
-"$work/rt/bin/python" -m pip install -q ".[pipecat,livekit,otel,kokoro]"
+"$work/rt/bin/python" -m pip install -q ".[pipecat,livekit,otel,kokoro,redis]"
 python3 -m venv "$work/tools"
 "$work/tools/bin/python" -m pip install -q "cyclonedx-bom==9.0.2" "pip-licenses==6.0.2"
 "$work/tools/bin/cyclonedx-py" environment --pyproject pyproject.toml --of JSON \

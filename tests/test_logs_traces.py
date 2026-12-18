@@ -3,6 +3,7 @@
 import io
 import logging
 
+import pytest
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
@@ -79,3 +80,48 @@ def test_otel_spans(guard):
     assert len(scan_text(_trace(lambda e: SimpleSpanProcessor(e)), SECRETS)) == 3
     out = _trace(lambda e: PHIScrubSpanProcessor(SimpleSpanProcessor(e), guard))
     assert scan_text(out, SECRETS) == [] and "[PHONE]" in out
+
+
+def _events(guard, **kw):
+    exp = InMemorySpanExporter()
+    tp = TracerProvider()
+    tp.add_span_processor(PHIScrubSpanProcessor(SimpleSpanProcessor(exp), guard, **kw))
+    with tp.get_tracer("t").start_as_current_span("turn") as sp:
+        sp.add_event("caller Marisol Quentaro said hi", {"text": "Caller: Marisol Quentaro"})
+        sp.add_event("tts.routed")
+        sp.add_event("exception", {"exception.message": "boom"})
+        sp.add_event("Quentaro")  # a known name, alone
+    return exp.get_finished_spans()[0]
+
+
+def test_event_names_off_the_allow_list_are_renamed(guard):
+    guard.session("t").remember("NAME", "Marisol Quentaro")
+    span = _events(guard, event_names=["tts.routed"])
+    assert [e.name for e in span.events] == ["phizero.event", "tts.routed", "exception", "phizero.event"]
+    out = str(span.to_json())
+    assert scan_text(out, [Secret("Marisol Quentaro")]) == [] and "Caller:" in out
+
+
+def test_event_names_off_the_allow_list_can_be_dropped(guard):
+    guard.session("t").remember("NAME", "Marisol Quentaro")
+    before = guard.ledger.count("trace", "blocked")
+    span = _events(guard, event_names=["tts.routed"], unknown_events="drop")
+    assert [e.name for e in span.events] == ["tts.routed", "exception"]
+    assert scan_text(str(span.to_json()), [Secret("Marisol Quentaro")]) == []
+    assert guard.ledger.count("trace", "blocked") == before + 2
+
+
+@pytest.mark.parametrize("name", ["", "exception ", "EXCEPTION", "tts.routed\n", "phizero.event2"])
+def test_event_name_allow_list_is_exact(guard, name):
+    exp = InMemorySpanExporter()
+    tp = TracerProvider()
+    tp.add_span_processor(PHIScrubSpanProcessor(SimpleSpanProcessor(exp), guard, event_names=["tts.routed"],
+                                                unknown_events="drop"))
+    with tp.get_tracer("t").start_as_current_span("turn") as sp:
+        sp.add_event(name)
+    assert exp.get_finished_spans()[0].events == ()
+
+
+def test_unknown_events_setting_is_checked(guard):
+    with pytest.raises(ValueError, match="rename"):
+        PHIScrubSpanProcessor(None, guard, unknown_events="keep")

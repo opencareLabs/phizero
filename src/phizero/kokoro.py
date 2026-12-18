@@ -16,7 +16,10 @@ Same shape as Piper's ``PiperVoice.synthesize_wav``, so ``local-piper`` stays a 
 from __future__ import annotations
 
 import json
+import queue
 import re
+import threading
+import time
 import wave
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -65,6 +68,37 @@ def split_sentences(text: str) -> list[str]:
             else:
                 out.append(buf)
     return out
+
+
+# The first pieces of a reply, in characters (digits spelled out): each takes the fewest words that
+# reach its size. Kokoro's time grows with the audio it makes (about 0.5 to 0.8 s per second of
+# speech on a PC CPU), so a short first piece is what makes the first audio quick, and each next
+# piece is rendered while the one before it plays, so it may be a little longer.
+FIRST_PIECES = (8, 20, 40)
+
+
+def _take_words(words: list[str], chars: int) -> int:
+    n, size = 0, 0
+    while n < len(words) and size < chars:
+        size += len(spell_digits(words[n])) + (1 if n else 0)
+        n += 1
+    return n
+
+
+def plan_pieces(text: str, sizes: tuple[int, ...] = FIRST_PIECES) -> list[str]:
+    """The order Kokoro renders a reply in: the first sentence cut into growing pieces (the first
+    is a word or two), then whole sentences and clauses as ``split_sentences`` gives them."""
+    pieces = split_sentences(text or "")
+    if not pieces:
+        return []
+    words, head = pieces[0].split(), []
+    for size in sizes:
+        n = _take_words(words, size)
+        if n >= len(words):  # nothing would be left
+            break
+        head.append(" ".join(words[:n]))
+        words = words[n:]
+    return [*head, " ".join(words), *pieces[1:]]
 
 
 def split_phonemes(ps: str, limit: int = _MAX_TOKENS - 2) -> list[str]:
@@ -130,7 +164,9 @@ class KokoroVoice:
 
     @classmethod
     def load(cls, model_dir: str | Path, voice: str = "af_heart", *, spacy_model: str = "en_core_web_lg",
-             nlp=None, speed: float = 1.0, threads: int | None = None) -> KokoroVoice:
+             nlp=None, speed: float = 1.0, threads: int | None = None, warm: bool = True) -> KokoroVoice:
+        """Load once at start-up and keep the voice: loading takes seconds. With ``warm`` (the
+        default) it also speaks two short lines once, so the first caller does not wait for it."""
         import onnxruntime as ort
 
         d = Path(model_dir)
@@ -142,13 +178,19 @@ class KokoroVoice:
 
             nlp = spacy.load(spacy_model, enable=["tok2vec", "tagger"])
         opts = ort.SessionOptions()
+        # Threads sleep between runs instead of spinning: a voice agent shares the CPU with STT and
+        # often the model, and spinning threads slowed Kokoro's first audio on a busy PC CPU.
+        opts.add_session_config_entry("session.intra_op.allow_spinning", "0")
         if threads:
             opts.intra_op_num_threads = threads
         session = ort.InferenceSession(str(d / MODEL_FILES["model"]), opts, providers=["CPUExecutionProvider"])
         vocab = json.loads((d / MODEL_FILES["vocab"]).read_text(encoding="utf-8"))["model"]["vocab"]
         style = np.fromfile(d / f"{voice}.bin", dtype=np.float32).reshape(-1, 256)
         fallback = BartFallback(d / MODEL_FILES["g2p"], d / MODEL_FILES["g2p_tables"])
-        return cls(session, vocab, style, _english_g2p(nlp, fallback), speed)
+        voice = cls(session, vocab, style, _english_g2p(nlp, fallback), speed)
+        if warm:
+            voice.warm_up()
+        return voice
 
     def phonemize(self, text: str) -> str:
         ps, _ = self.g2p(spell_digits(text))
@@ -163,16 +205,52 @@ class KokoroVoice:
                                       "speed": np.array([self.speed], np.float32)})[0]
         return np.asarray(out, np.float32).reshape(-1)
 
-    def stream(self, text: str) -> Iterator[np.ndarray]:
-        """Audio one sentence at a time (float32, 24 kHz mono), so playback can start early."""
-        for sentence in split_sentences(text or ""):
-            for piece in split_phonemes(self.phonemize(sentence)):
-                audio = self._speak(piece)
+    def warm_up(self) -> float:
+        """Run the model, the lexicon and the fallback once, so the first real reply does not pay
+        for it. ``load`` calls this. Returns the seconds it took."""
+        t = time.perf_counter()
+        for text in ("Thanks.", "Thanks Quentaro, see you at ten."):  # "Quentaro": not in the lexicon
+            for ps in split_phonemes(self.phonemize(text)):
+                self._speak(ps)
+        return time.perf_counter() - t
+
+    def _render(self, pieces: list[str]) -> Iterator[np.ndarray]:
+        for piece in pieces:
+            for ps in split_phonemes(self.phonemize(piece)):
+                audio = self._speak(ps)
                 if audio.size:
                     yield audio
 
+    def stream(self, text: str) -> Iterator[np.ndarray]:
+        """Audio piece by piece (float32, 24 kHz mono). The first piece is 2 or 3 words, so it is
+        ready soon; a thread renders the next pieces while the caller plays the ones it has.
+        Closing the iterator early stops the thread after the piece it is on."""
+        q: queue.Queue = queue.Queue()
+        stop = threading.Event()
+        done = object()
+
+        def work():
+            try:
+                for audio in self._render(plan_pieces(text)):
+                    if stop.is_set():
+                        break
+                    q.put(audio)
+            except BaseException as e:  # passed to the caller below
+                q.put(e)
+            q.put(done)
+
+        threading.Thread(target=work, name="phizero-kokoro", daemon=True).start()
+        try:
+            while (item := q.get()) is not done:
+                if isinstance(item, BaseException):
+                    raise item
+                yield item
+        finally:
+            stop.set()
+
     def synthesize(self, text: str) -> np.ndarray:
-        parts = list(self.stream(text))
+        """The whole text at once, in whole sentences (no short first piece: nothing plays early)."""
+        parts = list(self._render(split_sentences(text or "")))
         return np.concatenate(parts) if parts else np.zeros(0, np.float32)
 
     def synthesize_wav(self, text: str, wav_file: wave.Wave_write) -> None:

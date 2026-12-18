@@ -7,6 +7,31 @@ Nothing has been published to PyPI yet.
 
 ## [Unreleased]
 
+### Added (v0.6)
+- Ages over 89, employers and vehicle plates, the three kinds the Azure de-identification service found and PHIZero
+  did not: new shared rules in `spec/rules.yaml` (labels `AGE`, `EMPLOYER`, `PLATE`) and 12 shared cases in
+  `spec/cases/details.yaml` (written, spoken and misheard forms, and everyday text that must stay). A pattern may
+  name a `group` (only that part is masked), and two new checks: `not_everyday`, `plate_like`. No country's ID
+  format is built in.
+- Shared, encrypted vault store: `PHIGuard(policy, vault_store=...)`, `phizero.vault.VaultStore`,
+  `InMemoryVaultStore` (default) and `phizero.redis_store.RedisVaultStore` (`[redis]` extra) for several copies of
+  an app. Same design and server layout as phizero-dotnet's `RedisVaultStore`; a Python copy and a .NET copy with
+  the same key share one store. `end_session` purges the store.
+- `PHIScrubSpanProcessor(..., event_names=[...], unknown_events="rename"|"drop")`: a span event whose name is not on
+  the allow list is renamed to `phizero.event` (default) or dropped. Before, every name was scrubbed and kept.
+- Fuzzing: an Atheris harness (`fuzz/fuzz_phizero.py`) in a new `Fuzz` workflow, and Hypothesis property tests.
+- `examples/pipecat-clinic-bot/phone_test.py`: a phone-style Pipecat test (Twilio wire format over a local
+  WebSocket, Whisper, Ollama, Kokoro). Proof: `docs/proof/pipecat-phone-ollama.md`.
+
+### Changed (v0.6)
+- `KokoroVoice.load` warms the model up (`warm=True`), and `stream` starts with a short first piece and renders the
+  next ones on a thread, with ONNX Runtime threads that do not spin. First audio on the PC CPU: median 0.91 s
+  (v0.5 way in the same run: 2.8 s). `synthesize` keeps whole sentences.
+
+### Fixed (v0.6)
+- `examples/pipecat-clinic-bot/bot.py` routed PHI sentences to a `local-piper` branch while the example policy names
+  `local-kokoro`, so those sentences reached no voice. The branch now uses the policy's `local_tts`.
+
 ### Added
 - `local-kokoro`, the default local voice for sentences with PHI: `phizero.kokoro.KokoroVoice` runs Kokoro-82M
   (Apache-2.0) as ONNX on CPU, with misaki's lexicon and an Apache-2.0 BART fallback for unknown words. No espeak-ng

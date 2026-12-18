@@ -55,9 +55,15 @@ voice = KokoroVoice.load("models/kokoro", voice="af_heart")   # spaCy model: en_
 with wave.open("reply.wav", "wb") as w:
     voice.synthesize_wav("Thanks Marisol, we will call you on 555 301 6613.", w)
 
-for chunk in voice.stream(text):   # float32, 24 kHz mono, one sentence or clause at a time
+for chunk in voice.stream(text):   # float32, 24 kHz mono; the first chunk is a word or two
     play(chunk)
 ```
+
+Load the voice once at start-up and keep it: `KokoroVoice.load` takes seconds, and it also speaks two short
+lines once (`warm=True`, the default) so the first caller does not pay for the first run. `stream` cuts the
+first sentence into growing pieces (about 8, 20 and 40 characters, digits spelled out), then whole clauses, and
+renders the next pieces on a thread while the caller plays the first. `synthesize` and `synthesize_wav` keep
+whole sentences (nothing plays early there).
 
 What the text step does:
 
@@ -88,7 +94,15 @@ onnxruntime 1.32 CPU, no GPU. Real-time factor = synthesis time / audio length (
 | Engine | Real-time factor (mean) | Time to first audio (median) | Model load |
 |---|---|---|---|
 | `local-piper` (en_US-lessac-medium) | 0.065 | 0.30 s | 0.9 s |
-| `local-kokoro` (fp32, af_heart) | 0.68 | 3.2 s (1.3 s with a comma early in the sentence) | 4.2 s |
+| `local-kokoro` (fp32, af_heart), v0.5 | 0.68 | 3.2 s (1.3 s with a comma early in the sentence) | 4.2 s |
+| `local-kokoro`, v0.6 (`stream`: short first piece, render-ahead, warm-up, no thread spinning) | about the same | **0.91 s** (15 runs: 0.76 to 1.15 s) | 4 to 8 s with the warm-up |
+
+v0.6 numbers: 5 sentences x 3 rounds, 18 Dec 2026, on the same PC while other programs used about half of its
+CPU. In the same run the v0.5 way (a whole sentence or long clause first) took 2.8 s (median). Kokoro's time
+grows with the audio it makes, so the gain comes from making less audio before the first play; the total time for
+a reply is about the same. Inside the phone-style Pipecat test, with Whisper and the model on the same CPU, the
+median was 1.8 s ([proof](proof/pipecat-phone-ollama.md)). Raw numbers:
+[`proof/evidence-v06/kokoro-speed-python.json`](proof/evidence-v06/kokoro-speed-python.json).
 
 Kokoro is faster than real time on this CPU but about 10 times slower than Piper. The int8
 model (`onnx/model_quantized.onnx`) was not faster here. On a newer CPU or a GPU it is

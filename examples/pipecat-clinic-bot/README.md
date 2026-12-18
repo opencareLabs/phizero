@@ -49,3 +49,16 @@ Swap the stand-ins for your transport and services; keep the PHIZero processors 
 * One booking call script per fake patient; the caller's answers do not adapt to what the model says.
 * The STT sees audio frames from the test, not a phone or WebRTC transport, and turn ends are given (no VAD).
 * `TurnToContext` is a minimal user aggregator, not Pipecat's `LLMContextAggregatorPair`.
+
+## Phone-style test with Ollama (v0.6)
+
+[`phone_test.py`](phone_test.py) runs the bot behind Pipecat's WebSocket server transport with the Twilio serializer.
+A fake caller streams 8 kHz mu-law in Twilio Media Streams JSON, in real time, over `ws://127.0.0.1`; Silero VAD,
+Whisper, a local model in Ollama (OpenAI API on 127.0.0.1:11434) and local Kokoro answer. It checks the model input,
+the cloud TTS input, Pipecat's DEBUG logs and its OpenTelemetry traces for the 18 fake details. Set-up, results and
+limits: [docs/proof/pipecat-phone-ollama.md](../../docs/proof/pipecat-phone-ollama.md).
+
+```powershell
+ollama create phizero-qwen3-4b -f Modelfile     # FROM the local Qwen3 GGUF in demo\models; no download
+python phone_test.py --models ..\..\demo\models --kokoro <kokoro dir> --out runs\phone --patients 3
+```

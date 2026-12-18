@@ -1,0 +1,213 @@
+about: >
+  v0.6: ages over 89, employers and vehicle plates. In the v0.5 test against the Azure de-identification
+  service alone (docs/proof/phizero-vs-azure-deid.md in phizero-dotnet), Azure hid these three and PHIZero
+  did not. Each kind is tested in other written forms, spoken forms and misheard forms, and with nearby
+  everyday text that must stay. The rules need the words around the value, so no country's format is
+  built in. Every value is invented.
+cases:
+  - id: age-over-89-written-and-spoken
+    steps:
+      - mask: My mother is ninety-three years old.
+        previous_turn: ""
+        labels: [AGE]
+        present: [My mother is, years old.]
+        no_leak: [ninety-three]
+      - mask: She is 93 years old and lives alone.
+        previous_turn: ""
+        labels: [AGE]
+        absent: ["93"]
+      - mask: He's a 94-year-old retired teacher.
+        previous_turn: ""
+        labels: [AGE]
+        absent: ["94"]
+      - mask: Patient is 97 y/o, walks with a cane.
+        previous_turn: ""
+        labels: [AGE]
+        absent: ["97"]
+      - mask: Age 102, on warfarin.
+        previous_turn: ""
+        labels: [AGE]
+        absent: ["102"]
+        present: [on warfarin]
+      - mask: She was aged 91 at the time.
+        previous_turn: ""
+        labels: [AGE]
+        absent: ["91"]
+      - mask: My dad turned ninety one last week.
+        previous_turn: ""
+        labels: [AGE]
+        present: [last week]
+        no_leak: [ninety one]
+      - mask: She is a hundred and two years old.
+        previous_turn: ""
+        labels: [AGE]
+        no_leak: [a hundred and two]
+      - mask: My grandmother is in her late nineties.
+        previous_turn: ""
+        labels: [AGE]
+        absent: [nineties]
+
+  - id: age-over-89-misheard
+    steps:
+      - mask: My mother is ninty three years old.
+        previous_turn: ""
+        labels: [AGE]
+        absent: [ninty three]
+      - mask: She is nighty five years old.
+        previous_turn: ""
+        labels: [AGE]
+        absent: [nighty five]
+
+  - id: age-89-and-under-and-other-numbers-kept
+    steps:
+      - mask: She is 45 years old.
+        previous_turn: ""
+        expect: She is 45 years old.
+      - mask: He is eighty-nine years old.
+        previous_turn: ""
+        expect: He is eighty-nine years old.
+      - mask: It was 95 years ago.
+        previous_turn: ""
+        expect: It was 95 years ago.
+      - mask: Room 93 is on the left.
+        previous_turn: ""
+        expect: Room 93 is on the left.
+      - mask: Take it for 90 days.
+        previous_turn: ""
+        expect: Take it for 90 days.
+
+  - id: age-over-89-said-again-and-spoken-back
+    steps:
+      - mask: My mother is ninety-three years old.
+        previous_turn: ""
+        labels: [AGE]
+      - for_tts: At [AGE_1] she should still have the flu shot.
+        engine: cloud-tts
+        route: {engine: local-piper, action: routed}
+        present: [ninety-three]
+
+  - id: employer-after-cue
+    steps:
+      - mask: I work at Quillon Freight as a forklift driver.
+        previous_turn: ""
+        labels: [EMPLOYER]
+        present: [I work at, as a forklift driver.]
+        no_leak: [Quillon Freight]
+      - mask: My employer is Hartwell & Pike Logistics.
+        previous_turn: ""
+        labels: [EMPLOYER]
+        absent: [Hartwell, Pike Logistics]
+      - mask: I've been employed by Ostrava Mills since March.
+        previous_turn: ""
+        labels: [EMPLOYER]
+        present: [since March.]
+        absent: [Ostrava Mills]
+      - mask: I drive for Bellweather Couriers on weekends.
+        previous_turn: ""
+        labels: [EMPLOYER]
+        present: [on weekends.]
+        absent: [Bellweather]
+
+  - id: employer-spoken-and-misheard
+    steps:
+      - mask: i work at quillon freight as a forklift driver
+        previous_turn: ""
+        labels: [EMPLOYER]
+        no_leak: [Quillon Freight]
+      - mask: I work at Kwillon Frate as a forklift driver.
+        previous_turn: ""
+        absent: [Kwillon, Frate]
+        present: [as a forklift driver.]
+
+  - id: employer-said-again-later
+    steps:
+      - mask: I work at Quillon Freight as a forklift driver.
+        previous_turn: ""
+        labels: [EMPLOYER]
+      - mask: Quillon gives me Fridays off.
+        previous_turn: ""
+        no_leak: [Quillon]
+        present: [gives me Fridays off.]
+
+  - id: employer-everyday-words-kept
+    steps:
+      - mask: I work at home on Mondays.
+        previous_turn: ""
+        expect: I work at home on Mondays.
+      - mask: I work with kids at the school.
+        previous_turn: ""
+        expect: I work with kids at the school.
+      - mask: I work for myself these days.
+        previous_turn: ""
+        expect: I work for myself these days.
+      - mask: I work at night, so mornings are hard.
+        previous_turn: ""
+        expect: I work at night, so mornings are hard.
+
+  - id: plate-after-cue
+    steps:
+      - mask: My car plate is KJ51 ZRW, I parked outside.
+        previous_turn: ""
+        labels: [PLATE]
+        present: [My car plate is, ", I parked outside."]
+        no_leak: [KJ51 ZRW]
+      - mask: My registration number is 7ABC123.
+        previous_turn: ""
+        labels: [PLATE]
+        absent: [7ABC123]
+      - mask: "My plate's 8-XYZ-42 if you need it."
+        previous_turn: ""
+        labels: [PLATE]
+        present: [if you need it.]
+        absent: [XYZ]
+      - mask: "The tag number is JRT 4471."
+        previous_turn: ""
+        labels: [PLATE]
+        absent: [JRT, "4471"]
+
+  - id: plate-spoken-and-misheard
+    steps:
+      - mask: The licence plate is K J five one, Z R W.
+        previous_turn: ""
+        labels: [PLATE]
+        absent: [K J five one, Z R W]
+      - mask: plate is kj51 zrw
+        previous_turn: ""
+        labels: [PLATE]
+        absent: [kj51, zrw]
+      - mask: My number plait is KJ51 ZRW.
+        previous_turn: ""
+        labels: [PLATE]
+        absent: [KJ51]
+      - mask: The rego is seven A B C one two three.
+        previous_turn: ""
+        labels: [PLATE]
+        absent: [A B C one two three]
+
+  - id: plate-everyday-words-kept
+    steps:
+      - mask: The plates are dirty.
+        previous_turn: ""
+        expect: The plates are dirty.
+      - mask: Bring a plate number 3.
+        previous_turn: ""
+        expect: Bring a plate number 3.
+      - mask: Registration is at 9 am.
+        previous_turn: ""
+        expect: Registration is at 9 am.
+      - mask: My registration is complete.
+        previous_turn: ""
+        expect: My registration is complete.
+
+  - id: azure-extra-kinds-now-hidden
+    steps:
+      # The three sentences from tools/azure-live/extra-types.json in phizero-dotnet that PHIZero left as they were.
+      - mask: My mother is ninety-three years old.
+        previous_turn: ""
+        no_leak: [ninety-three]
+      - mask: I work at Quillon Freight as a forklift driver.
+        previous_turn: ""
+        no_leak: [Quillon Freight]
+      - mask: My car plate is KJ51 ZRW, I parked outside.
+        previous_turn: ""
+        no_leak: [KJ51 ZRW]

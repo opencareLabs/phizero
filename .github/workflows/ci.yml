@@ -13,6 +13,13 @@ jobs:
     timeout-minutes: 20
     env:
       PHIZERO_TEST_SPACY_MODEL: en_core_web_md  # the smaller spaCy model; CPU only, fake data only
+      PHIZERO_TEST_REDIS: localhost:6379  # tests/test_vault_store.py: RedisVaultStore against the Valkey service below
+    services:
+      valkey:  # Redis-compatible, BSD-3-Clause; test data only
+        image: valkey/valkey:8-alpine@sha256:bed06242130285d540e3ab29a3a4128b72a05aeef0753d89320d5c1bd9a3998f
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "valkey-cli ping" --health-interval 5s --health-timeout 3s --health-retries 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

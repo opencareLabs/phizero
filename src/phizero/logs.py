@@ -86,12 +86,26 @@ def _scrub_value(guard: PHIGuard, v: Any) -> Any:
     return v
 
 
-class PHIScrubSpanProcessor:
-    """Wraps another SpanProcessor (e.g. BatchSpanProcessor). Spans reach it scrubbed."""
+DEFAULT_EVENT_NAMES = frozenset({"exception", "phizero.event"})
+REDACTED_EVENT_NAME = "phizero.event"
 
-    def __init__(self, next_processor, guard: PHIGuard):
+
+class PHIScrubSpanProcessor:
+    """Wraps another SpanProcessor (e.g. BatchSpanProcessor). Spans reach it scrubbed.
+
+    Span event NAMES: a name on the allow list (DEFAULT_EVENT_NAMES plus ``event_names``) is kept.
+    Any other name is free text that may hold PHI, so it is not exported: with
+    ``unknown_events="rename"`` (the default) the event is kept as ``phizero.event`` with its time and
+    scrubbed attributes; with ``"drop"`` the event is left out. Same rule as phizero-dotnet's
+    PHIScrubProcessor."""
+
+    def __init__(self, next_processor, guard: PHIGuard, event_names=None, unknown_events: str = "rename"):
+        if unknown_events not in ("rename", "drop"):
+            raise ValueError("unknown_events must be 'rename' or 'drop'")
         self.next = next_processor
         self.guard = guard
+        self.event_names = DEFAULT_EVENT_NAMES | set(event_names or ())
+        self.unknown_events = unknown_events
 
     def on_start(self, span, parent_context=None) -> None:
         self.next.on_start(span, parent_context=parent_context)
@@ -106,8 +120,16 @@ class PHIScrubSpanProcessor:
 
         g = self.guard
         attrs = {k: _scrub_value(g, v) for k, v in (span.attributes or {}).items()}
-        events = [Event(g.scrub(e.name), {k: _scrub_value(g, v) for k, v in (e.attributes or {}).items()}, e.timestamp)
-                  for e in span.events]
+        events = []
+        for e in span.events:
+            if e.name not in self.event_names:
+                if self.unknown_events == "drop":
+                    g.ledger.add("trace", "blocked", reason="span event name not on the allow list")
+                    continue
+                name = REDACTED_EVENT_NAME
+            else:
+                name = e.name
+            events.append(Event(name, {k: _scrub_value(g, v) for k, v in (e.attributes or {}).items()}, e.timestamp))
         status = span.status
         if status.description:
             status = Status(status.status_code, g.scrub(status.description))
