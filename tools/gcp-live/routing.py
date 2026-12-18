@@ -11,7 +11,9 @@ from phizero.leakscan import Secret, scan_text_detail
 out, vault = sys.argv[1], sys.argv[2]
 rows = json.load(open(f"{vault}/secrets.json"))
 secrets = [Secret(r["value"], r["label"]) for r in rows]
-guard = PHIGuard(load_policy("/tool/policy.yaml"))
+pol = load_policy("/tool/policy.yaml")
+guard = PHIGuard(pol)
+local = pol.local_tts
 
 
 def sentences(path):
@@ -19,7 +21,7 @@ def sentences(path):
 
 
 res = {}
-for engine, path in (("google-tts", f"{out}/google-tts-sent.jsonl"), ("local-piper", f"{vault}/local-tts-text.jsonl")):
+for engine, path in (("google-tts", f"{out}/google-tts-sent.jsonl"), (local, f"{vault}/local-tts-text.jsonl")):
     s = sentences(path)
     held = []
     for t in s:

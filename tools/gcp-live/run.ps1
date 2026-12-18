@@ -1,19 +1,22 @@
 # Real Google Cloud test for PHIZero (Python). Fake patients only.
 # Needs: Docker, `gcloud auth application-default login` done, Speech-to-Text and Text-to-Speech APIs on,
-# the demo models in demo\models (run demo\run.ps1 once), and the image:
-#   docker build -t phizero-gcp:0.5 -f tools/gcp-live/Dockerfile .
-# Usage: powershell -File tools\gcp-live\run.ps1 -Work <folder> [-Runs gcp-guarded-1,gcp-off] [-Patients 3] [-Models <dir>]
+# the demo models in demo\models (run demo\run.ps1 once), the Kokoro files (docs/local-tts.md) and the image:
+#   docker build -t phizero-gcp:0.6 -f tools/gcp-live/Dockerfile .
+# Usage: powershell -File tools\gcp-live\run.ps1 -Work <folder> -Kokoro <dir> [-Runs gcp-guarded-1,gcp-off] [-Patients 3] [-Models <dir>]
 # A run name containing "off" runs with PHIZero off (1 patient, as in the demo).
-param([Parameter(Mandatory)][string]$Work, [string[]]$Runs = @('gcp-guarded-1', 'gcp-guarded-2', 'gcp-guarded-3', 'gcp-off'),
+param([Parameter(Mandatory)][string]$Work, [Parameter(Mandatory)][string]$Kokoro,
+      [string[]]$Runs = @('gcp-guarded-1', 'gcp-guarded-2', 'gcp-guarded-3', 'gcp-guarded-4', 'gcp-off'),
       [int]$Patients = 3, [string]$Models = '',
       [string]$Adc = "$env:APPDATA\gcloud\application_default_credentials.json")
 $ErrorActionPreference = 'Continue'
-$img = 'phizero-gcp:0.5'
+$img = 'phizero-gcp:0.6'
 $llamaImg = 'ghcr.io/ggml-org/llama.cpp:server'
 $gguf = 'qwen3-4b-instruct-2507-q4_k_m.gguf'
 $net = 'phz-gcp'
 if (-not $Models) { $Models = Join-Path (Split-Path (Split-Path $PSScriptRoot)) 'demo\models' }
 $Models = (Resolve-Path $Models).Path
+$Kokoro = (Resolve-Path $Kokoro).Path
+$commit = (git -C (Split-Path (Split-Path $PSScriptRoot)) rev-parse --short HEAD 2>$null)
 if (-not (Test-Path $Adc)) { throw "no Application Default Credentials; run: gcloud auth application-default login" }
 New-Item -ItemType Directory -Force $Work | Out-Null
 
@@ -31,8 +34,8 @@ try {
     $on = if ($run -match 'off') { 'off' } else { 'on' }
     $p = if ($on -eq 'off') { 1 } else { $Patients }
     # the ADC file is mounted read-only into this one container; nothing prints or copies it
-    docker run --rm --name phz-gcp-harness --network $net -e RUN=$run -e PHIZERO=$on -e PATIENTS=$p `
-      -e GOOGLE_APPLICATION_CREDENTIALS=/gcp/adc.json -v "${Adc}:/gcp/adc.json:ro" `
+    docker run --rm --name phz-gcp-harness --network $net -e RUN=$run -e PHIZERO=$on -e PATIENTS=$p -e PHIZERO_COMMIT=$commit `
+      -e GOOGLE_APPLICATION_CREDENTIALS=/gcp/adc.json -v "${Adc}:/gcp/adc.json:ro" -v "${Kokoro}:/kokoro:ro" `
       -v "$d\out:/out" -v "$d\vault:/vault" -v "${Work}:/work" -v "${Models}:/models:ro" -v "${PSScriptRoot}:/tool:ro" `
       $img sh -c "python wait_llama.py && python run.py" 2>&1 | Tee-Object "$d\out\harness-stdout.log"
     docker logs phz-gcp-llama > "$d\out\llama-stdout.log" 2>&1

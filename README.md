@@ -50,29 +50,28 @@ same `spec/` from this repository at a pinned commit and passes the same cases.
 
 ## Proof card
 
-<img src="docs/assets/proof-card.png" alt="Patient values that got through to Google, stop by stop: with PHIZero 0 of 18 at the AI model, speech request, logs, traces and voice in 4 runs; with PHIZero off 5, 0, 5, 5 and 1 of 6." width="760">
+<img src="docs/assets/proof-card.png" alt="Patient values that got through to Google on v0.6, stop by stop: with PHIZero v0.6 0 of 18 at the AI model, speech request, logs, traces and voice in 4 runs; with PHIZero off 4, 0, 4, 4 and 1 of 6." width="760">
 
-| Run (Google Speech-to-Text V1 and Text-to-Speech) | Patients, turns | Turns right | Patient values that got out |
+| Run on v0.6 (Google Speech-to-Text V1 and Text-to-Speech, Kokoro voice) | Patients, turns | Turns right | Patient values that got out |
 |---|---|---|---|
 | Guarded runs 1 to 4 | 3 patients, 39 turns each | 39 of 39 each | **0 of 18** each |
-| PHIZero off (control) | 1 patient, 13 turns | 13 of 13 | 5 of 6 |
+| PHIZero off (control) | 1 patient, 13 turns | 13 of 13 | 4 of 6 |
 
-Real Google Cloud Speech-to-Text V1 and Text-to-Speech (free tier), fake patients only, a local model.
+Real Google Cloud Speech-to-Text V1 and Text-to-Speech (free tier), fake patients only, a local model, 18 Dec 2026.
+Google's transcript held 14 of the 18 values in each run; the other 4 were misheard, so this run does not test them.
 Full report, the 18 values one by one and amounts sent: [docs/proof/google-cloud.md](docs/proof/google-cloud.md).
-Raw evidence: [docs/proof/evidence-gcp/](docs/proof/evidence-gcp/).
+Raw evidence: [docs/proof/evidence-gcp-v06/](docs/proof/evidence-gcp-v06/).
 
-<img src="docs/assets/voice-route.png" alt="Where spoken sentences went in guarded run 4: Google voice 50 clean and 0 with PHI; local voice 3 clean and 12 with PHI." width="760">
+<img src="docs/assets/voice-route.png" alt="Where spoken sentences went in v0.6 guarded run 4: Google voice 52 clean and 0 with PHI; local Kokoro voice 0 clean and 16 with PHI." width="760">
 
-| Guarded run 4 | Google voice | Local Piper voice |
+| Guarded run 4 (v0.6) | Google voice | Local Kokoro voice |
 |---|---|---|
-| Sentences | 50 | 15 |
-| With PHI | **0** | 12 (DOB, MEMBER_ID, MRN, NAME) |
+| Sentences | 52 | 16 |
+| With PHI | **0** | 16 (NAME) |
 
-This Google run used Piper as the local voice, before v0.6 made Kokoro the default.
+<img src="docs/assets/tricks.png" alt="Trick tests in Python by kind: before v0.5, 3 spelled, 1 reversed and 4 stream tests leaked; on v0.6, 0 of 12." width="760">
 
-<img src="docs/assets/tricks.png" alt="Trick tests in Python by kind: before v0.5, 3 spelled, 1 reversed and 4 stream tests leaked; in v0.5, 0 of 12." width="760">
-
-| Kind | Test | Before v0.5 | v0.5 |
+| Kind | Test | Before v0.5 | v0.6 |
 |---|---|---|---|
 | Spelled | Letters with dashes | **leak** | pass |
 | Spelled | Letters, spaces or dots | **leak** | pass |
@@ -86,6 +85,23 @@ This Google run used Piper as the local voice, before v0.6 made Kokoro the defau
 | Stream | Token in stream pieces | **no stream API** | pass |
 | Stream | One letter a sentence | **no stream API** | pass |
 | Stream | Number over sentences | **no stream API** | pass |
+
+The v0.6 column is a run of `pytest tests/test_spec.py -k "trick or stream"` on v0.6 `main` (18 Dec 2026):
+[docs/proof/evidence-v06/tricks.json](docs/proof/evidence-v06/tricks.json).
+
+<img src="docs/assets/shared-vault.png" alt="One shared vault for app copies A and B, run on v0.6: masks, seals and unmasks across copies; 40 of 40 tokens matched on 2 copies." width="760">
+
+| Shared vault, v0.6 run on Valkey 8 | Before v0.6 | v0.6 (`RedisVaultStore`) |
+|---|---|---|
+| Where tokens live | in each app copy | one shared store, any Redis-compatible server |
+| Copy B puts back copy A's values | no | yes: 5 of 5 values from a fake call |
+| Same tokens when both copies ask at once | no | 40 of 40 |
+| Fake values or session ids on the server | in memory | 0 (sealed with AES-256-GCM; keys are HMAC-SHA-256 hashes) |
+| Keys with a time to live / left after the call ends | none / process exit | 6 of 6 / 0 |
+| A wrong key or a moved sealed value opens anything | n/a | no (0 entries, 0 opened) |
+
+From [`tools/vault_proof.py`](tools/vault_proof.py) on v0.6 `main`, two connections to one Valkey 8.1 server:
+[docs/proof/evidence-v06/shared-vault-python.json](docs/proof/evidence-v06/shared-vault-python.json).
 
 <img src="docs/assets/phone-test.png" alt="Phone-style Pipecat test, stop by stop: with PHIZero 0 of 18 details at the AI model, cloud voice, logs and traces; with PHIZero off 4, 0, 4 and 6 of 6." width="760">
 
@@ -103,12 +119,14 @@ stand-in that records what it gets. Not a real phone line. Report:
 [docs/proof/pipecat-phone-ollama.md](docs/proof/pipecat-phone-ollama.md), raw evidence:
 [docs/proof/evidence-v06/pipecat-phone/](docs/proof/evidence-v06/pipecat-phone/).
 
-The images are drawn from those files and [docs/proof/evidence-v05/tricks.json](docs/proof/evidence-v05/tricks.json)
+The images are drawn from [docs/proof/evidence-gcp-v06/](docs/proof/evidence-gcp-v06/) and
+[docs/proof/evidence-v06/](docs/proof/evidence-v06/)
 by [`tools/proof_card.py`](tools/proof_card.py) (drawing in [`tools/proof_cards.py`](tools/proof_cards.py)); no number in
 them is typed by hand. The local demo runs are in [Proof from the demo runs](#proof-from-the-demo-runs).
 
-**PHIZero and the Azure de-identification service alone**, re-run on v0.6 (18 Dec 2026, same fake calls and every
-shared spec case, scored the same way): spec cases where a value got through, Azure alone 23 of 68, PHIZero 0 of 69.
+**PHIZero and the Azure de-identification service alone**, run on v0.6 (18 Dec 2026, the same fake calls with the
+Kokoro voice, and every shared spec case, scored the same way): fake values that reached the AI model in the call,
+Azure alone 9 of 18, PHIZero 0 of 18; spec cases where a value got through, Azure alone 23 of 68, PHIZero 0 of 69.
 Other kinds of detail (doctor, age over 89, employer, plate, IP address ...): Azure alone hid 9 of 10, PHIZero 10 of
 10 (7 of 10 before v0.6). Azure still tags things PHIZero leaves, such as a job title ("forklift driver"). Details,
 the call numbers and where Azure is better: the
@@ -160,6 +178,9 @@ found (0 of N). The STT engine itself hears real words, so it must be local or
 a vendor under a signed BAA/DPA; the policy check fails any other STT engine.
 
 ## Proof from the demo runs
+
+These are the local demo runs of earlier versions (v0.1 to v0.3); they were not run again on v0.6. The v0.6 proof is
+in the [Proof card](#proof-card) and the tests table below.
 
 All numbers below come from the reports in this repo. Every run used fake
 patients only, on one PC, in Docker on an `--internal` network with no route
