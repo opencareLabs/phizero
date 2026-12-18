@@ -3,7 +3,7 @@
 Leak columns (what left this process): model_requests, google_tts_text, google_stt_request_fields
 (every STT request field except the audio), log, traces.
 Context columns (stay on this PC, not leaks): stt_heard (Google's transcript, before PHIZero) and
-local_tts_text (sentences the router sent to the local Piper voice).
+local_tts_text (sentences the router sent to the local Kokoro voice).
 Writes <vault>/values.json (has the fake values) and <out>/values-counts.json (labels and counts only)."""
 import glob
 import json

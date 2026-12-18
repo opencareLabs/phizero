@@ -1,0 +1,20 @@
+{
+    "read_utc":  "2026-12-18T16:28:00Z",
+    "from_utc":  "2026-12-18T00:00:00Z",
+    "request_count":  {
+                          "speech.googleapis.com":  [
+                                                        {
+                                                            "method":  "google.cloud.speech.v1.Speech.Recognize",
+                                                            "code":  "200",
+                                                            "requests":  208
+                                                        }
+                                                    ],
+                          "texttospeech.googleapis.com":  [
+                                                              {
+                                                                  "method":  "google.cloud.texttospeech.v1.TextToSpeech.SynthesizeSpeech",
+                                                                  "code":  "200",
+                                                                  "requests":  274
+                                                              }
+                                                          ]
+                      }
+}

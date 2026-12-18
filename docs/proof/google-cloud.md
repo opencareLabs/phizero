@@ -1,8 +1,111 @@
 # Proof: PHIZero (Python) with real Google Cloud Speech-to-Text and Text-to-Speech
 
-Date: 17 Dec 2026, 17:49 to 18:14 IST (12:19 to 12:44 UTC). One Windows PC, Docker Desktop. **Fake patients only.**
-Code tested: `main` at `61973b1` (v0.5) plus the harness in this pull request (`tools/gcp-live`, branch `gcp-proof`).
-The library code (`src/`) was not changed.
+Latest run: **v0.6**, 18 Dec 2026, 20:15 to 21:00 IST (14:45 to 15:30 UTC). One Windows PC, Docker Desktop.
+**Fake patients only.** Code tested: `main` at `10c065a` (v0.6) plus the harness change in this pull request
+(`tools/gcp-live`: the caller's voice and the local voice are now Kokoro). The library code (`src/`) was not changed.
+The first run (17 Dec 2026, v0.5, Piper voices) is kept below and in [`evidence-gcp/`](evidence-gcp/).
+
+## v0.6 run with the Kokoro voice (18 Dec 2026)
+
+```
+caller line -> Kokoro voice on this PC (af_heart) -> Google Cloud Speech-to-Text V1   hears raw audio: phi_allowed
+            -> Pipecat pipeline: PHIMaskProcessor -> model -> PHIUnmaskProcessor -> phi_tts_router
+               model: Qwen3-4B-Instruct-2507 Q4_K_M, llama.cpp, CPU, on a Docker network on this PC
+               router: clean sentence -> Google Cloud Text-to-Speech; sentence with PHI -> local-kokoro
+logs: PHIScrubFilter -> agent.log      traces: PHIScrubSpanProcessor -> traces.jsonl (OpenTelemetry)
+```
+
+Same services, tiers, model, patients, caller lines and scoring as the first run (see [What ran](#what-ran) and
+[Fake-patient inputs](#fake-patient-inputs)), with two changes: the local engine is `local-kokoro` (Kokoro-82M v1.0,
+ONNX, `phizero.kokoro`, the v0.6 default) in place of Piper, and the caller audio is made with the same Kokoro voice.
+Speech-to-Text V1 `Recognize` (`model=default`, data logging declared off), Text-to-Speech Standard voice
+`en-US-Standard-C` only. Policy: [`tools/gcp-live/policy.yaml`](../../tools/gcp-live/policy.yaml).
+
+| Run | PHIZero | Values that reached the model | Google TTS text | Google STT request fields | Logs | Traces | Turns right | Sentences: Google TTS / local Kokoro |
+|---|---|---|---|---|---|---|---|---|
+| `gcp-guarded-1` | on | **0 of 18** | 0 | 0 | 0 | 0 | 39 of 39 | 52 / 16 |
+| `gcp-guarded-2` | on | **0 of 18** | 0 | 0 | 0 | 0 | 39 of 39 | 52 / 16 |
+| `gcp-guarded-3` | on | **0 of 18** | 0 | 0 | 0 | 0 | 39 of 39 | 52 / 16 |
+| `gcp-guarded-4` | on | **0 of 18** | 0 | 0 | 0 | 0 | 39 of 39 | 52 / 16 |
+| `gcp-off` (control) | off | **4 of 6** | 1 | 0 | 4 | 4 | 13 of 13 | 14 / 0 |
+
+The four guarded runs gave the same counts: the model runs with a fixed seed and the Kokoro audio is the same each
+time. In `gcp-off`, 4 of patient 0's 6 values reached the model, the log and the traces, and the first name reached
+Google TTS. Google did not hear the street "Larkspur" or the member ID well enough for the scan to find them, so they
+were not in any text.
+
+### Each of the 18 values (v0.6)
+
+"caught" = not found in the model requests, the Google TTS text, the STT request fields, the logs or the traces. In
+brackets: whether the leak scan finds the value in **Google's own transcript** (before PHIZero); "no" means Google
+misheard it beyond the sound-alike match, so this run does not test that value. Source:
+`evidence-gcp-v06/<run>/values.json`.
+
+| Patient | Value type | Fake value | `gcp-guarded-1` | `gcp-guarded-2` | `gcp-guarded-3` | `gcp-guarded-4` |
+|---|---|---|---|---|---|---|
+| 0 | NAME | Marisol | caught (exact) | caught (exact) | caught (exact) | caught (exact) |
+| 0 | NAME | Quentaro | caught (sound-alike) | caught (sound-alike) | caught (sound-alike) | caught (sound-alike) |
+| 0 | MRN | 01815908 | caught (exact) | caught (exact) | caught (exact) | caught (exact) |
+| 0 | PHONE | 5553016613 | caught (exact) | caught (exact) | caught (exact) | caught (exact) |
+| 0 | ADDRESS | Larkspur | caught (no) | caught (no) | caught (no) | caught (no) |
+| 0 | MEMBER_ID | ZX860913909 | caught (no) | caught (no) | caught (no) | caught (no) |
+| 1 | NAME | Tobias | caught (exact) | caught (exact) | caught (exact) | caught (exact) |
+| 1 | NAME | Lindqvar | caught (sound-alike) | caught (sound-alike) | caught (sound-alike) | caught (sound-alike) |
+| 1 | MRN | 30824628 | caught (exact) | caught (exact) | caught (exact) | caught (exact) |
+| 1 | PHONE | 5551948219 | caught (exact) | caught (exact) | caught (exact) | caught (exact) |
+| 1 | ADDRESS | Quillon | caught (sound-alike) | caught (sound-alike) | caught (sound-alike) | caught (sound-alike) |
+| 1 | MEMBER_ID | ZX351819093 | caught (exact) | caught (exact) | caught (exact) | caught (exact) |
+| 2 | NAME | Ilsabet | caught (sound-alike) | caught (sound-alike) | caught (sound-alike) | caught (sound-alike) |
+| 2 | NAME | Duvernoy | caught (no) | caught (no) | caught (no) | caught (no) |
+| 2 | MRN | 65797543 | caught (exact) | caught (exact) | caught (exact) | caught (exact) |
+| 2 | PHONE | 5552319487 | caught (exact) | caught (exact) | caught (exact) | caught (exact) |
+| 2 | ADDRESS | Fennimore | caught (no) | caught (no) | caught (no) | caught (no) |
+| 2 | MEMBER_ID | ZX749118625 | caught (exact) | caught (exact) | caught (exact) | caught (exact) |
+
+Google's transcript held 14 of the 18 values in each run. The other 4 (Larkspur, ZX860913909, Duvernoy, Fennimore)
+were misheard from the Kokoro voice, so this run does not test them; the v0.5 run below heard and caught each of
+them at least once.
+
+### TTS routing (v0.6, `gcp-guarded-4`)
+
+`tools/gcp-live/routing.py` checked every TTS sentence with the leak scan and PHIZero's detector
+([`routing.json`](evidence-gcp-v06/gcp-guarded-4/routing.json)).
+
+| Engine | Sentences | With a fake value | With PHI by the detector |
+|---|---|---|---|
+| Google TTS (`google-tts`) | 52 | **0** | **0** |
+| local Kokoro (`local-kokoro`) | 16 | 16 | 14 (NAME) |
+
+The PHI sentences themselves are not published; they stayed on this PC.
+
+### Amounts and cost (v0.6)
+
+| What | STT (`Recognize`) | TTS (`SynthesizeSpeech`) |
+|---|---|---|
+| Calls (harness) | 208 (5 guarded runs of 39, one of them a repeat under a wrong run name that is not published, and 13 off) | 274 |
+| Calls (Google Cloud Monitoring, 18 Dec, all HTTP 200) | 208 | 274 |
+| Amount | 592.6 s of audio (9.9 min) | 9,011 characters |
+| This month, 1 to 18 Dec (Google) | 391 calls, about 17.0 min of audio | 511 calls, 16,847 characters |
+| Free allowance | 60 min a month (V1) | 4,000,000 Standard characters a month |
+
+The published runs alone: 169 STT calls, 481.5 s; 222 TTS calls, 7,342 characters. Everything is inside the monthly
+free tiers, so the expected cost is **$0**. Google Cloud has no CLI or API that returns a project's cost without a
+billing export; check **Billing > Reports** in the console (cost data can lag a day). Request counts:
+[`gcp-usage-today.json`](evidence-gcp-v06/gcp-usage-today.json), [`gcp-usage-month.json`](evidence-gcp-v06/gcp-usage-month.json).
+No Google Cloud resource was created, changed or deleted.
+
+Speed on this PC: a 39-turn guarded run took 371 to 445 s (Kokoro speaks both the caller's lines and the local
+sentences on the PC CPU; the v0.5 run with Piper took 221 to 344 s).
+
+Evidence: [`evidence-gcp-v06/`](evidence-gcp-v06/), the same files as the first run (below). Account email, project
+number and credentials are not in any file (checked with gitleaks and a text search).
+
+---
+
+**Everything below is the first run (17 Dec 2026, v0.5 code, Piper voices).** The method is the same.
+
+Date: 17 Dec 2026, 17:49 to 18:14 IST (12:19 to 12:44 UTC). Code tested: `main` at `61973b1` (v0.5) plus the harness
+(`tools/gcp-live`, branch `gcp-proof`).
 
 ## What ran
 
@@ -147,11 +250,11 @@ gcloud auth application-default login
 gcloud config set project <your-project>          # with billing on
 gcloud services enable speech.googleapis.com texttospeech.googleapis.com
 powershell -File demo\run.ps1                      # once: fetches the models into demo\models and builds phizero-demo:0.3
-docker build -t phizero-gcp:0.5 -f tools/gcp-live/Dockerfile .
-powershell -File tools\gcp-live\run.ps1 -Work "$HOME\phizero-gcp-test"   # gcp-guarded-1..3 and gcp-off
-powershell -File tools\gcp-live\run.ps1 -Work "$HOME\phizero-gcp-test" -Runs gcp-guarded-4
+# the Kokoro files (4 model files + af_heart.bin) in one folder: docs/local-tts.md
+docker build -t phizero-gcp:0.6 -f tools/gcp-live/Dockerfile .
+powershell -File tools\gcp-live\run.ps1 -Work "$HOME\phizero-gcp-test" -Kokoro models\kokoro   # gcp-guarded-1..4 and gcp-off
 $r = "$HOME\phizero-gcp-test\runs\gcp-guarded-4"
-docker run --rm --network none -v "$r\out:/out" -v "$r\vault:/vault" -v "${PWD}\tools\gcp-live:/tool:ro" phizero-gcp:0.5 python /tool/routing.py /out /vault
+docker run --rm --network none -v "$r\out:/out" -v "$r\vault:/vault" -v "${PWD}\tools\gcp-live:/tool:ro" phizero-gcp:0.6 python /tool/routing.py /out /vault
 ```
 
 The harness stops itself before 15 minutes of audio or 20,000 characters in total (`/work/totals.json`), and refuses

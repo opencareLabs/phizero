@@ -1,10 +1,10 @@
 """Make the README proof images from the evidence files in this repository. No number in an image is typed by hand.
 
-Reads docs/proof/evidence-gcp/*/summary.json and gcp-guarded-4/routing.json (Google Cloud and voice route),
-docs/proof/evidence-v06/pipecat-phone/*/summary.json (phone test),
-docs/proof/evidence-v05/tricks.json and spec/cases/tricks.yaml (trick tests). Writes
-docs/assets/{proof-card,voice-route,phone-test,tricks}.png. Drawing is in tools/proof_cards.py (needs Pillow and Edge or
-Chrome). Run from the repository root:
+Reads docs/proof/evidence-gcp-v06/*/summary.json and gcp-guarded-4/routing.json (Google Cloud and voice route, v0.6),
+docs/proof/evidence-v06/pipecat-phone/*/summary.json (phone test), docs/proof/evidence-v06/tricks.json and
+spec/cases/tricks.yaml (trick tests), docs/proof/evidence-v06/shared-vault-python.json (shared vault). Writes
+docs/assets/{proof-card,voice-route,phone-test,tricks,shared-vault}.png. Drawing is in tools/proof_cards.py (needs
+Pillow and Edge or Chrome). Run from the repository root:
 
     python tools/proof_card.py
 """
@@ -17,7 +17,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from proof_cards import card, render  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-GCP = ROOT / "docs" / "proof" / "evidence-gcp"
+GCP = ROOT / "docs" / "proof" / "evidence-gcp-v06"
+V06 = ROOT / "docs" / "proof" / "evidence-v06"
 OUT = ROOT / "docs" / "assets"
 GUARDED = [f"gcp-guarded-{n}" for n in range(1, 5)]
 
@@ -32,23 +33,24 @@ def google():
     of = {s["values_checked"] for s in on}
     assert len(of) == 1
     of = of.pop()
+    assert all(s.get("local_tts") == "local-kokoro" for s in on + [off]), "not a Kokoro (v0.6) run"
     sinks = [("bot", "AI model", "model_requests"), ("mic", "Speech request", "google_stt_request_fields"),
              ("scroll-text", "Logs", "log"), ("activity", "Traces", "traces"), ("volume-2", "Voice", "google_tts_text")]
     worst = [max(s["values_found"][k] for s in on) for _, _, k in sinks]
     offn = [off["values_found"][k] for _, _, k in sinks]
-    return card(f"Patient values that got through to Google (of {of})", [(i, t) for i, t, _ in sinks],
-                [(f"PHIZero<br>{len(on)} runs", True, [("ok", n) for n in worst]),
+    return card(f"Patient values that got through to Google (of {of}, {len(on)} runs)", [(i, t) for i, t, _ in sinks],
+                [("PHIZero<br>v0.6", True, [("ok", n) for n in worst]),
                  (f"Off<br>(of {off['values_checked']})", False, [("bad" if n else "zero", n) for n in offn])],
                 label_w=150)
 
 
 def voice_route():
     r = load(GCP / "gcp-guarded-4" / "routing.json")
-    g, p = r["google-tts"], r["local-piper"]
-    return card("Where spoken sentences went",
-                [("cloud", "Google voice"), ("laptop", "Local voice")],
-                [("Clean", True, [("plain", g["sentences"] - g["with_either"]), ("plain", p["sentences"] - p["with_either"])]),
-                 ("Has PHI", False, [("bad" if g["with_either"] else "ok", g["with_either"]), ("local", p["with_either"])])],
+    g, k = r["google-tts"], r["local-kokoro"]
+    return card("Where spoken sentences went (v0.6)",
+                [("cloud", "Google voice"), ("laptop", "Local Kokoro")],
+                [("Clean", True, [("plain", g["sentences"] - g["with_either"]), ("plain", k["sentences"] - k["with_either"])]),
+                 ("Has PHI", False, [("bad" if g["with_either"] else "ok", g["with_either"]), ("local", k["with_either"])])],
                 label_w=220)
 
 
@@ -63,7 +65,7 @@ FAIL = {"leak", "no stream API"}
 
 
 def tricks(side, spec_path=None):
-    ev = load(ROOT / "docs/proof/evidence-v05/tricks.json")["cases"]
+    ev = load(V06 / "tricks.json")["cases"]
     if spec_path:
         ids = re.findall(r"^  - id: (\S+)", Path(spec_path).read_text(encoding="utf-8"), re.M)
         assert [c["id"] for c in ev] == ids, "tricks.json and spec/cases/tricks.yaml list different cases"
@@ -72,10 +74,25 @@ def tricks(side, spec_path=None):
     def lane(bad):
         return [sum(bad(c) for c in ev if TRICK_KIND[c["id"]] == k) for _, k in KINDS]
     before = lane(lambda c: c[f"{side}_before"] in FAIL)
-    now = lane(lambda c: c["after"] != "pass")
+    now = lane(lambda c: c[f"{side}_v06"] != "pass")
     return card(f"Trick tests that leaked, by kind ({len(ev)} tests)", KINDS,
-                [("v0.5", True, [("ok" if n == 0 else "bad", n) for n in now]),
+                [("v0.6", True, [("ok" if n == 0 else "bad", n) for n in now]),
                  ("Before<br>v0.5", False, [("bad" if n else "zero", n) for n in before])])
+
+
+def shared_vault(name, since):
+    """tools/vault_proof.py (or the .NET tools/vault-proof): two copies, one Redis-compatible server."""
+    v = load(V06 / name)
+    c, s = v["call"], v["server_content"]
+    masks, sealed = c["values_in_masked_text"] == 0, s["plain_values_found"] == 0 and s["leak_scan_found"] == 0
+    unmasks = c["values_put_back_by_b"] == c["values"]
+    n = v["concurrent"]
+    return card("One shared vault, many app copies",
+                [("server", "App copy A"), ("database", "Store"), ("server", "App copy B")],
+                [("v0.6", True, [("ok" if masks else "bad", "masks"), ("ok" if sealed else "bad", "sealed"),
+                                 ("ok" if unmasks else "bad", "unmasks")]),
+                 (f"Before<br>{since}", False, [("plain", "masks"), ("zero", "none"), ("bad", "can't")])],
+                label_w=140, big=(f"{n['tokens_matched']}/{n['values']}", f"tokens matched on {v['copies']} copies"))
 
 
 def phone():
@@ -85,7 +102,7 @@ def phone():
     sinks = [("bot", "AI model", "phi_to_llm"), ("volume-2", "Cloud voice", "phi_to_cloud_tts"),
              ("scroll-text", "Logs", "phi_to_logs"), ("activity", "Traces", "phi_to_traces")]
     return card(f"Phone test: details that got through (of {on['phi_values']})", [(i, t) for i, t, _ in sinks],
-                [("PHIZero", True, [("ok" if on[k] == 0 else "bad", on[k]) for _, _, k in sinks]),
+                [("PHIZero<br>v0.6", True, [("ok" if on[k] == 0 else "bad", on[k]) for _, _, k in sinks]),
                  (f"Off<br>(of {off['phi_values']})", False, [("bad" if off[k] else "zero", off[k]) for _, _, k in sinks])],
                 label_w=150)
 
@@ -96,6 +113,7 @@ def main():
     render(voice_route(), OUT / "voice-route.png")
     render(phone(), OUT / "phone-test.png")
     render(tricks("python", ROOT / "spec/cases/tricks.yaml"), OUT / "tricks.png")
+    render(shared_vault("shared-vault-python.json", "v0.6"), OUT / "shared-vault.png")
 
 
 if __name__ == "__main__":

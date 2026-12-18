@@ -20,12 +20,12 @@ engines:
     kind: tts
     endpoint: https://texttospeech.googleapis.com
     vendor: google_tts
-  - name: local-piper        # Piper on this PC: speaks the sentences that carry PHI
+  - name: local-kokoro       # Kokoro-82M on this PC (the v0.6 default): speaks the sentences that carry PHI
     kind: tts
     phi_allowed: true
     endpoint: inproc
 tts_on_phi: route_local
-local_tts: local-piper
+local_tts: local-kokoro
 transit:
   min_tls: "1.2"
 transcripts:
