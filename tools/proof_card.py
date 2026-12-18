@@ -1,8 +1,9 @@
 """Make the README proof images from the evidence files in this repository. No number in an image is typed by hand.
 
 Reads docs/proof/evidence-gcp/*/summary.json and gcp-guarded-4/routing.json (Google Cloud and voice route),
+docs/proof/evidence-v06/pipecat-phone/*/summary.json (phone test),
 docs/proof/evidence-v05/tricks.json and spec/cases/tricks.yaml (trick tests). Writes
-docs/assets/{proof-card,voice-route,tricks}.png. Drawing is in tools/proof_cards.py (needs Pillow and Edge or
+docs/assets/{proof-card,voice-route,phone-test,tricks}.png. Drawing is in tools/proof_cards.py (needs Pillow and Edge or
 Chrome). Run from the repository root:
 
     python tools/proof_card.py
@@ -77,10 +78,23 @@ def tricks(side, spec_path=None):
                  ("Before<br>v0.5", False, [("bad" if n else "zero", n) for n in before])])
 
 
+def phone():
+    """The Pipecat phone-style test (examples/pipecat-clinic-bot/phone_test.py), PHIZero on and off."""
+    ev = ROOT / "docs" / "proof" / "evidence-v06" / "pipecat-phone"
+    on, off = load(ev / "guarded" / "summary.json"), load(ev / "off" / "summary.json")
+    sinks = [("bot", "AI model", "phi_to_llm"), ("volume-2", "Cloud voice", "phi_to_cloud_tts"),
+             ("scroll-text", "Logs", "phi_to_logs"), ("activity", "Traces", "phi_to_traces")]
+    return card(f"Phone test: details that got through (of {on['phi_values']})", [(i, t) for i, t, _ in sinks],
+                [("PHIZero", True, [("ok" if on[k] == 0 else "bad", on[k]) for _, _, k in sinks]),
+                 (f"Off<br>(of {off['phi_values']})", False, [("bad" if off[k] else "zero", off[k]) for _, _, k in sinks])],
+                label_w=150)
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     render(google(), OUT / "proof-card.png")
     render(voice_route(), OUT / "voice-route.png")
+    render(phone(), OUT / "phone-test.png")
     render(tricks("python", ROOT / "spec/cases/tricks.yaml"), OUT / "tricks.png")
 
 
