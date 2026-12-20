@@ -32,12 +32,15 @@ def _digit_runs(text: str) -> list[str]:
 
 
 _DECIMAL = re.compile(r"\d\.\d")
+# a time, a date or a decimal with a fraction ("19:21:48.219", "13:51:33.896170Z", "2026-12-20", "8.25") is not a piece
+_CLOCK = re.compile(r"\d+\.\d{2,}|\d{4}-\d{2}-\d{2}.*")
 
 
 def _piece_runs(text: str) -> list[str]:
     """Digit runs that may be a piece of a value: 3+ digits, or 2 digits said on their own ("zero eight", "08.").
-    A 2-digit run inside a time, a date, an ID, a decimal, a key=value counter or a traceback line number
-    ("12:08", "a6ce95", "8.3", "Turn=12", "line 44") is not a piece."""
+    A run inside a time, a date or a decimal with a fraction ("19:21:48.219", "2026-12-20", "8.25") is not a piece,
+    nor a 2-digit run inside an ID, a decimal, a key=value counter or a traceback line number
+    ("a6ce95", "8.3", "Turn=12", "line 44")."""
     out = []
     for m in _NUMRUN.finditer(text):
         d = spoken_to_digits(m.group(0))
@@ -46,6 +49,8 @@ def _piece_runs(text: str) -> list[str]:
         raw = m.group(0).rstrip(" ,.-/()+")
         before = text[m.start() - 1] if m.start() > 0 else " "
         after = text[m.start() + len(raw)] if m.start() + len(raw) < len(text) else " "
+        if _CLOCK.fullmatch(raw) or before == ":" or after == ":" or _json_number(text, m.start()):
+            continue  # a time, a date, a decimal with a fraction, or a JSON number ("input_tokens": 166)
         if len(d) >= 3:
             if not (before.isalnum() and after.isalnum()):  # not inside an ID ("0x2a016bf0")
                 out.append(d)
