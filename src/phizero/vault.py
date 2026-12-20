@@ -191,6 +191,8 @@ class Vault:
             for i, _ in enumerate(runs):  # one run alone: also a part of a value ("210 4491")
                 d = runs[i][2]
                 tok = next((t for kd, t in digit_keys.items() if len(d) >= 6 and d in kd), None)
+                # v0.7: a short value the vault learned (a piece of a number split across phone turns) said again
+                tok = tok or next((t for kd, t in digit_keys.items() if len(d) >= 2 and d == kd), None)
                 if tok:
                     hits.append((runs[i][0], runs[i][1], tok))
 

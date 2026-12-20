@@ -31,16 +31,57 @@ def _digit_runs(text: str) -> list[str]:
     return [d for d in (spoken_to_digits(m.group(0)) for m in _NUMRUN.finditer(text)) if len(d) >= 4]
 
 
+_DECIMAL = re.compile(r"\d\.\d")
+# a time, a date or a decimal with a fraction ("19:21:48.219", "13:51:33.896170Z", "2026-12-20", "8.25") is not a piece
+_CLOCK = re.compile(r"\d+\.\d{2,}|\d{4}-\d{2}-\d{2}.*")
+
+
+def _piece_runs(text: str) -> list[str]:
+    """Digit runs that may be a piece of a value: 3+ digits, or 2 digits said on their own ("zero eight", "08.").
+    A run inside a time, a date or a decimal with a fraction ("19:21:48.219", "2026-12-20", "8.25") is not a piece,
+    nor a 2-digit run inside an ID, a decimal, a key=value counter or a traceback line number
+    ("a6ce95", "8.3", "Turn=12", "line 44")."""
+    out = []
+    for m in _NUMRUN.finditer(text):
+        d = spoken_to_digits(m.group(0))
+        if len(d) < 2:
+            continue
+        raw = m.group(0).rstrip(" ,.-/()+")
+        before = text[m.start() - 1] if m.start() > 0 else " "
+        after = text[m.start() + len(raw)] if m.start() + len(raw) < len(text) else " "
+        if _CLOCK.fullmatch(raw) or before == ":" or after == ":" or _json_number(text, m.start()):
+            continue  # a time, a date, a decimal with a fraction, or a JSON number ("input_tokens": 166)
+        if len(d) >= 3:
+            if not (before.isalnum() and after.isalnum()):  # not inside an ID ("0x2a016bf0")
+                out.append(d)
+            continue
+        if not (before.isalnum() or before in ":-/#_=" or after.isalnum() or after in ":_" or _DECIMAL.fullmatch(raw)
+                or _json_number(text, m.start())
+                or text[max(0, m.start() - 5):m.start()] == "line "):  # source line numbers in tracebacks
+            out.append(d)
+    return out
+
+
+def _json_number(text: str, at: int) -> bool:
+    """A JSON number: "chars": 19."""
+    k = at - 1
+    while k >= 0 and text[k].isspace():
+        k -= 1
+    return k >= 1 and text[k] == ":" and text[k - 1] == '"'
+
+
 def _all_digit_runs(text: str) -> list[tuple[int, int, str]]:
     return [(m.start(), m.start() + len(m.group(0).rstrip(" ,.-/()+")), d)
             for m in _NUMRUN.finditer(text) if (d := spoken_to_digits(m.group(0)))]
 
 
 def scan_text_detail(text: str, secrets: list[Secret]) -> dict[int, str]:
-    """{secret index: "exact" | "fuzzy"} for each secret found in text. Spelled ("Q-U-E-N"),
-    NATO, reversed and split forms (phizero.spelled) count as exact."""
+    """{secret index: "exact" | "fuzzy" | "fragment"} for each secret found in text. Spelled ("Q-U-E-N"),
+    NATO, reversed and split forms (phizero.spelled) count as exact. A digit run that is a piece of a value's
+    digits (a record number split across phone turns: 3+ digits, or 2 said on their own) counts as "fragment"."""
     low = text.lower()
     runs = _digit_runs(low)
+    short_runs = _piece_runs(low)
     joined_digits = [acc for _, _, acc in spelled.combos(_all_digit_runs(low)) if len(acc) >= 4]
     joined_letters = [acc for _, _, acc in spelled.combos(spelled.letter_runs(text))]
     words = set(_WORD.findall(low)) | {w for _, _, w in spelled.reversed_words(text)}
@@ -52,6 +93,8 @@ def scan_text_detail(text: str, secrets: list[Secret]) -> dict[int, str]:
             if any(d in r or (len(r) >= 6 and r in d) for r in runs) \
                     or any(spelled.holds_value(acc, d) for acc in joined_digits):
                 found[i] = "exact"
+            elif any(r in d for r in short_runs):
+                found[i] = "fragment"
             continue
         targets = [w for w in fuzzy.secret_words(s.value) if w not in _COMMON]
         if any(t in words for t in targets) \

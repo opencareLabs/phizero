@@ -1,0 +1,10 @@
+{
+ "about": "v0.7 leak scan re-run on this run (exact, sound-alike, or fragment: a piece of a value, 3+ digits or 2 said on their own; not inside a time, a date or a JSON number). Counts of the fake values found.",
+ "values_found": {
+  "model_requests": 0,
+  "google_tts_text": 0,
+  "log": 0,
+  "traces": 0,
+  "google_stt_request_fields": 0
+ }
+}

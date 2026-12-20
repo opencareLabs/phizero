@@ -1,15 +1,15 @@
 # Real Google Cloud test for PHIZero (Python). Fake patients only.
 # Needs: Docker, `gcloud auth application-default login` done, Speech-to-Text and Text-to-Speech APIs on,
 # the demo models in demo\models (run demo\run.ps1 once), the Kokoro files (docs/local-tts.md) and the image:
-#   docker build -t phizero-gcp:0.6 -f tools/gcp-live/Dockerfile .
-# Usage: powershell -File tools\gcp-live\run.ps1 -Work <folder> -Kokoro <dir> [-Runs gcp-guarded-1,gcp-off] [-Patients 3] [-Models <dir>]
+#   docker build -t phizero-gcp:0.7 -f tools/gcp-live/Dockerfile .
+# Usage: powershell -File tools\gcp-live\run.ps1 -Work <folder> -Kokoro <dir> [-Runs gcp-guarded-1,gcp-off] [-Patients 3] [-Models <dir>] [-Stt v1|v2-stream]
 # A run name containing "off" runs with PHIZero off (1 patient, as in the demo).
 param([Parameter(Mandatory)][string]$Work, [Parameter(Mandatory)][string]$Kokoro,
       [string[]]$Runs = @('gcp-guarded-1', 'gcp-guarded-2', 'gcp-guarded-3', 'gcp-guarded-4', 'gcp-off'),
-      [int]$Patients = 3, [string]$Models = '',
+      [int]$Patients = 3, [string]$Models = '', [ValidateSet('v1', 'v2-stream')][string]$Stt = 'v1',
       [string]$Adc = "$env:APPDATA\gcloud\application_default_credentials.json")
 $ErrorActionPreference = 'Continue'
-$img = 'phizero-gcp:0.6'
+$img = 'phizero-gcp:0.7'
 $llamaImg = 'ghcr.io/ggml-org/llama.cpp:server'
 $gguf = 'qwen3-4b-instruct-2507-q4_k_m.gguf'
 $net = 'phz-gcp'
@@ -34,7 +34,7 @@ try {
     $on = if ($run -match 'off') { 'off' } else { 'on' }
     $p = if ($on -eq 'off') { 1 } else { $Patients }
     # the ADC file is mounted read-only into this one container; nothing prints or copies it
-    docker run --rm --name phz-gcp-harness --network $net -e RUN=$run -e PHIZERO=$on -e PATIENTS=$p -e PHIZERO_COMMIT=$commit `
+    docker run --rm --name phz-gcp-harness --network $net -e RUN=$run -e PHIZERO=$on -e PATIENTS=$p -e PHIZERO_COMMIT=$commit -e STT=$Stt `
       -e GOOGLE_APPLICATION_CREDENTIALS=/gcp/adc.json -v "${Adc}:/gcp/adc.json:ro" -v "${Kokoro}:/kokoro:ro" `
       -v "$d\out:/out" -v "$d\vault:/vault" -v "${Work}:/work" -v "${Models}:/models:ro" -v "${PSScriptRoot}:/tool:ro" `
       $img sh -c "python wait_llama.py && python run.py" 2>&1 | Tee-Object "$d\out\harness-stdout.log"

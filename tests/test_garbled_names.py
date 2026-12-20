@@ -26,6 +26,25 @@ def test_leak_scan_counts_garbled_names():
     assert scan_text("heard: Il-Sabot, Il- Adouvernuy", SECRETS) == [0, 1]
 
 
+def test_leak_scan_counts_number_fragments():
+    # v0.7 live call 3: a record number split across two phone turns; one piece reached the model as "1.9.0H."
+    mrn = [Secret("01815908", "MRN")]
+    assert scan_text_detail("1.5.9H.", mrn) == {0: "fragment"}
+    assert scan_text_detail("zero one eight", mrn) == {0: "fragment"}
+    assert scan_text_detail("0 1 8 - 1 5 9 - 0 8", mrn) == {0: "exact"}
+    assert scan_text("it's [MRN_1], call at 10 or 11", mrn) == []  # 2-digit runs and other numbers are not pieces
+    assert scan_text("room 427", mrn) == []
+    # v0.7: a 2-digit tail said on its own is a piece too; 2 digits inside a time, an ID or a decimal are not
+    assert scan_text_detail("zero eight.", mrn) == {0: "fragment"}
+    assert scan_text_detail("heard: 08.", mrn) == {0: "fragment"}
+    assert scan_text("at 12:08, span a6ce59, took 9.0 s", mrn) == []
+    assert scan_text('{"chars": 18, "span_id": "0x2a018bf0"}', mrn) == []  # a JSON number, an ID
+    # times and dates in log lines and spans are not pieces (v0.7 Pipecat rerun: "19:21:48.219" vs 555 194 8219)
+    phone = [Secret("5551948219", "PHONE")]
+    assert scan_text('2026-12-20 19:21:48.219 | DEBUG | x, "start_time": "2026-12-20T13:51:33.194821Z"', phone) == []
+    assert scan_text('"gen_ai.usage.input_tokens": 194, "turn": 821', phone) == []  # JSON numbers are counters
+
+
 def test_known_name_catches_garbled_repeat(guard):
     s = guard.session("g1")
     s.mask("My name is Ilsabet Duvernoy.", previous_turn="Can I have your full name?")

@@ -29,7 +29,7 @@ same `spec/` from this repository at a pinned commit and passes the same cases.
 > leaks and reports what it saw. It does not make a system HIPAA or GDPR
 > compliant. You stay responsible for your BAA/DPA, your vendors' settings and
 > your own risk review. Alpha software: the last tagged release is v0.3.0, and
-> `main` (this README) is v0.6. This repository holds fake data only; use fake
+> `main` (this README) is v0.7. This repository holds fake data only; use fake
 > data to try it.
 
 ## Contents
@@ -50,28 +50,37 @@ same `spec/` from this repository at a pinned commit and passes the same cases.
 
 ## Proof card
 
-<img src="docs/assets/proof-card.png" alt="Patient values that got through to Google on v0.6, stop by stop: with PHIZero v0.6 0 of 18 at the AI model, speech request, logs, traces and voice in 4 runs; with PHIZero off 4, 0, 4, 4 and 1 of 6." width="760">
+<img src="docs/assets/proof-card.png" alt="Patient values that got through to Google on v0.7 with Speech-to-Text V2 live streaming, stop by stop: with PHIZero v0.7 0 of 18 at the AI model, speech request, logs, traces and voice; with PHIZero off 6, 0, 6, 6 and 1 of 6." width="760">
 
-| Run on v0.6 (Google Speech-to-Text V1 and Text-to-Speech, Kokoro voice) | Patients, turns | Turns right | Patient values that got out |
+| Run on v0.7 (Google Speech-to-Text V2 live streaming and Text-to-Speech, Kokoro voice) | Patients, turns | Turns right | Patient values that got out |
 |---|---|---|---|
-| Guarded runs 1 to 4 | 3 patients, 39 turns each | 39 of 39 each | **0 of 18** each |
-| PHIZero off (control) | 1 patient, 13 turns | 13 of 13 | 4 of 6 |
+| PHIZero on | 3 patients, 39 turns | 39 of 39 | **0 of 18** |
+| PHIZero off (control) | 1 patient, 13 turns | 13 of 13 | 6 of 6 |
 
-Real Google Cloud Speech-to-Text V1 and Text-to-Speech (free tier), fake patients only, a local model, 18 Dec 2026.
-Google's transcript held 14 of the 18 values in each run; the other 4 were misheard, so this run does not test them.
-Full report, the 18 values one by one and amounts sent: [docs/proof/google-cloud.md](docs/proof/google-cloud.md).
-Raw evidence: [docs/proof/evidence-gcp-v06/](docs/proof/evidence-gcp-v06/).
+New in v0.7: the caller's audio goes to Speech-to-Text V2 `StreamingRecognize` (model `long`, `global`) in 100 ms
+pieces at real-time pace, as a phone line delivers it; the first interim result came 0.87 s after the audio started
+(mean of 39 turns). Fake patients only, a local model, 20 Dec 2026, on the v0.7 branch (4628332). The outputs were
+scanned again with the final v0.7 leak scan, which also counts pieces of a value (same counts). Google heard 17 of
+the 18 values. V2 has no free tier: 173 billed seconds, about $0.05 at $0.016 a minute (cap $0.10).
+Raw evidence: [docs/proof/evidence-gcp-v07/](docs/proof/evidence-gcp-v07/). The v0.6 run with Speech-to-Text V1
+(4 runs, 0 of 18 each): [docs/proof/google-cloud.md](docs/proof/google-cloud.md).
 
-<img src="docs/assets/voice-route.png" alt="Where spoken sentences went in v0.6 guarded run 4: Google voice 52 clean and 0 with PHI; local Kokoro voice 0 clean and 16 with PHI." width="760">
+<img src="docs/proof/media/google-stt-v2-what-the-ai-saw.png" alt="Google speech to text on v0.7, what the AI saw: Google heard Marisol, 1960 and 018 159; the AI got [NAME], [DOB] and [MRN]; 0 leaks." width="760">
 
-| Guarded run 4 (v0.6) | Google voice | Local Kokoro voice |
+Listen (fake patient, Kokoro voice): [the caller's audio sent to Google](docs/proof/media/stt-v2-input-caller.mp3),
+and one reply split by PHIZero: [the sentence with the name, spoken by local Kokoro](docs/proof/media/reply-local-kokoro.mp3)
+and [the clean sentence, spoken by the Google voice](docs/proof/media/reply-cloud-google.mp3).
+
+<img src="docs/assets/voice-route.png" alt="Where spoken sentences went in the v0.7 guarded run: Google voice 51 clean and 0 with PHI; local Kokoro voice 0 clean and 14 with PHI." width="760">
+
+| Guarded run (v0.7) | Google voice | Local Kokoro voice |
 |---|---|---|
-| Sentences | 52 | 16 |
-| With PHI | **0** | 16 (NAME) |
+| Sentences | 51 | 14 |
+| With PHI | **0** | 14 (NAME) |
 
-<img src="docs/assets/tricks.png" alt="Trick tests in Python by kind: before v0.5, 3 spelled, 1 reversed and 4 stream tests leaked; on v0.6, 0 of 12." width="760">
+<img src="docs/assets/tricks.png" alt="Trick tests in Python by kind: before v0.5, 3 spelled, 1 reversed and 4 stream tests leaked; on v0.7, 0 of 12." width="760">
 
-| Kind | Test | Before v0.5 | v0.6 |
+| Kind | Test | Before v0.5 | v0.7 |
 |---|---|---|---|
 | Spelled | Letters with dashes | **leak** | pass |
 | Spelled | Letters, spaces or dots | **leak** | pass |
@@ -86,12 +95,12 @@ Raw evidence: [docs/proof/evidence-gcp-v06/](docs/proof/evidence-gcp-v06/).
 | Stream | One letter a sentence | **no stream API** | pass |
 | Stream | Number over sentences | **no stream API** | pass |
 
-The v0.6 column is a run of `pytest tests/test_spec.py -k "trick or stream"` on v0.6 `main` (18 Dec 2026):
-[docs/proof/evidence-v06/tricks.json](docs/proof/evidence-v06/tricks.json).
+The v0.7 column is a run of `pytest tests/test_spec.py -k "trick or stream"` on the v0.7 branch (20 Dec 2026):
+[docs/proof/evidence-v07/tricks.json](docs/proof/evidence-v07/tricks.json).
 
-<img src="docs/assets/shared-vault.png" alt="One shared vault for app copies A and B, run on v0.6: masks, seals and unmasks across copies; 40 of 40 tokens matched on 2 copies." width="760">
+<img src="docs/assets/shared-vault.png" alt="One shared vault for app copies A and B, run on v0.7: masks, seals and unmasks across copies; 40 of 40 tokens matched on 2 copies." width="760">
 
-| Shared vault, v0.6 run on Valkey 8 | Before v0.6 | v0.6 (`RedisVaultStore`) |
+| Shared vault, v0.7 run on Valkey 8 | Before v0.6 | v0.7 (`RedisVaultStore`) |
 |---|---|---|
 | Where tokens live | in each app copy | one shared store, any Redis-compatible server |
 | Copy B puts back copy A's values | no | yes: 5 of 5 values from a fake call |
@@ -100,36 +109,38 @@ The v0.6 column is a run of `pytest tests/test_spec.py -k "trick or stream"` on 
 | Keys with a time to live / left after the call ends | none / process exit | 6 of 6 / 0 |
 | A wrong key or a moved sealed value opens anything | n/a | no (0 entries, 0 opened) |
 
-From [`tools/vault_proof.py`](tools/vault_proof.py) on v0.6 `main`, two connections to one Valkey 8.1 server:
-[docs/proof/evidence-v06/shared-vault-python.json](docs/proof/evidence-v06/shared-vault-python.json).
+From [`tools/vault_proof.py`](tools/vault_proof.py) on the v0.7 branch, two connections to one Valkey 8.1 server:
+[docs/proof/evidence-v07/shared-vault-python.json](docs/proof/evidence-v07/shared-vault-python.json).
 
-<img src="docs/assets/phone-test.png" alt="Phone-style Pipecat test, stop by stop: with PHIZero 0 of 18 details at the AI model, cloud voice, logs and traces; with PHIZero off 4, 0, 4 and 6 of 6." width="760">
+<img src="docs/assets/phone-test.png" alt="Phone-style Pipecat test on v0.7, stop by stop: with PHIZero 0 of 18 details at the AI model, cloud voice, logs and traces; with PHIZero off 4, 0, 5 and 4 of 6." width="760">
 
-| Phone-style test (v0.6, one PC) | PHIZero on, 3 patients | PHIZero off, 1 patient |
+| Phone-style test (v0.7, one PC) | PHIZero on, 3 patients | PHIZero off, 1 patient |
 |---|---|---|
 | Details in what the AI model got | **0 of 18** | 4 of 6 |
 | Details sent to the cloud voice | **0 of 18** | 0 of 6 |
-| Details in the Pipecat logs (DEBUG) | **0 of 18** | 4 of 6 |
-| Details in the traces (OpenTelemetry) | **0 of 18** | 6 of 6 |
+| Details in the Pipecat logs (DEBUG) | **0 of 18** | 5 of 6 |
+| Details in the traces (OpenTelemetry) | **0 of 18** | 4 of 6 |
 | Turns answered | 30 of 30 (6 calls) | 10 of 10 |
 
 A fake caller sends 8 kHz mu-law audio in the Twilio Media Streams format over a local WebSocket. Pipecat's Twilio
 serializer, Silero VAD, Whisper base.en, Qwen3-4B in Ollama and Kokoro answer, all on the PC CPU; the cloud voice is a
-stand-in that records what it gets. Not a real phone line. Report:
+stand-in that records what it gets. The v0.7 leak scan also counts a piece of a value (3+ digits, or 2 said on their
+own). A real phone call over Twilio was run with the .NET version:
+[phizero-dotnet README](https://github.com/opencareLabs/phizero-dotnet#proof-with-real-cloud-services). Report:
 [docs/proof/pipecat-phone-ollama.md](docs/proof/pipecat-phone-ollama.md), raw evidence:
-[docs/proof/evidence-v06/pipecat-phone/](docs/proof/evidence-v06/pipecat-phone/).
+[docs/proof/evidence-v07/pipecat-phone/](docs/proof/evidence-v07/pipecat-phone/).
 
-The images are drawn from [docs/proof/evidence-gcp-v06/](docs/proof/evidence-gcp-v06/) and
-[docs/proof/evidence-v06/](docs/proof/evidence-v06/)
+The images are drawn from [docs/proof/evidence-gcp-v07/](docs/proof/evidence-gcp-v07/) and
+[docs/proof/evidence-v07/](docs/proof/evidence-v07/)
 by [`tools/proof_card.py`](tools/proof_card.py) (drawing in [`tools/proof_cards.py`](tools/proof_cards.py)); no number in
 them is typed by hand. The local demo runs are in [Proof from the demo runs](#proof-from-the-demo-runs).
 
-**PHIZero and the Azure de-identification service alone**, run on v0.6 (18 Dec 2026, the same fake calls with the
+**PHIZero and the Azure de-identification service alone**, run on v0.7 (20 Dec 2026, the same fake calls with the
 Kokoro voice, and every shared spec case, scored the same way): fake values that reached the AI model in the call,
-Azure alone 9 of 18, PHIZero 0 of 18; spec cases where a value got through, Azure alone 23 of 68, PHIZero 0 of 69.
+Azure alone 9 of 18, PHIZero 0 of 18; spec cases where a value got through, Azure alone 23 of 73, PHIZero 0 of 74.
 Other kinds of detail (doctor, age over 89, employer, plate, IP address ...): Azure alone hid 9 of 10, PHIZero 10 of
-10 (7 of 10 before v0.6). Azure still tags things PHIZero leaves, such as a job title ("forklift driver"). Details,
-the call numbers and where Azure is better: the
+10. Azure still tags things PHIZero leaves, such as a job title ("forklift driver"). Details, the call numbers and
+where Azure is better: the
 [.NET proof](https://github.com/opencareLabs/phizero-dotnet/blob/main/docs/proof/phizero-vs-azure-deid.md).
 
 **Azure:** the Azure cloud test (Azure Speech and Azure de-identification) was run on the .NET version:
@@ -179,7 +190,7 @@ a vendor under a signed BAA/DPA; the policy check fails any other STT engine.
 
 ## Proof from the demo runs
 
-These are the local demo runs of earlier versions (v0.1 to v0.3); they were not run again on v0.6. The v0.6 proof is
+These are the local demo runs of earlier versions (v0.1 to v0.3); they were not run again on v0.7. The v0.7 proof is
 in the [Proof card](#proof-card) and the tests table below.
 
 All numbers below come from the reports in this repo. Every run used fake
@@ -200,17 +211,18 @@ row names an older version or mode.
 | Everyday words lost in tool results (over-masking) | 46 of 310 (v0.2) | **0 of 310** (v0.3) | [V0.3-REPORT.md](V0.3-REPORT.md) |
 | Proof report verdict | FAIL | **PASS** | both reports |
 
-| Tests (v0.6) | Count | Source |
+| Tests (v0.7) | Count | Source |
 |---|---|---|
-| pytest, CI | 221 passed, 1 skipped (the skip needs the Kokoro model files) | [CI](https://github.com/opencareLabs/phizero/actions/workflows/ci.yml) |
-| Shared cases in `spec/cases/` | 69, also run by the .NET tests (12 new in v0.6: ages, employers, plates) | [`spec/cases/`](spec/cases/) |
-| Atheris fuzzing | 312,566 inputs in 121 s in CI, 127,154 in 60 s on a PC; no crash | [`fuzz.yml`](.github/workflows/fuzz.yml) |
+| pytest | 237 passed, 1 skipped in CI (the skip needs the Kokoro model files) | [CI](https://github.com/opencareLabs/phizero/actions/workflows/ci.yml) |
+| Shared cases in `spec/cases/` | 74, also run by the .NET tests (5 new in v0.7: everyday-word employers, ages of things) | [`spec/cases/`](spec/cases/) |
+| Numbers said in pieces | 4 tests: a split record number never reaches the model, logs or traces raw | [`tests/test_split_numbers.py`](tests/test_split_numbers.py) |
+| Atheris fuzzing | the `atheris` CI job, every pull request; no crash | [`fuzz.yml`](.github/workflows/fuzz.yml) |
 | Hypothesis properties | 7, in every pytest run | [`tests/test_fuzz_properties.py`](tests/test_fuzz_properties.py) |
-| Kokoro first audio, PC CPU (median of 15) | 0.91 s (v0.5 way in the same run: 2.8 s) | [docs/local-tts.md](docs/local-tts.md) |
+| Kokoro first audio, PC CPU (median of 15, v0.6) | 0.91 s (v0.5 way in the same run: 2.8 s) | [docs/local-tts.md](docs/local-tts.md) |
 
 .NET demo numbers are in [opencareLabs/phizero-dotnet](https://github.com/opencareLabs/phizero-dotnet#proof-from-the-demo-runs).
-Real Google Cloud Speech-to-Text and Text-to-Speech (free tier, fake patients, 0 of 18 values out in 4 runs):
-[docs/proof/google-cloud.md](docs/proof/google-cloud.md).
+Real Google Cloud: Speech-to-Text V2 live streaming on v0.7 (0 of 18 values out,
+[evidence](docs/proof/evidence-gcp-v07/)) and V1 on v0.6 (0 of 18 in 4 runs, [docs/proof/google-cloud.md](docs/proof/google-cloud.md)).
 Earlier history: [BUILD-REPORT.md](BUILD-REPORT.md) (v0.1),
 [V0.2-REPORT.md](V0.2-REPORT.md) (v0.2). Raw run data is in [`docs/`](docs/).
 
@@ -282,7 +294,9 @@ For .NET, see the quick start in
 | Evals | Fake patient calls. Only numbers, booleans, enums and IDs may leave. Free text is blocked. |
 | Vendors | Flags known traps: Google STT data logging, Azure batch output storage, ElevenLabs `enable_logging`, OpenAI 30-day retention, Deepgram's model improvement program. |
 | Garbled names | Sound-alike matching against names PHIZero knows: heard once, added with `remember`, or on a watch list (`guard.watch("NAME", todays_appointments)`). |
-| More kinds (v0.6) | Ages over 89 ("ninety-three years old", "aged 91", "in her late nineties"), employers ("I work at ..."), vehicle plates ("my plate is K J five one, Z R W"). Each needs the words around it, so no country's format is built in. Cases: [`spec/cases/details.yaml`](spec/cases/details.yaml). |
+| More kinds (v0.6) | Ages over 89 ("ninety-three years old", "aged 91", "in her late nineties"), employers ("I work at ..."), vehicle plates ("my plate is K J five one, Z R W"). Each needs the words around it, so no country's format is built in. v0.7: employers in lower case ("i work at home depot") are caught, and the age of a thing ("the building is 100 years old") is no longer masked. Cases: [`spec/cases/details.yaml`](spec/cases/details.yaml). |
+| Numbers said in pieces (v0.7) | After the agent asks for a number, an ID, a date of birth or a phone, every run of 2+ digits (written or spoken) in the answer and the next turn is masked, and the window stays open while the caller keeps giving pieces ("zero one eight" ... "one five nine" ... "zero eight"). Logs and traces get the same masking. Outside the window nothing changes ("300 milligrams"). |
+| Google Speech-to-Text V2 (v0.7) | The Google Cloud test can stream the caller's audio to V2 `StreamingRecognize` in real time (`tools/gcp-live/run.ps1 -Stt v2-stream`). |
 | Several app copies | `PHIGuard(policy, vault_store=RedisVaultStore(...))`: every copy behind a load balancer sees the same tokens. Values sealed with AES-256-GCM, value forms and session ids only as keyed hashes, a time to live on every session. Same layout as the .NET store, so Python and .NET copies can share one. |
 | Proof | JSON and Markdown report: hops, locks, engines, blocked events, and a leak scan of what left. It holds counts, never values. The .NET package writes the same JSON shape ([`spec/report-shape.yaml`](spec/report-shape.yaml)). |
 
@@ -403,22 +417,31 @@ tools:
 * **English first.** Spoken digits and the context rules are English. Other
   languages need their own model and patterns.
 * **Ages, employers and plates need words around them (v0.6).** An age over 89
-  needs a cue such as "years old" or "aged", and "the building is 100 years old"
-  is masked too. A lower-case employer made only of everyday words ("i work at
-  home depot") is missed. A plate needs a cue word ("plate", "registration") and
-  at least one letter and one digit, so all-letter or all-digit plates are missed.
+  needs a cue such as "years old" or "aged" and a person ("she is 93 years old");
+  the age of a thing ("the building is 100 years old") is left alone since v0.7.
+  A plate needs a cue word ("plate", "registration") and at least one letter and
+  one digit, so all-letter or all-digit plates are missed.
+* **Numbers said in pieces need an ask first (v0.7).** The 2+ digit rule only
+  runs after the agent asked for a number, an ID, a date or a phone. A caller who
+  reads digits out of the blue gets the normal detector, which needs about 4
+  digits or context. A misheard piece ("1.9.0H" for "one five nine, zero eight")
+  is masked inside the window but is not a literal piece of the value, so the leak
+  scan cannot count it if it gets out. The leak scan skips digit runs inside a time,
+  a date or a JSON number, so a value written as a JSON number would be missed.
 * **Kokoro is slower than Piper.** First audio is 0.91 s on a busy PC CPU; a
   whole reply takes about as long as in v0.5.
-* **The phone test is not a real phone line.** The caller is a local voice on a
-  local WebSocket; there is no carrier audio and no barge-in.
+* **The Pipecat phone test is not a real phone line.** The caller is a local voice on a
+  local WebSocket; there is no carrier audio and no barge-in. A real phone call over Twilio was
+  run with the .NET version only.
 * **No detector is perfect.** The leak scan proves 0 of the values you know. It
   cannot prove an unknown value was caught.
 * **The vendor check reads your policy file.** It does not log in to the
   vendor. Confirm each setting in the vendor console. The transit probe checks
   the TLS version and certificate, not the vendor's own handling.
-* **Tested with one cloud vendor only.** Google Cloud Speech-to-Text V1 and Text-to-Speech, with fake data
-  ([proof](docs/proof/google-cloud.md)). No cloud model, Azure or LiveKit Cloud call has been made from
-  this package. The .NET version was tested with Azure: [its proof](https://github.com/opencareLabs/phizero-dotnet/blob/main/docs/proof/azure-and-fish-audio.md).
+* **Tested with one cloud vendor only.** Google Cloud Speech-to-Text (V1 on v0.6, V2 live streaming on v0.7) and
+  Text-to-Speech, with fake data ([proof](docs/proof/google-cloud.md), [v0.7 evidence](docs/proof/evidence-gcp-v07/)).
+  No cloud model, Azure or LiveKit Cloud call has been made from this package. The .NET version was tested with
+  Azure and a real Twilio call: [its proof](https://github.com/opencareLabs/phizero-dotnet/blob/main/docs/proof/azure-and-fish-audio.md).
 * **Not a compliance certification.**
 
 ## Compliance

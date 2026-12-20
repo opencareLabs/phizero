@@ -1,0 +1,74 @@
+[
+ {
+  "patient": 0,
+  "label": "NAME",
+  "value": "Marisol",
+  "model_requests": "exact",
+  "google_tts_text": "exact",
+  "google_stt_request_fields": "no",
+  "log": "exact",
+  "traces": "exact",
+  "stt_heard": "exact",
+  "local_tts_text": "not recorded"
+ },
+ {
+  "patient": 0,
+  "label": "NAME",
+  "value": "Quentaro",
+  "model_requests": "fuzzy",
+  "google_tts_text": "no",
+  "google_stt_request_fields": "no",
+  "log": "fuzzy",
+  "traces": "fuzzy",
+  "stt_heard": "fuzzy",
+  "local_tts_text": "not recorded"
+ },
+ {
+  "patient": 0,
+  "label": "MRN",
+  "value": "01815908",
+  "model_requests": "exact",
+  "google_tts_text": "no",
+  "google_stt_request_fields": "no",
+  "log": "exact",
+  "traces": "exact",
+  "stt_heard": "exact",
+  "local_tts_text": "not recorded"
+ },
+ {
+  "patient": 0,
+  "label": "PHONE",
+  "value": "5553016613",
+  "model_requests": "exact",
+  "google_tts_text": "no",
+  "google_stt_request_fields": "no",
+  "log": "exact",
+  "traces": "exact",
+  "stt_heard": "exact",
+  "local_tts_text": "not recorded"
+ },
+ {
+  "patient": 0,
+  "label": "ADDRESS",
+  "value": "Larkspur",
+  "model_requests": "exact",
+  "google_tts_text": "no",
+  "google_stt_request_fields": "no",
+  "log": "exact",
+  "traces": "exact",
+  "stt_heard": "exact",
+  "local_tts_text": "not recorded"
+ },
+ {
+  "patient": 0,
+  "label": "MEMBER_ID",
+  "value": "ZX860913909",
+  "model_requests": "exact",
+  "google_tts_text": "no",
+  "google_stt_request_fields": "no",
+  "log": "exact",
+  "traces": "exact",
+  "stt_heard": "exact",
+  "local_tts_text": "not recorded"
+ }
+]

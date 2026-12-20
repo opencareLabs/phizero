@@ -7,6 +7,19 @@ Nothing has been published to PyPI yet.
 
 ## [Unreleased]
 
+### Added (v0.7)
+- Numbers said in pieces: after the agent asks for a number, an ID, a date of birth or a phone, every run of 2+ digits
+  (written or spoken) in the caller's answer and the turn after it is masked, and the window stays open while digit
+  pieces keep coming. `PHIGuard.scrub` (logs, traces) applies the same window; the vault finds a short piece it
+  learned when it is said again. Found on a real phone call (opencareLabs/phizero-dotnet).
+- Leak scan: a piece of a value counts as `fragment` (3+ digits, or 2 said on their own; not inside a time, a date,
+  an ID, a decimal, a JSON number, a key=value counter or a traceback line number).
+- Google Cloud test: Speech-to-Text V2 live streaming (`tools/gcp-live/run.ps1 -Stt v2-stream`).
+
+### Fixed (v0.7)
+- A lower-case employer made of everyday words ("i work at home depot") was missed (`PHZ_EMPLOYER_NAME`).
+- The age of a thing ("the building is 100 years old") was masked (`not_if_before` / `not_if_after` rule fields).
+
 ### Added (v0.6)
 - Ages over 89, employers and vehicle plates, the three kinds the Azure de-identification service found and PHIZero
   did not: new shared rules in `spec/rules.yaml` (labels `AGE`, `EMPLOYER`, `PLATE`) and 12 shared cases in
