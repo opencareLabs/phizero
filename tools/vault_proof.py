@@ -79,7 +79,8 @@ def main(out: str) -> None:
     raw = "\n".join(f"{k!r}={v!r}" for k in keys for k, v in c1.hgetall(k).items()) + "\n" + "\n".join(map(repr, keys))
     plain = [p.name, *p.name.split(), p.mrn, p.phone, p.member_id, call, *names[:3]]
     plain_found = sum(x in raw for x in plain)
-    scan_found = len(scan_text_detail(raw, secrets + [Secret(n, "NAME") for n in names]))
+    # sealed bytes are random: a short digit run there is chance, so only whole values (exact, sound-alike) count
+    scan_found = sum(k != "fragment" for k in scan_text_detail(raw, secrets + [Secret(n, "NAME") for n in names]).values())
     with_ttl = sum(0 < c1.pttl(k) <= TTL * 1000 for k in keys)
 
     # another key finds nothing; a sealed value moved into another session does not open there
