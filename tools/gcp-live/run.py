@@ -1,8 +1,8 @@
 """PHIZero (Python) against real Google Cloud services. Fake patients only.
 
-caller turn (Piper, this PC) -> Google Cloud Speech-to-Text V1 (phi_allowed: hears raw audio)
+caller turn (Kokoro, this PC) -> Google Cloud Speech-to-Text V1 (phi_allowed: hears raw audio)
   -> Pipecat pipeline [PHIZero mask -> local Qwen3-4B (llama.cpp) -> PHIZero unmask
-     -> TTS router: clean sentence -> Google Text-to-Speech (Standard voice); sentence with PHI -> local Piper]
+     -> TTS router: clean sentence -> Google Text-to-Speech (Standard voice); sentence with PHI -> local Kokoro]
 logs: PHIScrubFilter -> agent.log    traces: PHIScrubSpanProcessor -> traces.jsonl
 
 PHIZERO=off runs the same pipeline without the guard (the control run).
@@ -35,13 +35,13 @@ from pipecat.pipeline.worker import PipelineParams, PipelineWorker
 from pipecat.processors.aggregators.llm_context import LLMContext
 from pipecat.processors.frame_processor import FrameProcessor
 from pipecat.workers.runner import WorkerRunner
-from piper import PiperVoice
 from prompt import SYSTEM
 
 from phizero import PHIGuard, load_policy
 from phizero.adapters.pipecat import PHIMaskProcessor, PHIUnmaskProcessor, phi_tts_router
 from phizero.crypto import generate_key, key_from_env
 from phizero.evals import _spoken_digits, fake_patients
+from phizero.kokoro import KokoroVoice
 from phizero.leakscan import Secret
 from phizero.logs import PHIScrubFilter, PHIScrubSpanProcessor
 from phizero.transcripts import TranscriptStore
@@ -66,7 +66,9 @@ patients = fake_patients(PATIENTS)
 if ON:
     # today's appointment list (the clinic's own schedule; fake patients only), as in the demo
     guard.watch("NAME", [p.name for p in patients])
-piper = PiperVoice.load("/models/en_US-lessac-medium.onnx")
+LOCAL_TTS = policy.local_tts  # local-kokoro: the v0.6 default local voice
+# one Kokoro voice (af_heart) speaks the fake caller's lines and the PHI sentences; both stay on this PC
+kokoro = KokoroVoice.load(os.environ.get("KOKORO_DIR", "/kokoro"))
 stt_client = speech.SpeechClient(transport="rest")  # REST: the connections go through Python sockets, so netguard sees them
 tts_client = gtts.TextToSpeechClient(transport="rest")
 
@@ -167,10 +169,10 @@ class TTS(FrameProcessor):
         text, fid, self.buf, self.first_id = self.buf.strip(), self.first_id, "", None
         if not text:
             return
-        if self.engine == "local-piper":
+        if self.engine == LOCAL_TTS:
             b = io.BytesIO()
             with wave.open(b, "wb") as w:
-                await asyncio.to_thread(piper.synthesize_wav, text, w)
+                await asyncio.to_thread(kokoro.synthesize_wav, text, w)
             wav = b.getvalue()
             COUNTS["local_tts_sentences"] += 1
             with open(f"{VAULT}/local-tts-text.jsonl", "a", encoding="utf-8") as f:  # stays on this PC
@@ -193,11 +195,11 @@ class TTS(FrameProcessor):
 
 async def run_turn(call: str, ctx: LLMContext) -> list:
     out: list = []
-    cloud, local = TTS("google-tts", out), TTS("local-piper", out)
+    cloud, local = TTS("google-tts", out), TTS(LOCAL_TTS, out)
     if ON:
         unmask = PHIUnmaskProcessor(guard, call, tts_engine="google-tts")
         procs = [PHIMaskProcessor(guard, call, llm_engine="cloud-llm"), LLM(), unmask,
-                 phi_tts_router(unmask, {"google-tts": cloud, "local-piper": local})]
+                 phi_tts_router(unmask, {"google-tts": cloud, LOCAL_TTS: local})]
     else:
         procs = [LLM(), cloud]
     worker = PipelineWorker(Pipeline(procs), cancel_on_idle_timeout=False, params=PipelineParams())
@@ -242,7 +244,7 @@ def scenarios(p):
 def caller_pcm(text: str) -> tuple[bytes, int]:
     b = io.BytesIO()
     with wave.open(b, "wb") as w:
-        piper.synthesize_wav(text, w)
+        kokoro.synthesize_wav(text, w)
     with wave.open(io.BytesIO(b.getvalue())) as w:
         return w.readframes(w.getnframes()), w.getframerate()
 
@@ -295,7 +297,7 @@ async def main():
     await http.close()
 
     scanned = rescan.scan(OUT, VAULT)  # leak scan: each fake value, each place that left this process
-    tts_by_engine = {"google-tts": COUNTS["tts_calls"], "local-piper": COUNTS["local_tts_sentences"]}
+    tts_by_engine = {"google-tts": COUNTS["tts_calls"], LOCAL_TTS: COUNTS["local_tts_sentences"]}
     net = netguard.summary()
     hosts = sorted({r["host"] for r in net["external"]})
     summary = {"run": RUN, "phizero": "on" if ON else "off", "patients": PATIENTS, "calls": len(calls),
@@ -304,7 +306,8 @@ async def main():
                "values_found": scanned["values_found"], "values_found_fuzzy": scanned["values_found_fuzzy"],
                "tts_sentences": tts_by_engine, "amounts": {**COUNTS, "stt_audio_s": round(COUNTS["stt_audio_s"], 1)},
                "ledger_totals": guard.ledger.totals(), "hosts_looked_up": hosts, "net_by_class": net["by_class"],
-               "wall_s": round(time.time() - t_start), "tts_voice": VOICE, "stt": "speech_v1 recognize, model=default, en-US"}
+               "wall_s": round(time.time() - t_start), "tts_voice": VOICE, "stt": "speech_v1 recognize, model=default, en-US",
+               "local_tts": LOCAL_TTS, "caller_voice": "kokoro af_heart", "phizero_commit": os.environ.get("PHIZERO_COMMIT", "")}
     json.dump(summary, open(f"{OUT}/summary.json", "w"), indent=1)
     json.dump({"stt_audio_s": PRIOR["stt_audio_s"] + COUNTS["stt_audio_s"], "tts_chars": PRIOR["tts_chars"] + COUNTS["tts_chars"]},
               open("/work/totals.json", "w"))
