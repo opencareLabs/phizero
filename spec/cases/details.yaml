@@ -3,7 +3,8 @@ about: >
   service alone (docs/proof/phizero-vs-azure-deid.md in phizero-dotnet), Azure hid these three and PHIZero
   did not. Each kind is tested in other written forms, spoken forms and misheard forms, and with nearby
   everyday text that must stay. The rules need the words around the value, so no country's format is
-  built in. Every value is invented.
+  built in. Every value is invented. v0.7 adds employer names made of everyday words ("home depot") and
+  ages of things ("the building is 100 years old"), which must stay.
 cases:
   - id: age-over-89-written-and-spoken
     steps:
@@ -211,3 +212,110 @@ cases:
       - mask: My car plate is KJ51 ZRW, I parked outside.
         previous_turn: ""
         no_leak: [KJ51 ZRW]
+
+  # v0.7: two misses listed in the v0.6 limits.
+  - id: employer-everyday-words-name
+    steps:
+      # An employer name made only of everyday words, as speech-to-text writes it.
+      - mask: i work at home depot
+        previous_turn: ""
+        labels: [EMPLOYER]
+        present: [i work at]
+        no_leak: [home depot]
+      - mask: I work at Home Depot as a cashier.
+        previous_turn: ""
+        labels: [EMPLOYER]
+        present: [I work at, as a cashier.]
+        no_leak: [Home Depot]
+      - mask: i've been employed by best buy since june
+        previous_turn: ""
+        labels: [EMPLOYER]
+        present: [since june]
+        no_leak: [best buy]
+      - mask: my employer is dollar general
+        previous_turn: ""
+        labels: [EMPLOYER]
+        no_leak: [dollar general]
+      - mask: i work at whole foods part time
+        previous_turn: ""
+        labels: [EMPLOYER]
+        present: [part time]
+        no_leak: [whole foods]
+
+  - id: employer-everyday-name-said-again
+    steps:
+      - mask: i work at home depot
+        previous_turn: ""
+        labels: [EMPLOYER]
+      - mask: home depot gives me fridays off
+        previous_turn: ""
+        no_leak: [home depot]
+        present: [gives me fridays off]
+
+  - id: employer-everyday-places-kept
+    steps:
+      - mask: I work at home most days.
+        previous_turn: ""
+        expect: I work at home most days.
+      - mask: I work at the local bank.
+        previous_turn: ""
+        expect: I work at the local bank.
+      - mask: I work at the food bank on Saturdays.
+        previous_turn: ""
+        expect: I work at the food bank on Saturdays.
+      - mask: I work at the front desk.
+        previous_turn: ""
+        expect: I work at the front desk.
+      - mask: I work with young children.
+        previous_turn: ""
+        expect: I work with young children.
+      - mask: The general store is closed.
+        previous_turn: ""
+        expect: The general store is closed.
+
+  - id: age-of-a-thing-kept
+    steps:
+      # An age over 89 is a person's; a building, tree or piano that old is not PHI.
+      - mask: The building is 100 years old.
+        previous_turn: ""
+        expect: The building is 100 years old.
+      - mask: the house is 95 years old
+        previous_turn: ""
+        expect: the house is 95 years old
+      - mask: This tree is ninety years old.
+        previous_turn: ""
+        expect: This tree is ninety years old.
+      - mask: It's 95 years old, that piano.
+        previous_turn: ""
+        expect: It's 95 years old, that piano.
+      - mask: We live in a 100-year-old house.
+        previous_turn: ""
+        expect: We live in a 100-year-old house.
+      - mask: My mother's house is 100 years old.
+        previous_turn: ""
+        expect: My mother's house is 100 years old.
+      - mask: I think our church was nearly 110 years old.
+        previous_turn: ""
+        expect: I think our church was nearly 110 years old.
+      - mask: The building turned a hundred last year.
+        previous_turn: ""
+        expect: The building turned a hundred last year.
+
+  - id: age-of-a-person-near-a-thing-still-hidden
+    steps:
+      - mask: The patient at the care home is 97 years old.
+        previous_turn: ""
+        labels: [AGE]
+        absent: ["97"]
+      - mask: She lives in a house and she is 93 years old.
+        previous_turn: ""
+        labels: [AGE]
+        absent: ["93"]
+      - mask: Ninety-three years old.
+        previous_turn: ""
+        labels: [AGE]
+        no_leak: [Ninety-three]
+      - mask: My grandad's 101 years old and still drives.
+        previous_turn: ""
+        labels: [AGE]
+        absent: ["101"]

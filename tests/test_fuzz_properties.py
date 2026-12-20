@@ -126,6 +126,7 @@ def test_shared_rules_regexes_finish_fast(text):
     """No rule backtracks for long on hostile input (ReDoS): each search over 3000 characters < 0.5 s."""
     pats = [regex(p["regex"]) for r in RULES["recognizers"] for p in r["patterns"]]
     pats += [regex(RULES[k]) for k in ("spoken_digits", "specific_date", "filler", "not_name_before", "slug")]
+    pats += [regex(r[k]) for r in RULES["recognizers"] for k in ("not_if_before", "not_if_after") if k in r]
     for rx in pats:
         t = time.perf_counter()
         rx.findall(text)

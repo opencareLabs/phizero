@@ -82,9 +82,16 @@ recognizers:
   # words ("I work at"). `validate` (not_everyday, plate_like) is a check on that value; a find that
   # fails is dropped, one that passes scores 1.0, as for nhs_mod11.
   # Ages over 89 (HIPAA Safe Harbor): 90-119 in digits or words, also misheard "ninty", "nighty".
+  # v0.7: an age is a person's, so a find is dropped when the words around it make it a thing's.
+  # `not_if_before` is tested on the text before the value and must match up to its end ("The
+  # building is [100]", "it's [95]"); `not_if_after` on the text after it, from its start ("a
+  # [100]-year-old house"). A thing is a word on the list below; a sentence with no subject
+  # ("Ninety-three years old.") or a person ("The patient at the care home is 97") is still masked.
   - entity: PHZ_AGE_OVER_89
     label: AGE
     context: []
+    not_if_before: '(?:^|[.!?;:,]\s*|\b(?:and|but|so|think|guess|know|believe|said|says|heard)\s+(?:that\s+)?)(?:(?:the|this|that|these|those|our|its|their|his|her|my|your|a|an)\s+(?:[\w''-]+\s+){0,2}?(?:building|house|home|church|chapel|temple|mosque|tree|oak|bridge|car|truck|school|hospital|clinic|company|business|shop|store|firm|practice|town|city|village|hall|farm|barn|castle|cottage|cabin|apartment|flat|roof|tradition|recipe|law|place|office|factory|mill|station|park|garden|wall|road|street|pub|inn|hotel|restaurant|bakery|bar|theatre|theater|museum|club|team|statue|ship|boat|plane|bike|piano|clock|watch|ring|table|chair|desk|dresser|furniture|quilt|vase|coin|stamp|book|letter|photo|picture|painting|map|document|record|wine|whisky|whiskey|cheese)s?|it|which)(?:''s|\s+(?:is|was|are|were|turned|turns|will\s+be)(?:\s+(?:now|nearly|almost|about|over|around|roughly|aged))?)?\s+$'
+    not_if_after: '^[\s-]*(?:years?|yrs?)[\s-]*old[\s-]+(?:building|house|home|church|chapel|temple|mosque|tree|oak|bridge|car|truck|school|hospital|clinic|company|business|shop|store|firm|practice|town|city|village|hall|farm|barn|castle|cottage|cabin|apartment|flat|roof|tradition|recipe|law|place|office|factory|mill|station|park|garden|wall|road|street|pub|inn|hotel|restaurant|bakery|bar|theatre|theater|museum|club|team|statue|ship|boat|plane|bike|piano|clock|watch|ring|table|chair|desk|dresser|furniture|quilt|vase|coin|stamp|book|letter|photo|picture|painting|map|document|record|wine|whisky|whiskey|cheese)s?\b'
     patterns:
       - name: age_years_old
         score: 0.85
@@ -107,6 +114,19 @@ recognizers:
         score: 0.6
         group: 1
         regex: '\b(?:(?:work(?:s|ed|ing)?|employed|a\s+job|my\s+job|shifts?|driv(?:e|es|ing))\s+(?:at|for|by|with)|employer(?:\s+is|\s*:))\s+(?:the\s+)?((?!(?:as|in|on|at|since|for|and|but|because|now|until|from|near|every|so|then|when|where|which|who|part|full|the|a|an|is|was|or|of|to|with|my|our|their|his|her|i|you|we|they|it|this|that|there|here|home|today|tomorrow|yesterday|last|next|nights?|days?|weekends?|mornings?|evenings?)\b)[a-z0-9][\w&''.-]*(?:\s+(?:&\s+)?(?!(?:as|in|on|at|since|for|and|but|because|now|until|from|near|every|so|then|when|where|which|who|part|full|the|a|an|is|was|or|of|to|with|my|our|their|his|her|i|you|we|they|it|this|that|there|here|home|today|tomorrow|yesterday|last|next|nights?|days?|weekends?|mornings?|evenings?)\b)[a-z0-9][\w&''.-]*){0,3})'
+  # v0.7: an employer name made only of everyday words ("i work at home depot", "best buy", "dollar
+  # general"), which not_everyday above drops. The last word must be one that ends shop and company
+  # names (depot, buy, foods, motors, airlines, bank, ...), and the first may not be a word such as
+  # "local", "bus" or "food" ("the local bank", "the bus depot", "the food bank" stay). Only after
+  # "work at / for", "employed by", "a job at", "my employer is", not "work with" or "drive for".
+  - entity: PHZ_EMPLOYER_NAME
+    label: EMPLOYER
+    context: []
+    patterns:
+      - name: employer_everyday_name
+        score: 0.6
+        group: 1
+        regex: '\b(?:(?:work(?:s|ed|ing)?|employed|a\s+job|my\s+job|shifts?)\s+(?:at|for|by)|employer(?:\s+is|\s*:))\s+(?:the\s+)?((?!(?:local|nearby|big|small|same|new|old|main|city|town|bus|train|county|corner|village|little|other|another|different|large|public|private|food|blood|central|nearest|regional|front|back|school|as|in|on|at|since|for|and|but|because|now|until|from|near|every|so|then|when|where|which|who|part|full|the|a|an|is|was|or|of|to|with|my|our|their|his|her|i|you|we|they|it|this|that|there|here|today|tomorrow|yesterday|last|next|nights?|days?|weekends?|mornings?|evenings?)\b)[a-z0-9][\w&''.-]*(?:\s+(?!(?:as|in|on|at|since|for|and|but|because|now|until|from|near|every|so|then|when|where|which|who|the|a|an|is|was|or|of|to|with|my|our|their|his|her|i|you|we|they|it|this|that|there|here)\b)[a-z0-9][\w&''.-]*){0,2}\s+(?:depot|buy|foods|mart|market|general|dollar|motors|airlines|airways|bank|express|electric|insurance|mills|freight|logistics|steel|oil|outfitters|tire|lumber|hardware|supply|couriers|cleaners|homes|realty|partners|holdings|industries|enterprises|company|corp|inc|ltd|llc|brothers|grocers|telecom|studios|trucking|railways|brewing|farm|farms|dairy|pharmacy|bakery))\b'
   # A vehicle plate after "plate", "registration", "rego" or "tag number": letter and digit groups,
   # written ("KJ51 ZRW", "7ABC123") or spoken ("K J five one, Z R W"). plate_like needs at least one
   # letter and one digit (number words count as digits).

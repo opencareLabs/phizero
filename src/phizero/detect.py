@@ -129,6 +129,9 @@ class _RuleRecognizer(PatternRecognizer):
                          patterns=[Pattern(p["name"], p["regex"], p["score"]) for p in rule["patterns"]],
                          context=rule["context"] or None)
         self._check = VALIDATORS[rule["validate"]] if rule.get("validate") else None
+        # v0.7: words around the value that make it something else ("The building is [100] years old").
+        self._not_before = regex(rule["not_if_before"]) if rule.get("not_if_before") else None
+        self._not_after = regex(rule["not_if_after"]) if rule.get("not_if_after") else None
         # Patterns with `group`: only that group is the value ("I work at [Quillon Freight]").
         self._groups = [(re.compile(p["regex"], re.I), p["group"]) for p in rule["patterns"] if p.get("group")]
 
@@ -150,7 +153,14 @@ class _RuleRecognizer(PatternRecognizer):
         if self._groups:
             for r in results:
                 r.start, r.end = self._value_span(text, r.start, r.end)
+        if self._not_before or self._not_after:
+            results = [r for r in results if not self.ruled_out(text, r.start, r.end)]
         return results
+
+    def ruled_out(self, text: str, start: int, end: int) -> bool:
+        """The text before the value ends with `not_if_before`, or the text after it starts with `not_if_after`."""
+        return bool((self._not_before and self._not_before.search(text[:start]))
+                    or (self._not_after and self._not_after.match(text[end:])))
 
 
 def _recognizers() -> list[PatternRecognizer]:

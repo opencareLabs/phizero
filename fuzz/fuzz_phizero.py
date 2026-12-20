@@ -29,6 +29,7 @@ SECRETS = [Secret("Marisol", "NAME"), Secret("Quentaro", "NAME"), Secret("018159
            Secret("5553016613", "PHONE"), Secret("ZX860913909", "MEMBER_ID")]
 PATTERNS = [regex(p["regex"]) for r in RULES["recognizers"] for p in r["patterns"]]
 PATTERNS += [regex(RULES[k]) for k in ("spoken_digits", "specific_date", "filler", "not_name_before", "slug")]
+PATTERNS += [regex(r[k]) for r in RULES["recognizers"] for k in ("not_if_before", "not_if_after") if k in r]
 
 
 def _vault() -> Vault:
