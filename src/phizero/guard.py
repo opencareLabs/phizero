@@ -144,12 +144,13 @@ class Session:
         return self.guard.policy
 
     # ---- LLM hop ----
-    def mask(self, text: str, previous_turn: str | None = None, hop: str = "llm") -> str:
+    def mask(self, text: str, previous_turn: str | None = None, hop: str = "llm", engine: str | None = None) -> str:
         """Replace PHI with stable tokens.
 
         previous_turn is what the other speaker said just before. None means
         "use the last agent turn seen"; "" means "no context" (system text,
-        agent text, tool output).
+        agent text, tool output). engine: the policy engine the masked text goes to,
+        kept on the ledger event so a report can count per vendor.
         """
         prev = previous_turn if previous_turn is not None else self.last_agent_turn
         bare = _blank(text)  # tokens already in the text are never re-masked
@@ -166,16 +167,17 @@ class Session:
         spans += self._unsure_spans(bare)
         out, labels = _replace(text, spans, self.vault.token_for)
         if labels:
-            self.guard.ledger.add(hop, "masked", labels=labels, session=self.id)
+            self.guard.ledger.add(hop, "masked", engine=engine, labels=labels, session=self.id)
         return out
 
-    def mask_known(self, text: str, hop: str = "llm") -> str:
+    def mask_known(self, text: str, hop: str = "llm", engine: str | None = None) -> str:
         """Mask only values the vault already knows (exact and sound-alike). Tokens already
         in the text are left alone. Used after learn() found something the first mask missed."""
         spans = [(a, b, self.vault.label_of(t) or "PHI", t) for a, b, t in self.vault.find_known(_blank(text))]
         out, labels = _replace(text, spans, self.vault.token_for)
         if labels:
-            self.guard.ledger.add(hop, "masked", labels=labels, session=self.id, reason="found by the final check")
+            self.guard.ledger.add(hop, "masked", engine=engine, labels=labels, session=self.id,
+                                  reason="found by the final check")
         return out
 
     def note_agent_turn(self, text: str) -> None:
@@ -256,7 +258,7 @@ class Session:
                                   reason=f"{engine} not allowed PHI", session=self.id)
             return TTSRoute(self.vault.rehydrate(text), pol.local_tts, "routed", labels + raw)
         if raw:
-            text = self.mask(text, previous_turn="", hop="tts")
+            text = self.mask(text, previous_turn="", hop="tts", engine=engine)
         neutral = TOKEN.sub(lambda m: NEUTRAL.get(self.vault.label_of(m.group(0)) or "", "that detail"), text)
         self.guard.ledger.add("tts", "blocked", engine=engine, labels=labels + raw,
                               reason="PHI spoken as neutral words", session=self.id)

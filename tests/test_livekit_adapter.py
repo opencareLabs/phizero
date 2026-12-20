@@ -101,8 +101,8 @@ async def test_final_check_blocks_and_asks_again(guard, monkeypatch):
     fake = FakeLLM(["never sent"])
     agent, _, _ = _agent(guard, "lk3")
     s = agent.phz_session
-    monkeypatch.setattr(s, "mask_known", lambda text, hop="llm": text)  # simulate a value mask cannot remove
-    monkeypatch.setattr(s, "mask", lambda text, previous_turn=None, hop="llm": text)
+    monkeypatch.setattr(s, "mask_known", lambda text, hop="llm", engine=None: text)  # simulate a value mask cannot remove
+    monkeypatch.setattr(s, "mask", lambda text, previous_turn=None, hop="llm", engine=None: text)
     async with AgentSession(llm=fake) as session:
         await session.start(agent)
         result = await session.run(user_input="This is Marisol Quentaro.")

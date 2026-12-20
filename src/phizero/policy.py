@@ -12,7 +12,8 @@ from typing import Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-Kind = Literal["stt", "tts", "llm", "tool", "log", "trace", "storage", "other"]
+# observability: error and LLM-trace services (Sentry, Langfuse, LangSmith). memory: agent memory or vector stores.
+Kind = Literal["stt", "tts", "llm", "tool", "log", "trace", "storage", "observability", "memory", "other"]
 
 # The local engine the examples and docs use for sentences that carry PHI (phizero.kokoro).
 # "local-piper" still works: name it in engines and in local_tts.
