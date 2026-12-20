@@ -213,7 +213,7 @@ row names an older version or mode.
 
 | Tests (v0.7) | Count | Source |
 |---|---|---|
-| pytest | 236 passed, 2 skipped (the skips need the Kokoro model files or a Redis server) | [CI](https://github.com/opencareLabs/phizero/actions/workflows/ci.yml) |
+| pytest | 237 passed, 1 skipped in CI (the skip needs the Kokoro model files) | [CI](https://github.com/opencareLabs/phizero/actions/workflows/ci.yml) |
 | Shared cases in `spec/cases/` | 74, also run by the .NET tests (5 new in v0.7: everyday-word employers, ages of things) | [`spec/cases/`](spec/cases/) |
 | Numbers said in pieces | 4 tests: a split record number never reaches the model, logs or traces raw | [`tests/test_split_numbers.py`](tests/test_split_numbers.py) |
 | Atheris fuzzing | the `atheris` CI job, every pull request; no crash | [`fuzz.yml`](.github/workflows/fuzz.yml) |
