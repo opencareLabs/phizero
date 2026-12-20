@@ -18,7 +18,7 @@ from .detect import Detector, Span, medicine_slot
 from .ledger import Ledger
 from .policy import Policy
 from .rules import RULES
-from .vault import TOKEN, InMemoryVaultStore, Vault, VaultStore
+from .vault import _NUMRUN, TOKEN, InMemoryVaultStore, Vault, VaultStore, spoken_to_digits
 
 NEUTRAL: dict[str, str] = RULES["neutral"]
 
@@ -92,6 +92,8 @@ class PHIGuard:
             for s in sessions:
                 spans += [(a, b, s.vault.label_of(t) or "PHI") for a, b, t in s.vault.find_known(bare)]
                 spans += [(a, b, lab) for a, b, (lab, _v) in s._watch_hits(bare)]
+                if s.number_context:  # logs and traces get the same digit masking as the model
+                    spans += [(a, b, lab) for a, b, lab in digit_run_spans(bare)]
             if not sessions:
                 spans += [(a, b, lab) for a, b, (lab, _v) in _watch_find(bare, self.watched)]
             spans += [(sp.start, sp.end, sp.label) for sp in _bare_find(self.detector, text)]
@@ -107,6 +109,7 @@ class Session:
         self.id = session_id
         self.vault = Vault(guard.vault_store, session_id)
         self.last_agent_turn: str | None = None
+        self._since_number_ask = 99  # agent turns since the agent last asked for a number, an ID or a date
         self.watched: list[tuple[str, str]] = []
         self.unsure: set[str] = set()
 
@@ -151,6 +154,13 @@ class Session:
         prev = previous_turn if previous_turn is not None else self.last_agent_turn
         bare = _blank(text)  # tokens already in the text are never re-masked
         spans = [(s.start, s.end, s.label) for s in self.guard.detector.find(bare, prev)]
+        # the caller's own flow (no explicit context, or the last agent turn): the number-ask window applies
+        caller_turn = previous_turn is None or previous_turn == self.last_agent_turn
+        if (caller_turn and self.number_context) or (prev and NUMBER_ASK.search(prev)):
+            digits = digit_run_spans(bare)
+            spans += digits
+            if digits and caller_turn:  # a piece was said: the next caller turn may hold the next piece
+                self._since_number_ask = 0
         spans += [(a, b, self.vault.label_of(t) or "PHI", t) for a, b, t in self.vault.find_known(bare)]
         spans += [(a, b, lab, self.vault.token_for(lab, v)) for a, b, (lab, v) in self._watch_hits(bare)]
         spans += self._unsure_spans(bare)
@@ -171,6 +181,13 @@ class Session:
     def note_agent_turn(self, text: str) -> None:
         """Remember what the agent said, so the next caller answer has context."""
         self.last_agent_turn = text
+        self._since_number_ask = 0 if NUMBER_ASK.search(text or "") else self._since_number_ask + 1
+
+    @property
+    def number_context(self) -> bool:
+        """True for the caller turn that answers an ask for a number, an ID or a date, and the turn after it:
+        a caller often says a record number in pieces, so every 3+ digit run there is masked."""
+        return self._since_number_ask <= 1
 
     def assert_clean(self, text: str, engine: str, hop: str = "llm") -> None:
         """Raise PHIBlocked if text still holds PHI and the engine may not have it."""
@@ -363,6 +380,18 @@ def _replace(text: str, spans: list[tuple], make) -> tuple[str, list[str]]:
 
 
 _PLACEHOLDER = re.compile(r"\[[A-Z][A-Z_]*(?:_\d+)?\]")
+
+# v0.7: an agent turn that asks for a number, an ID or a date. The caller's answer, and the turn after it, may
+# hold the value in pieces ("0 1 8." then "1 5 9 0 8."); each piece is too short for the detector on its own.
+NUMBER_ASK = re.compile(r"\b(?:numbers?|digits?|id|dob|date of birth|birth\s?date|born|phone|mrn|record|member|"
+                        r"account|policy|ssn|social security|zip|postal code|code)\b", re.I)
+
+
+def digit_run_spans(bare: str) -> list[tuple[int, int, str]]:
+    """Inside the number-ask window: every run of 2 or more digits, written or spoken ("zero eight"), as an
+    ID_NUMBER span (the last piece of a split number is often two digits)."""
+    return [(m.start(), m.start() + len(m.group(0).rstrip(" ,.-/()+")), "ID_NUMBER")
+            for m in _NUMRUN.finditer(bare) if len(spoken_to_digits(m.group(0))) >= 2]
 
 
 def _blank(text: str) -> str:
