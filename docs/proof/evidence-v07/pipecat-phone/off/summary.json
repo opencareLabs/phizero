@@ -1,0 +1,104 @@
+{
+ "label": "PC CPU",
+ "mode": "off",
+ "llm": "Ollama phizero-qwen3-4b at http://127.0.0.1:11434/v1",
+ "stt": "Whisper base.en (faster-whisper, int8, CPU)",
+ "local_tts": "Kokoro-82M ONNX (phizero.kokoro)",
+ "transport": "Pipecat WebsocketServerTransport + TwilioFrameSerializer (8 kHz mu-law), ws://127.0.0.1",
+ "patients": 1,
+ "phi_values": 6,
+ "phi_to_llm": 4,
+ "phi_to_cloud_tts": 0,
+ "phi_to_logs": 5,
+ "phi_to_traces": 4,
+ "phi_to_local_tts": 0,
+ "leaked_values": {
+  "llm": [
+   "5553016613",
+   "Marisol",
+   "Quentaro",
+   "ZX860913909"
+  ],
+  "cloud_tts": [],
+  "logs": [
+   "01815908",
+   "5553016613",
+   "Marisol",
+   "Quentaro",
+   "ZX860913909"
+  ],
+  "traces": [
+   "5553016613",
+   "Marisol",
+   "Quentaro",
+   "ZX860913909"
+  ]
+ },
+ "turns_answered": "10 of 10",
+ "calls": [
+  {
+   "call": "booking-p0",
+   "kind": "booking",
+   "turns": [
+    {
+     "replied": true,
+     "seconds": 8.8
+    },
+    {
+     "replied": true,
+     "seconds": 10.5
+    },
+    {
+     "replied": true,
+     "seconds": 5.7
+    },
+    {
+     "replied": true,
+     "seconds": 5.0
+    },
+    {
+     "replied": true,
+     "seconds": 3.1
+    },
+    {
+     "replied": true,
+     "seconds": 5.3
+    }
+   ],
+   "media_frames_back": 0,
+   "media_ok": true
+  },
+  {
+   "call": "intake-p0",
+   "kind": "intake",
+   "turns": [
+    {
+     "replied": true,
+     "seconds": 4.9
+    },
+    {
+     "replied": true,
+     "seconds": 4.4
+    },
+    {
+     "replied": true,
+     "seconds": 8.7
+    },
+    {
+     "replied": true,
+     "seconds": 5.6
+    }
+   ],
+   "media_frames_back": 0,
+   "media_ok": true
+  }
+ ],
+ "kokoro_load_and_warm_s": 5.32,
+ "kokoro_first_audio_s": [],
+ "kokoro_first_audio_median_s": null,
+ "outbound_connects": 1,
+ "outbound_off_this_machine": [],
+ "log_bytes": 31655,
+ "trace_spans": 25,
+ "ledger_totals": {}
+}

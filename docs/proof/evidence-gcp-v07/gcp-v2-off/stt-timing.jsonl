@@ -1,0 +1,13 @@
+{"call": "booking-p0", "turn": 0, "ms": 3324, "audio_ms": 2675, "first_interim_ms": 1192, "interim_results": 24, "billed_s": 3}
+{"call": "booking-p0", "turn": 1, "ms": 2774, "audio_ms": 2600, "first_interim_ms": 737, "interim_results": 21, "billed_s": 3}
+{"call": "booking-p0", "turn": 2, "ms": 2880, "audio_ms": 2700, "first_interim_ms": 633, "interim_results": 16, "billed_s": 3}
+{"call": "booking-p0", "turn": 3, "ms": 3367, "audio_ms": 3150, "first_interim_ms": 943, "interim_results": 10, "billed_s": 4}
+{"call": "booking-p0", "turn": 4, "ms": 4171, "audio_ms": 3950, "first_interim_ms": 930, "interim_results": 12, "billed_s": 4}
+{"call": "refill-p0", "turn": 0, "ms": 3390, "audio_ms": 3150, "first_interim_ms": 742, "interim_results": 34, "billed_s": 4}
+{"call": "refill-p0", "turn": 1, "ms": 2122, "audio_ms": 1900, "first_interim_ms": 941, "interim_results": 8, "billed_s": 2}
+{"call": "refill-p0", "turn": 2, "ms": 2724, "audio_ms": 2500, "first_interim_ms": 739, "interim_results": 10, "billed_s": 3}
+{"call": "intake-p0", "turn": 0, "ms": 2272, "audio_ms": 2100, "first_interim_ms": 773, "interim_results": 14, "billed_s": 3}
+{"call": "intake-p0", "turn": 1, "ms": 2059, "audio_ms": 1900, "first_interim_ms": 947, "interim_results": 8, "billed_s": 2}
+{"call": "intake-p0", "turn": 2, "ms": 2872, "audio_ms": 2575, "first_interim_ms": 974, "interim_results": 14, "billed_s": 3}
+{"call": "intake-p0", "turn": 3, "ms": 5356, "audio_ms": 5100, "first_interim_ms": 661, "interim_results": 22, "billed_s": 6}
+{"call": "lab_results_guardrail-p0", "turn": 0, "ms": 2845, "audio_ms": 2425, "first_interim_ms": 714, "interim_results": 22, "billed_s": 3}
