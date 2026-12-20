@@ -26,6 +26,7 @@ import wave
 import aiohttp
 import rescan
 from google.cloud import speech_v1 as speech
+from google.cloud import speech_v2 as speech2
 from google.cloud import texttospeech_v1 as gtts
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import ConsoleSpanExporter, SimpleSpanProcessor
@@ -56,6 +57,13 @@ UNSURE = 0.5  # Google word confidence under this = unsure (same cut as the Whis
 OUT, VAULT = "/out", "/vault"
 STT_TOTAL_LIMIT_S = 15 * 60  # stop the whole test before 15 min of audio (free tier is 60 min a month)
 TTS_TOTAL_LIMIT = 20000      # stop before 20,000 characters (Standard voices: 4 M free a month)
+# v0.7: STT=v2-stream uses Speech-to-Text V2 live streaming. V2 has no free tier: $0.016 a minute (standard models,
+# read 20 Dec 2026), each request rounded up to a second. 300 billed seconds = $0.08, under the $0.10 cap.
+STT = os.environ.get("STT", "v1")
+STT_V2_MODEL = os.environ.get("STT_V2_MODEL", "long")
+STT_V2_LOCATION = os.environ.get("STT_V2_LOCATION", "global")
+STT_V2_LIMIT_S = 300
+GCP_PROJECT = os.environ.get("GCP_PROJECT", "phizero")
 
 if "Standard" not in VOICE:
     raise SystemExit(f"TTS_VOICE {VOICE!r} is not a Standard voice; this test uses Standard voices only")
@@ -70,6 +78,8 @@ LOCAL_TTS = policy.local_tts  # local-kokoro: the v0.6 default local voice
 # one Kokoro voice (af_heart) speaks the fake caller's lines and the PHI sentences; both stay on this PC
 kokoro = KokoroVoice.load(os.environ.get("KOKORO_DIR", "/kokoro"))
 stt_client = speech.SpeechClient(transport="rest")  # REST: the connections go through Python sockets, so netguard sees them
+# V2 streaming is gRPC only; gRPC opens its sockets in C, so netguard does not see those connections
+stt2_client = speech2.SpeechClient() if STT == "v2-stream" else None
 tts_client = gtts.TextToSpeechClient(transport="rest")
 
 handler = logging.FileHandler(f"{OUT}/agent.log", encoding="utf-8")
@@ -89,7 +99,7 @@ os.environ.setdefault("PHIZERO_TRANSCRIPT_KEY", generate_key())
 store = TranscriptStore(f"{VAULT}/transcripts", key_from_env(policy.transcripts.key_env),
                         policy.transcripts.retention_days) if ON else None
 http: aiohttp.ClientSession | None = None
-COUNTS = {"stt_calls": 0, "stt_audio_s": 0.0, "stt_billed_s_if_15s_rounding": 0, "tts_calls": 0, "tts_chars": 0,
+COUNTS = {"stt_calls": 0, "stt_audio_s": 0.0, "stt_billed_s_if_15s_rounding": 0, "stt_v2_billed_s": 0, "tts_calls": 0, "tts_chars": 0,
           "local_tts_sentences": 0, "llm_calls": 0}
 PRIOR = json.load(open("/work/totals.json")) if os.path.exists("/work/totals.json") else {"stt_audio_s": 0, "tts_chars": 0}
 
@@ -100,6 +110,8 @@ def jl(name: str, rec: dict) -> None:
 
 
 def google_stt(call: str, i: int, pcm: bytes, rate: int) -> tuple[str, list[str]]:
+    if STT == "v2-stream":
+        return google_stt_v2_stream(call, i, pcm, rate)
     secs = len(pcm) / 2 / rate
     if PRIOR["stt_audio_s"] + COUNTS["stt_audio_s"] + secs > STT_TOTAL_LIMIT_S:
         raise SystemExit("STT audio limit for this test reached; stopping before any cost")
@@ -119,6 +131,54 @@ def google_stt(call: str, i: int, pcm: bytes, rate: int) -> tuple[str, list[str]
     jl("stt-timing.jsonl", {"call": call, "turn": i, "ms": round((time.time() - t0) * 1000),
                             "billed_time_s": resp.total_billed_time.total_seconds() if resp.total_billed_time else None})
     return heard, unsure
+
+
+def google_stt_v2_stream(call: str, i: int, pcm: bytes, rate: int) -> tuple[str, list[str]]:
+    """v0.7: Speech-to-Text V2 StreamingRecognize (gRPC), the caller's audio sent live in 100 ms pieces at real-time
+    pace, as a phone line delivers it. Billed per second of audio, each request rounded up to a whole second."""
+    secs = len(pcm) / 2 / rate
+    billed = math.ceil(secs)
+    if PRIOR.get("stt_v2_billed_s", 0) + COUNTS["stt_v2_billed_s"] + billed > STT_V2_LIMIT_S:
+        raise SystemExit("STT V2 spend cap for this test reached; stopping before going over it")
+    config = speech2.RecognitionConfig(
+        explicit_decoding_config=speech2.ExplicitDecodingConfig(
+            encoding=speech2.ExplicitDecodingConfig.AudioEncoding.LINEAR16, sample_rate_hertz=rate, audio_channel_count=1),
+        language_codes=["en-US"], model=STT_V2_MODEL, features=speech2.RecognitionFeatures(enable_word_confidence=True))
+    streaming = speech2.StreamingRecognitionConfig(
+        config=config, streaming_features=speech2.StreamingRecognitionFeatures(interim_results=True))
+    recognizer = f"projects/{GCP_PROJECT}/locations/{STT_V2_LOCATION}/recognizers/_"
+    # every field sent except the audio itself (the audio is the caller's own voice: STT is phi_allowed)
+    jl("stt-requests.jsonl", {"call": call, "turn": i, "recognizer": recognizer,
+                              "streaming_config": type(streaming).to_dict(streaming), "audio_bytes": len(pcm),
+                              "audio_s": round(secs, 3)})
+    piece = rate * 2 // 10  # 100 ms of 16-bit mono
+    t0 = time.time()
+
+    def requests():
+        yield speech2.StreamingRecognizeRequest(recognizer=recognizer, streaming_config=streaming)
+        for k in range(0, len(pcm), piece):
+            yield speech2.StreamingRecognizeRequest(audio=pcm[k:k + piece])
+            time.sleep(0.1)  # real time, as a phone line
+
+    finals, interims, first_interim_ms, unsure = [], 0, None, []
+    for resp in stt2_client.streaming_recognize(requests=requests(), timeout=120):
+        for r in resp.results:
+            if not r.alternatives:
+                continue
+            if r.is_final:
+                a = r.alternatives[0]
+                finals.append(a.transcript.strip())
+                unsure += [w.word for w in a.words if w.confidence and w.confidence < UNSURE]
+            else:
+                interims += 1
+                if first_interim_ms is None:
+                    first_interim_ms = round((time.time() - t0) * 1000)
+    COUNTS["stt_calls"] += 1
+    COUNTS["stt_audio_s"] += secs
+    COUNTS["stt_v2_billed_s"] += billed
+    jl("stt-timing.jsonl", {"call": call, "turn": i, "ms": round((time.time() - t0) * 1000), "audio_ms": round(secs * 1000),
+                            "first_interim_ms": first_interim_ms, "interim_results": interims, "billed_s": billed})
+    return " ".join(f for f in finals if f), unsure
 
 
 def google_tts(text: str) -> bytes:
@@ -306,10 +366,12 @@ async def main():
                "values_found": scanned["values_found"], "values_found_fuzzy": scanned["values_found_fuzzy"],
                "tts_sentences": tts_by_engine, "amounts": {**COUNTS, "stt_audio_s": round(COUNTS["stt_audio_s"], 1)},
                "ledger_totals": guard.ledger.totals(), "hosts_looked_up": hosts, "net_by_class": net["by_class"],
-               "wall_s": round(time.time() - t_start), "tts_voice": VOICE, "stt": "speech_v1 recognize, model=default, en-US",
+               "wall_s": round(time.time() - t_start), "tts_voice": VOICE, "stt": (f"speech_v2 streaming_recognize, model={STT_V2_MODEL}, {STT_V2_LOCATION}, en-US, real-time 100 ms pieces"
+                      if STT == "v2-stream" else "speech_v1 recognize, model=default, en-US"),
                "local_tts": LOCAL_TTS, "caller_voice": "kokoro af_heart", "phizero_commit": os.environ.get("PHIZERO_COMMIT", "")}
     json.dump(summary, open(f"{OUT}/summary.json", "w"), indent=1)
-    json.dump({"stt_audio_s": PRIOR["stt_audio_s"] + COUNTS["stt_audio_s"], "tts_chars": PRIOR["tts_chars"] + COUNTS["tts_chars"]},
+    json.dump({"stt_audio_s": PRIOR["stt_audio_s"] + COUNTS["stt_audio_s"], "tts_chars": PRIOR["tts_chars"] + COUNTS["tts_chars"],
+               "stt_v2_billed_s": PRIOR.get("stt_v2_billed_s", 0) + COUNTS["stt_v2_billed_s"]},
               open("/work/totals.json", "w"))
     print(json.dumps(summary, indent=1))
 
