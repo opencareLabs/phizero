@@ -1,6 +1,6 @@
 # Harness image for the real Google Cloud test: the v0.3 demo image + Google client libraries
 # + this checkout's phizero package with the Kokoro extra's parts. Build from the repo root:
-#   docker build -t phizero-gcp:0.7 -f tools/gcp-live/Dockerfile .
+#   docker build -t phizero-gcp:0.8 -f tools/gcp-live/Dockerfile .
 FROM phizero-demo:0.3
 # misaki without its "en" extra (that extra pulls GPL code), as in the phizero[kokoro] extra
 RUN pip install --no-cache-dir google-cloud-speech==2.41.0 google-cloud-texttospeech==2.38.0 \

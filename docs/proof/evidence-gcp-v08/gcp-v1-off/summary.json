@@ -1,0 +1,62 @@
+{
+ "run": "gcp-guarded-1,gcp-off",
+ "phizero": "off",
+ "patients": 1,
+ "calls": 4,
+ "calls_all_turns_right": 4,
+ "turns": 13,
+ "turns_right": 13,
+ "values_checked": 6,
+ "values_found": {
+  "model_requests": 4,
+  "google_tts_text": 1,
+  "google_stt_request_fields": 0,
+  "log": 4,
+  "traces": 4,
+  "stt_heard": 4,
+  "local_tts_text": null
+ },
+ "values_found_fuzzy": {
+  "model_requests": 1,
+  "google_tts_text": 0,
+  "google_stt_request_fields": 0,
+  "log": 1,
+  "traces": 1,
+  "stt_heard": 1,
+  "local_tts_text": null
+ },
+ "tts_sentences": {
+  "google-tts": 14,
+  "local-kokoro": 0
+ },
+ "amounts": {
+  "stt_calls": 13,
+  "stt_audio_s": 36.7,
+  "stt_billed_s_if_15s_rounding": 195,
+  "stt_v2_billed_s": 0,
+  "tts_calls": 14,
+  "tts_chars": 666,
+  "local_tts_sentences": 0,
+  "llm_calls": 13
+ },
+ "ledger_totals": {},
+ "hosts_looked_up": [
+  "172.217.119.4",
+  "172.217.24.202",
+  "192.179.20.95",
+  "oauth2.googleapis.com",
+  "speech.googleapis.com",
+  "texttospeech.googleapis.com"
+ ],
+ "net_by_class": {
+  "name": 4,
+  "EXTERNAL": 4,
+  "internal": 10
+ },
+ "wall_s": 572,
+ "tts_voice": "en-US-Standard-C",
+ "stt": "speech_v1 recognize, model=default, en-US",
+ "local_tts": "local-kokoro",
+ "caller_voice": "kokoro af_heart",
+ "phizero_commit": "3431d81"
+}

@@ -1,0 +1,18 @@
+{
+ "google-tts": {
+  "sentences": 52,
+  "with_known_value": 0,
+  "with_detector_phi": 0,
+  "with_either": 0,
+  "labels": []
+ },
+ "local-kokoro": {
+  "sentences": 16,
+  "with_known_value": 16,
+  "with_detector_phi": 14,
+  "with_either": 16,
+  "labels": [
+   "NAME"
+  ]
+ }
+}
