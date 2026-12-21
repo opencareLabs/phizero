@@ -1,0 +1,14 @@
+{
+ "mode": "off",
+ "traces": 6,
+ "trace_ids": [
+  "e91d035bae78fa603c9a3c58f8d424d0",
+  "067c92177f7adacd5ef433708d7591df",
+  "ab79291fb8e9af6b9a3398a37b2cc07b",
+  "44e68f74bfe00932eb2883bb35f3677d",
+  "3db97e09e863e9ac31b7091eff159eb0",
+  "84f3a755bd6cf27f58081670bbd708f4"
+ ],
+ "phi_values": 18,
+ "langfuse_scrubbed_events": 0
+}

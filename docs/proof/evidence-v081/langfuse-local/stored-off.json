@@ -1,0 +1,36 @@
+{
+ "label": "off",
+ "traces_sent": 6,
+ "traces_stored": 6,
+ "observations_stored": 36,
+ "clickhouse_rows": 144,
+ "minio_files": 2,
+ "phi_values": 18,
+ "phi_in_api": 18,
+ "phi_in_clickhouse": 18,
+ "phi_in_minio_all_events": 18,
+ "labels_found": {
+  "api": [
+   "ADDRESS",
+   "MEMBER_ID",
+   "MRN",
+   "NAME",
+   "PHONE"
+  ],
+  "clickhouse": [
+   "ADDRESS",
+   "MEMBER_ID",
+   "MRN",
+   "NAME",
+   "PHONE"
+  ],
+  "minio_all_events": [
+   "ADDRESS",
+   "MEMBER_ID",
+   "MRN",
+   "NAME",
+   "PHONE"
+  ]
+ },
+ "langfuse_version": "4.101.0"
+}

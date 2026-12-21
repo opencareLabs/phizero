@@ -34,6 +34,22 @@ def _digit_runs(text: str) -> list[str]:
 _DECIMAL = re.compile(r"\d\.\d")
 # a time, a date or a decimal with a fraction ("19:21:48.219", "13:51:33.896170Z", "2026-12-20", "8.25") is not a piece
 _CLOCK = re.compile(r"\d+\.\d{2,}|\d{4}-\d{2}-\d{2}.*")
+# a value right after a version key ("scope.version": "5.3.0", sdk.version=1.45.3) is a software version, not a piece
+_VERSION_KEY = re.compile(r"version[\"']?\s*[:=]\s*[\"']?$")
+_ASCII_ALNUM = frozenset("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
+
+
+def _in_long_id(text: str, start: int, end: int) -> bool:
+    """A run at the edge of a long letters-and-digits word is part of an ID, not a piece: a trace or span id
+    such as "319c0e5f8a2b7d41" (12+ characters with a letter in them). Only a written run counts here."""
+    if not text[start:end].isdigit():
+        return False
+    a, b = start, end
+    while a > 0 and text[a - 1] in _ASCII_ALNUM:
+        a -= 1
+    while b < len(text) and text[b] in _ASCII_ALNUM:
+        b += 1
+    return b - a >= 12 and any(c.isalpha() for c in text[a:b])
 
 
 def _piece_runs(text: str) -> list[str]:
@@ -49,10 +65,12 @@ def _piece_runs(text: str) -> list[str]:
         raw = m.group(0).rstrip(" ,.-/()+")
         before = text[m.start() - 1] if m.start() > 0 else " "
         after = text[m.start() + len(raw)] if m.start() + len(raw) < len(text) else " "
-        if _CLOCK.fullmatch(raw) or before == ":" or after == ":" or _json_number(text, m.start()):
-            continue  # a time, a date, a decimal with a fraction, or a JSON number ("input_tokens": 166)
+        if _CLOCK.fullmatch(raw) or before == ":" or after == ":" or _json_number(text, m.start()) \
+                or _VERSION_KEY.search(text[max(0, m.start() - 24):m.start()]):
+            continue  # a time, a date, a decimal with a fraction, a JSON number ("input_tokens": 166) or a version
         if len(d) >= 3:
-            if not (before.isalnum() and after.isalnum()):  # not inside an ID ("0x2a016bf0")
+            # not inside an ID ("0x2a016bf0") nor at the edge of a long one ("319c0e5f8a2b7d41")
+            if not (before.isalnum() and after.isalnum()) and not _in_long_id(text, m.start(), m.start() + len(raw)):
                 out.append(d)
             continue
         if not (before.isalnum() or before in ":-/#_=" or after.isalnum() or after in ":_" or _DECIMAL.fullmatch(raw)

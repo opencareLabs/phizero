@@ -1,0 +1,18 @@
+{
+ "label": "on",
+ "traces_sent": 6,
+ "traces_stored": 6,
+ "observations_stored": 36,
+ "clickhouse_rows": 72,
+ "minio_files": 1,
+ "phi_values": 18,
+ "phi_in_api": 0,
+ "phi_in_clickhouse": 0,
+ "phi_in_minio_all_events": 0,
+ "labels_found": {
+  "api": [],
+  "clickhouse": [],
+  "minio_all_events": []
+ },
+ "langfuse_version": "4.101.0"
+}
