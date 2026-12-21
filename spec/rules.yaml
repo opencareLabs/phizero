@@ -185,6 +185,30 @@ recognizers:
       - name: api_key_shape
         score: 0.9
         regex: '\b(?:sk|pk|rk)-(?:live-|test-|proj-|ant-)?[a-z0-9_-]{16,}|\b(?:sk|pk|rk)_(?:live|test)_[a-z0-9]{16,}|\bakia[0-9a-z]{16}\b|\bgh[pousr]_[a-z0-9]{36}\b|\baiza[0-9a-z_-]{35}|\bxox[abprs]-[a-z0-9-]{10,}|\beyj[a-z0-9_-]{10,}\.[a-z0-9_-]{10,}\.[a-z0-9_-]{10,}'
+  # v0.8.1: an email said aloud, as speech-to-text writes it ("john underscore doe at example dot com").
+  # With "underscore", "dot" or "dash" inside the name part it is an email anywhere. With a one-word name
+  # part ("tomwilson at example.net") it needs a mail word among the 5 words before it, so "I'll be at
+  # work dot" and the like stay. The whole thing is masked: name part, "at" and the domain.
+  - entity: PHZ_EMAIL_SPOKEN
+    label: EMAIL
+    context: [email, e-mail, mail, address, send, reply, inbox]
+    patterns:
+      - name: email_spoken_joined
+        score: 0.85
+        regex: '\b[a-z0-9]+(?:\s+(?:underscore|dot|dash|hyphen|period)\s+[a-z0-9]+)+\s+at\s+[a-z0-9-]+(?:\s+dot\s+[a-z0-9-]+|\.[a-z0-9-]+)+\b'
+      - name: email_spoken
+        score: 0.3
+        regex: '\b[a-z0-9]+\s+at\s+[a-z0-9-]+(?:\s+dot\s+(?:com|org|net|io|me|co|uk|edu|gov|us|ca|au|in|de|info|biz)|\.(?:com|org|net|io|me|co|uk|edu|gov|us|ca|au|in|de|info|biz))+\b'
+  # v0.8.1: a social security number after "SSN", "social security (number)" or "my social", also with
+  # no space after "SSN" ("SSN512-44-8890", as speech-to-text writes it) and in any grouping of 9 digits.
+  - entity: PHZ_SSN_CUE
+    label: SSN
+    context: []
+    patterns:
+      - name: ssn_after_cue
+        score: 0.85
+        group: 1
+        regex: '\b(?:ssn|social\s+security(?:\s+(?:number|no\.?))?|my\s+social)(?:\s+(?:number|is|was))*\s*[:#-]?\s*((?:\d[\s-]?){8}\d)(?!\d)'
 
 # When two finds overlap, the higher one keeps its label.
 priority: {DOB: 9, MRN: 9, MEMBER_ID: 9, SECRET: 10, PHONE: 8, SSN: 8, ADDRESS: 7, EMAIL: 7, NAME: 6, CARD: 6, IBAN: 6,

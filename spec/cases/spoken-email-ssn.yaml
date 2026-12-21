@@ -1,0 +1,48 @@
+about: >
+  v0.8.1: emails said aloud as speech-to-text writes them ("underscore", "dot", "at"), and social security
+  numbers after "SSN" or "social security", also glued to "SSN" with no space. Both libraries read the same
+  rules (spec/rules.yaml PHZ_EMAIL_SPOKEN, PHZ_SSN_CUE), so they score the same. Each kind has a case that
+  must stay. Every value is invented.
+cases:
+  - id: spoken-email-with-underscore
+    steps:
+      - mask: My email is john underscore doe at example dot com
+        previous_turn: ""
+        labels: [EMAIL]
+        present: [My email is]
+        absent: [john, example]
+  - id: spoken-email-with-dot-in-the-name
+    steps:
+      - mask: Send it to maria dot lopez at mailbox dot org please.
+        previous_turn: ""
+        labels: [EMAIL]
+        absent: [lopez, mailbox]
+  - id: spoken-email-one-word-after-a-mail-word
+    steps:
+      - mask: Please reply to tomwilson at example.net
+        previous_turn: ""
+        labels: [EMAIL]
+        absent: [tomwilson]
+  - id: at-a-place-stays
+    steps:
+      - mask: I'll be at work by nine, then at the gym.
+        previous_turn: ""
+        expect: I'll be at work by nine, then at the gym.
+  - id: ssn-glued-to-the-cue
+    steps:
+      - mask: SSN512-44-8890
+        previous_turn: ""
+        labels: [SSN]
+        absent: ['512', '8890']
+  - id: ssn-in-spaced-digits
+    steps:
+      - mask: My social security number is 4 0 1 2 2 3 3 4 4.
+        previous_turn: ""
+        labels: [SSN]
+        present: [My social security number is]
+        absent: [3 3 4 4]
+  - id: social-words-without-a-number-stay
+    steps:
+      - mask: My social worker visits on Tuesdays.
+        previous_turn: ""
+        expect: My social worker visits on Tuesdays.

@@ -209,6 +209,10 @@ def _digits(s: str) -> int:
     return len(words) + doubles
 
 
+# v0.8.1: the labels detection.keep_dates_places leaves in the text (expert determination, not Safe Harbor).
+KEPT_BY_EXPERT_DETERMINATION = frozenset({"DATE", "LOCATION"})
+
+
 class Detector:
     """Finds PHI spans. One instance can serve many sessions."""
 
@@ -262,6 +266,8 @@ class Detector:
         spans += self._whole_answer(text, expected, spans)
         spans = _grow_names(text, spans)
         spans = [s for s in spans if not (s.label == "NAME" and medicine_slot(text, s.start))]
+        if self.cfg.keep_dates_places:
+            spans = [s for s in spans if s.label not in KEPT_BY_EXPERT_DETERMINATION]
         return _merge([t for t in (_trim(text, s) for s in spans) if t])
 
     @staticmethod

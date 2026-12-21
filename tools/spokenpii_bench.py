@@ -53,12 +53,12 @@ def rows(vsk: Path) -> list[dict]:
     return [json.loads(line) for line in (vsk / DATA).read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
-def redact(vsk: Path, out: Path, spacy_model: str) -> Path:
+def redact(vsk: Path, out: Path, spacy_model: str, keep_dates_places: bool = False) -> Path:
     """PHIZero (Python) over every line: one new session per line, the LLM-hop mask."""
     from phizero import PHIGuard, Policy
     from phizero.policy import Detection
 
-    guard = PHIGuard(Policy(detection=Detection(spacy_model=spacy_model)))
+    guard = PHIGuard(Policy(detection=Detection(spacy_model=spacy_model, keep_dates_places=keep_dates_places)))
     with out.open("w", encoding="utf-8") as f:
         for i, r in enumerate(rows(vsk)):
             masked = guard.session(f"b{i}").mask(r["asr"])
@@ -117,6 +117,7 @@ def main(argv: list[str] | None = None) -> int:
     r = sub.add_parser("run", help="fetch, redact with PHIZero (Python), score")
     r.add_argument("--out", default="spokenpii-bench")
     r.add_argument("--spacy-model", default="en_core_web_lg")
+    r.add_argument("--keep-dates-places", action="store_true", help="detection.keep_dates_places: true (expert determination)")
     s = sub.add_parser("score", help="score a redacted JSONL (e.g. from the .NET harness)")
     s.add_argument("--redacted", required=True)
     s.add_argument("--engine", default="PHIZero (.NET)")
@@ -132,9 +133,10 @@ def main(argv: list[str] | None = None) -> int:
     out.mkdir(parents=True, exist_ok=True)
     if a.cmd == "run":
         from phizero import __version__
-        red = redact(vsk, out / "redacted-python.jsonl", a.spacy_model)
-        res = score(vsk, red, f"PHIZero {__version__} (Python, {a.spacy_model})")
-        name = "python"
+        keep = a.keep_dates_places
+        name = "python-keep-dates-places" if keep else "python"
+        red = redact(vsk, out / f"redacted-{name}.jsonl", a.spacy_model, keep)
+        res = score(vsk, red, f"PHIZero {__version__} (Python, {a.spacy_model}{', keep_dates_places' if keep else ''})")
     else:
         res = score(vsk, Path(a.redacted), a.engine)
         name = "score"
