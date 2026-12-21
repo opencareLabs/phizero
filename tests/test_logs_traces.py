@@ -125,3 +125,69 @@ def test_event_name_allow_list_is_exact(guard, name):
 def test_unknown_events_setting_is_checked(guard):
     with pytest.raises(ValueError, match="rename"):
         PHIScrubSpanProcessor(None, guard, unknown_events="keep")
+
+
+# ---- v0.8: exception text and keypad / secret fields ----
+
+def test_retry_error_text_with_the_spoken_sentence_is_scrubbed(guard):
+    """livekit/agents#8716: a TTS retry error puts the sentence it tried to speak into the log body,
+    which a filter on structured fields alone misses. PHIScrubFilter scrubs the message and the
+    exception text."""
+    _seed(guard)
+    lg, buf = _logger(guard)
+    sentence = "Marisol Quentaro, your MRN is 44729183 and we will call 555 210 4491."
+    try:
+        raise RuntimeError(f"failed to synthesize speech, retrying in 2.0s: text={sentence!r}")
+    except RuntimeError:
+        lg.warning("tts retry", exc_info=True, extra={"lk.attempt": 2})
+    lg.error(f"APIStatusError 500 from tts: {{'input': {sentence!r}}}")
+    assert scan_text(buf.getvalue(), SECRETS) == []
+    assert "retrying in 2.0s" in buf.getvalue() and "Traceback" in buf.getvalue()  # still useful
+
+
+def test_otel_exception_message_and_status_are_scrubbed(guard):
+    """opentelemetry-python-contrib#5426: secrets stay in exception.message and the status text."""
+    _seed(guard)
+    exp = InMemorySpanExporter()
+    tp = TracerProvider()
+    tp.add_span_processor(PHIScrubSpanProcessor(SimpleSpanProcessor(exp), guard))
+    with pytest.raises(ValueError), tp.get_tracer("t").start_as_current_span("tool call"):
+        raise ValueError(f"lookup failed for {LINE}")
+    span = exp.get_finished_spans()[0]
+    out = str(span.to_json())
+    assert scan_text(out, SECRETS) == []
+    ev = [e for e in span.events if e.name == "exception"][0]
+    assert "lookup failed for" in ev.attributes["exception.message"]
+    assert "exception.stacktrace" in ev.attributes and "[NAME]" in span.status.description
+
+
+def test_keypad_and_secret_fields_are_replaced_whole(guard):
+    """N5: Twilio's gather form (Digits), LiveKit's lk.pii.dtmf_inputs, a password field."""
+    lg, buf = _logger(guard)
+    records = []
+    keep = logging.Handler()
+    keep.emit = records.append
+    keep.addFilter(PHIScrubFilter(guard))
+    lg.addHandler(keep)
+    lg.info("gather done", extra={"Digits": "4990", "lk.pii.dtmf_inputs": "1 2 3 4", "form": {"password": "hunter2",
+            "CallSid": "CA1f00"}, "pin_tries": 2})
+    lg.info("webhook body Digits=1234&From=%2B15552104491&CallSid=CA1f00")
+    rec = records[0]
+    assert rec.Digits == "[SECRET]" and getattr(rec, "lk.pii.dtmf_inputs") == "[SECRET]"
+    assert rec.form == {"password": "[SECRET]", "CallSid": "CA1f00"} and rec.pin_tries == 2
+    out = buf.getvalue()
+    for v in ("1234",):
+        assert v not in out, (v, out)
+    assert "CallSid=CA1f00" in out
+
+
+def test_keypad_span_attributes_are_replaced(guard):
+    exp = InMemorySpanExporter()
+    tp = TracerProvider()
+    tp.add_span_processor(PHIScrubSpanProcessor(SimpleSpanProcessor(exp), guard))
+    with tp.get_tracer("t").start_as_current_span("gather") as sp:
+        sp.set_attribute("twilio.Digits", "4990")
+        sp.set_attribute("dtmf", "123")
+        sp.set_attribute("call.sid", "CA1f00")
+    attrs = exp.get_finished_spans()[0].attributes
+    assert attrs["twilio.Digits"] == "[SECRET]" and attrs["dtmf"] == "[SECRET]" and attrs["call.sid"] == "CA1f00"

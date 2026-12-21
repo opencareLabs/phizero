@@ -14,13 +14,24 @@ from dataclasses import dataclass
 from typing import Any
 
 from . import fuzzy, spelled
-from .detect import Detector, Span, medicine_slot
+from .detect import Detector, Span, expected_label, medicine_slot
 from .ledger import Ledger
 from .policy import Policy
-from .rules import RULES
+from .rules import RULES, regex
 from .vault import _NUMRUN, TOKEN, InMemoryVaultStore, Vault, VaultStore, spoken_to_digits
 
 NEUTRAL: dict[str, str] = RULES["neutral"]
+
+# v0.8 (A3): token-shaped text, for label names from the shared rules only ("[STEP_2]" is prompt text).
+TOKEN_LABELS = sorted(set(RULES["priority"]) | set(NEUTRAL) | {"PHI"}, key=lambda s: (-len(s), s))
+_L = "|".join(TOKEN_LABELS)
+SPOKEN_TOKEN = re.compile(rf"\[({_L})(?:_\d+)?\]|\b({_L})_\d+\b")
+UNKNOWN_TOKEN_WORDS: str = RULES["unknown_token"]
+# v0.8 (N5): keypad entries sent as text, and secret-named fields in logs and traces.
+KEYPAD = regex(RULES["keypad"])
+SECRET_FIELDS = regex(RULES["secret_fields"])
+SECRET_FIELD_TEXT = regex(RULES["secret_field_text"])
+_KEYPAD_LABELS = {"SECRET", "CARD", "EXPIRY", "PHONE", "MRN", "MEMBER_ID", "DOB"}
 
 
 class PHIBlocked(Exception):
@@ -77,6 +88,29 @@ class PHIGuard:
         with self._lock:
             return [v for s in self._sessions.values() for v in s.vault.values()]
 
+    def for_memory(self, text: str, session_id: str | None = None, engine: str | None = None) -> str:
+        """v0.8 (N3): text about to be written to agent memory or a vector store. With a session id,
+        PHI becomes that session's tokens (labels in policy.memory.allow_labels stay real) and the
+        tokens stop resolving when the session ends. Without one, a one-way scrub ([NAME])."""
+        if session_id is not None:
+            return self.session(session_id).for_memory(text, engine=engine)
+        out = self.scrub(text)
+        self.ledger.add("memory", "scrubbed", engine=engine)
+        return out
+
+    def scrub_field(self, key: Any, value: Any) -> Any:
+        """One log or trace field. A field named like a keypad entry or a secret (spec/rules.yaml
+        secret_fields: Digits, dtmf*, password, pin, otp, api_key) is replaced whole by [SECRET]."""
+        if value is not None and isinstance(key, str) and SECRET_FIELDS.search(key) and not isinstance(value, bool):
+            return "[SECRET]"
+        if isinstance(value, str):
+            return self.scrub(value)
+        if isinstance(value, dict):
+            return {k: self.scrub_field(k, x) for k, x in value.items()}
+        if isinstance(value, (list, tuple)):
+            return type(value)(self.scrub_field(key, x) for x in value)
+        return value
+
     def scrub(self, text: str) -> str:
         """One-way scrub for logs and traces: every known or detected value -> [LABEL].
 
@@ -86,9 +120,12 @@ class PHIGuard:
         """
         with self._lock:
             sessions = list(self._sessions.values())
+        # v0.8 (N5): "Digits=1234", "pin: 4990", '"password": "x"' lose the value
+        text = SECRET_FIELD_TEXT.sub(lambda m: m.group(1) + m.group(2) + "[SECRET]", text)
         for _ in range(3):
             spans: list[tuple[int, int, str]] = []
             bare = _blank(text)
+            spans += [(a, b, "ID_NUMBER") for a, b in keypad_spans(bare)]
             for s in sessions:
                 spans += [(a, b, s.vault.label_of(t) or "PHI") for a, b, t in s.vault.find_known(bare)]
                 spans += [(a, b, lab) for a, b, (lab, _v) in s._watch_hits(bare)]
@@ -112,6 +149,17 @@ class Session:
         self._since_number_ask = 99  # agent turns since the agent last asked for a number, an ID or a date
         self.watched: list[tuple[str, str]] = []
         self.unsure: set[str] = set()
+        # v0.8 (N1, N7): where each token came from, and what the tools returned, in this call
+        self.verified = False
+        self._from_record: set[str] = set()
+        self._caller_said: set[str] = set()
+        self._tool_values: set[str] = set()
+
+    def set_verified(self, verified: bool = True) -> None:
+        """v0.8 (N1): the app matched the caller to the record (its own check). With policy
+        read_back.enabled, record values of the gated labels may then be spoken in part."""
+        self.verified = verified
+        self.guard.ledger.add("tts", "verified" if verified else "unverified", session=self.id)
 
     def watch(self, label: str, values: list[str]) -> None:
         """Like PHIGuard.watch, for this session only (e.g. the record found by caller ID)."""
@@ -165,9 +213,18 @@ class Session:
         spans += [(a, b, self.vault.label_of(t) or "PHI", t) for a, b, t in self.vault.find_known(bare)]
         spans += [(a, b, lab, self.vault.token_for(lab, v)) for a, b, (lab, v) in self._watch_hits(bare)]
         spans += self._unsure_spans(bare)
+        # v0.8 (N5): keypad entries are masked in every turn, whatever the window
+        if keypad := keypad_spans(bare):
+            exp = expected_label(prev) or expected_label(self.last_agent_turn)
+            spans += [(a, b, exp if exp in _KEYPAD_LABELS else "ID_NUMBER") for a, b in keypad]
         out, labels = _replace(text, spans, self.vault.token_for)
         if labels:
             self.guard.ledger.add(hop, "masked", engine=engine, labels=labels, session=self.id)
+            new = _tokens(out) - _tokens(text)
+            if hop.endswith(":result"):
+                self._from_record |= new
+            elif hop == "llm" and previous_turn != "":
+                self._caller_said |= new
         return out
 
     def mask_known(self, text: str, hop: str = "llm", engine: str | None = None) -> str:
@@ -205,7 +262,9 @@ class Session:
         """Add a value this session should treat as known PHI, before anyone says it
         (e.g. the record your own system looked up for this caller). Returns its token.
         Known names then also match when STT garbles them."""
-        return self.vault.token_for(label, value)
+        tok = self.vault.token_for(label, value)
+        self._from_record.add(tok)
+        return tok
 
     def _raw_spans(self, text: str) -> list[tuple[int, int, str]]:
         """The full check: known values (exact and sound-alike) and the detector,
@@ -243,6 +302,7 @@ class Session:
     def for_tts(self, text: str, engine: str) -> TTSRoute:
         """Decide what a TTS engine gets for this LLM reply (which may hold tokens)."""
         pol = self.policy
+        text = self._speakable(text, engine)
         tokens = [m.group(0) for m in TOKEN.finditer(text) if self.vault.value_of(m.group(0))]
         labels = [self.vault.label_of(t) for t in tokens]
         raw = self._raw_labels(text)
@@ -263,6 +323,53 @@ class Session:
         self.guard.ledger.add("tts", "blocked", engine=engine, labels=labels + raw,
                               reason="PHI spoken as neutral words", session=self.id)
         return TTSRoute(neutral, engine, "blocked", labels + raw)
+
+    def _speakable(self, text: str, engine: str) -> str:
+        """What may be said at all, before routing (v0.8). Token-shaped text this call did not issue
+        becomes neutral words (A3; never a guessed value). A SECRET is never spoken. With the read-back
+        gate on (N1), a record value of a gated label the caller did not say is held until verified,
+        then spoken in part only."""
+        unknown: list[str] = []
+
+        def drop_unknown(m: re.Match) -> str:
+            whole = m.group(0)
+            if whole.startswith("[") and self.vault.value_of(whole):
+                return whole
+            unknown.append(m.group(1) or m.group(2))
+            return UNKNOWN_TOKEN_WORDS
+
+        text = SPOKEN_TOKEN.sub(drop_unknown, text)
+        if unknown:
+            self.guard.ledger.add("tts", "unknown_token", engine=engine, labels=unknown, session=self.id,
+                                  reason="token not issued in this call, spoken as neutral words")
+        rb = self.policy.read_back
+        secret: list[str] = []
+        held: list[str] = []
+        part: list[str] = []
+
+        def gate(m: re.Match) -> str:
+            t = m.group(0)
+            lab = self.vault.label_of(t)
+            if lab == "SECRET":
+                secret.append(lab)
+                return NEUTRAL["SECRET"]
+            if rb.enabled and lab in rb.labels and t in self._from_record and t not in self._caller_said:
+                if self.verified and rb.partial_after_verified:
+                    tail = re.sub(r"[^A-Za-z0-9]", "", self.vault.value_of(t) or "")[-rb.partial_chars:]
+                    part.append(lab)
+                    return "the one ending in " + " ".join(tail)
+                held.append(lab)
+                return NEUTRAL.get(lab or "", UNKNOWN_TOKEN_WORDS)
+            return t
+
+        text = TOKEN.sub(gate, text)
+        for action, labs, why in (("blocked", secret, "a secret is never spoken"),
+                                  ("held", held, "read-back gate: record value, caller not verified"
+                                   if not self.verified else "read-back gate: never read back in full"),
+                                  ("partial", part, "read-back gate: last characters only")):
+            if labs:
+                self.guard.ledger.add("tts", action, engine=engine, labels=labs, reason=why, session=self.id)
+        return text
 
     def tts_stream(self, engine: str) -> TTSStream:
         """For a streamed LLM reply: push() each chunk, end() at the end; each returns the TTS routes
@@ -291,21 +398,52 @@ class Session:
             return v
 
         out = walk(args)
+        bad_ids = [k for k in (cfg.id_args if cfg else []) if isinstance(args, dict) and k in args
+                   and not self._issued(args[k])]
+        if bad_ids:
+            self.guard.ledger.add(hop, "blocked", labels=["ID_NUMBER"] * len(bad_ids),
+                                  reason=f"id argument(s) {bad_ids} not issued in this call", session=self.id)
+            raise PHIBlocked(hop, ["ID_NUMBER"] * len(bad_ids),
+                             f"tool {tool!r}: {bad_ids} must be a token or a tool result from this call")
         if bad:
             self.guard.ledger.add(hop, "blocked", labels=bad, reason="PHI label not in tool allowlist", session=self.id)
             raise PHIBlocked(hop, bad, f"tool {tool!r} may not receive {sorted(set(bad))}")
         self.guard.ledger.add(hop, "rehydrated" if given else "allowed", labels=given, session=self.id)
         return out
 
+    def _issued(self, v: Any) -> bool:
+        """v0.8 (N7): a token this call issued, or a value a tool returned in this call."""
+        if not isinstance(v, (str, int)) or isinstance(v, bool):
+            return False
+        s = str(v).strip()
+        return bool(TOKEN.fullmatch(s) and self.vault.value_of(s)) or s in self._tool_values
+
     def tool_result(self, tool: str, result: Any) -> Any:
         """Mask what a tool returns before it goes back into the LLM context."""
         if isinstance(result, str):
-            return self.mask(result, previous_turn="", hop=f"tool:{tool}:result")
+            out = self.mask(result, previous_turn="", hop=f"tool:{tool}:result")
+            for v in (result.strip(), out.strip()):
+                if len(v) <= 64:
+                    self._tool_values.add(v)  # an ID the model may pass to the next tool
+            return out
         if isinstance(result, dict):
             return {k: self.tool_result(tool, v) for k, v in result.items()}
         if isinstance(result, (list, tuple)):
             return [self.tool_result(tool, v) for v in result]
+        if isinstance(result, int) and not isinstance(result, bool):
+            self._tool_values.add(str(result))
         return result
+
+    # ---- memory hop ----
+    def for_memory(self, text: str, engine: str | None = None) -> str:
+        """v0.8 (N3): mask text before an agent-memory or vector-store write. Every find becomes this
+        session's token, so it stops resolving when the session ends (PHIGuard.end_session purges the
+        vault). Labels in policy.memory.allow_labels are written as real values. Never a SECRET."""
+        out = self.mask(text, previous_turn="", hop="memory", engine=engine)
+        if self.learn(out):  # the full check found more (a value the first mask missed)
+            out = self.mask_known(out, hop="memory", engine=engine)
+        allow = set(self.policy.memory.allow_labels) - {"SECRET"}
+        return self.vault.rehydrate(out, allow) if allow else out
 
 
 _SENTENCE_END = re.compile(r"[.!?](?:\s|$)|\n")
@@ -399,6 +537,25 @@ def digit_run_spans(bare: str) -> list[tuple[int, int, str]]:
 def _blank(text: str) -> str:
     """Tokens ([NAME_1]) and scrub placeholders ([NAME]) -> spaces of the same length."""
     return _PLACEHOLDER.sub(lambda m: " " * len(m.group(0)), text)
+
+
+def _tokens(text: str) -> set[str]:
+    return {m.group(0) for m in TOKEN.finditer(text)}
+
+
+def keypad_spans(bare: str) -> list[tuple[int, int]]:
+    """v0.8 (N5): the keypad digits in text (spec/rules.yaml `keypad`): the first group that matched."""
+    out = []
+    for m in KEYPAD.finditer(bare):
+        g = next(i for i in range(1, (m.lastindex or 0) + 1) if m.group(i) is not None)
+        a, b = m.span(g)
+        while b > a and bare[b - 1] in " ,":
+            b -= 1
+        while a < b and bare[a] in " ,":
+            a += 1
+        if b > a:
+            out.append((a, b))
+    return out
 
 
 def _watch_find(text: str, watched: list[tuple[str, str]]) -> list[tuple[int, int, tuple[str, str]]]:

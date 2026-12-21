@@ -62,6 +62,7 @@ PRIORITY: dict[str, int] = RULES["priority"]
 
 _SPECIFIC_DATE = regex(RULES["specific_date"])
 _FILLER = regex(RULES["filler"])
+_KEYPAD = regex(RULES["keypad"])
 
 
 @dataclass(frozen=True)
@@ -249,7 +250,7 @@ class Detector:
                 elif not _SPECIFIC_DATE.search(piece):
                     continue  # "last week", "tomorrow": not PHI, and the LLM needs it
             if label == "ID_NUMBER" and r.entity_type == "PHZ_SPOKEN_NUMBER":
-                if expected in ("MRN", "PHONE", "MEMBER_ID", "DOB"):
+                if expected in ("MRN", "PHONE", "MEMBER_ID", "DOB", "CARD", "EXPIRY", "SECRET"):
                     label = expected
                 elif _digits(piece) in (10, 11, 12):
                     label = "PHONE"
@@ -265,16 +266,17 @@ class Detector:
 
     @staticmethod
     def _whole_answer(text: str, expected: str | None, spans: list[Span]) -> list[Span]:
-        """The agent asked for one item and the reply is short: the reply is that item."""
-        if expected not in ("NAME", "ADDRESS", "DOB"):
-            return []
+        """The agent asked for one item and the reply is short: the reply is that item.
+        v0.8: also a card expiry or a secret (PIN, password, code) asked for by name."""
+        if expected not in ("NAME", "ADDRESS", "DOB", "EXPIRY", "SECRET") or _KEYPAD.search(text):
+            return []  # keypad entries are masked by the keypad rule (guard.keypad_spans), tags and all kept
         m = _FILLER.match(text)
         start = m.end() if m else 0
         # The answer runs up to the first find of another kind ("Il- Adouvernuy one two three four").
         others = [s.start for s in spans if s.label != expected and s.end > start]
         stop = min(others) if others and min(others) > start else len(text)
         body = text[start:stop].rstrip(" .!?,;:-")
-        limit = 5 if expected == "NAME" else 12
+        limit = 5 if expected == "NAME" else 6 if expected in ("EXPIRY", "SECRET") else 12
         if not body or len(body.split()) > limit:
             return []
         end = start + len(body)

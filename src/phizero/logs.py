@@ -28,7 +28,7 @@ class PHIScrubFilter(logging.Filter):
     def filter(self, record: logging.LogRecord) -> bool:
         for k, v in list(vars(record).items()):
             if k not in _STD_ATTRS:
-                setattr(record, k, _scrub_any(self.guard, v))
+                setattr(record, k, self.guard.scrub_field(k, v))
         msg = record.getMessage()
         if record.exc_info:
             msg += "\n" + "".join(traceback.format_exception(*record.exc_info))
@@ -69,21 +69,8 @@ def scrub_loguru(guard: PHIGuard) -> None:
 
 
 def _scrub_any(guard: PHIGuard, v: Any) -> Any:
-    if isinstance(v, str):
-        return guard.scrub(v)
-    if isinstance(v, dict):
-        return {k: _scrub_any(guard, x) for k, x in v.items()}
-    if isinstance(v, (list, tuple)):
-        return type(v)(_scrub_any(guard, x) for x in v)
-    return v
-
-
-def _scrub_value(guard: PHIGuard, v: Any) -> Any:
-    if isinstance(v, str):
-        return guard.scrub(v)
-    if isinstance(v, (list, tuple)):
-        return type(v)(_scrub_value(guard, x) for x in v)
-    return v
+    """v0.8: a field named like a keypad entry or a secret (Digits, dtmf*, password) is replaced whole."""
+    return guard.scrub_field(None, v)
 
 
 DEFAULT_EVENT_NAMES = frozenset({"exception", "phizero.event"})
@@ -119,7 +106,7 @@ class PHIScrubSpanProcessor:
         from opentelemetry.trace import Status
 
         g = self.guard
-        attrs = {k: _scrub_value(g, v) for k, v in (span.attributes or {}).items()}
+        attrs = {k: g.scrub_field(k, v) for k, v in (span.attributes or {}).items()}
         events = []
         for e in span.events:
             if e.name not in self.event_names:
@@ -129,7 +116,8 @@ class PHIScrubSpanProcessor:
                 name = REDACTED_EVENT_NAME
             else:
                 name = e.name
-            events.append(Event(name, {k: _scrub_value(g, v) for k, v in (e.attributes or {}).items()}, e.timestamp))
+            events.append(Event(name, {k: g.scrub_field(k, v) for k, v in (e.attributes or {}).items()},
+                                e.timestamp))
         status = span.status
         if status.description:
             status = Status(status.status_code, g.scrub(status.description))
