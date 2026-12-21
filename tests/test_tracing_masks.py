@@ -51,6 +51,7 @@ def test_langfuse_mask(guard):
 
 
 def test_langfuse_mask_otel_spans(guard):
+    pytest.importorskip("langfuse")
     _seed(guard)
     out = _langfuse(mask_otel_spans=langfuse_mask_otel_spans(guard))
     assert scan_text(out, SECRETS) == []

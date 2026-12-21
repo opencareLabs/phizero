@@ -1,0 +1,29 @@
+# v0.8: the vendor map JSON (phizero map --json FILE), the same for the Python and .NET packages. Both test
+# suites check a built map against this shape. Same type language as report-shape.yaml.
+type: object
+keys:
+  map_version: int                # 1
+  result: string                  # PASS | FAIL
+  rows:                           # one per policy engine, then engines seen only in the ledger
+    type: array
+    items:
+      type: object
+      keys:
+        engine: string
+        vendor: string            # "?" when unknown
+        kind: string
+        hops: {type: array, items: string}
+        remote: bool
+        baa_or_dpa: bool
+        phi_allowed: bool
+        phi_sent: int
+        phi_sent_labels: {type: map, values: int}
+        phi_masked: int
+        blocked: int
+        events: int
+        leaks_found: int|null
+        watched: bool
+        status: string            # ok | FAIL | not watched | not in policy
+  unattributed:
+    type: array
+    items: {type: object, keys: {hop: string, action: string, events: int}}

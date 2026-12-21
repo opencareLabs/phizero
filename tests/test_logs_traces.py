@@ -142,7 +142,7 @@ def test_retry_error_text_with_the_spoken_sentence_is_scrubbed(guard):
         lg.warning("tts retry", exc_info=True, extra={"lk.attempt": 2})
     lg.error(f"APIStatusError 500 from tts: {{'input': {sentence!r}}}")
     assert scan_text(buf.getvalue(), SECRETS) == []
-    assert "retrying in 2.0s" in buf.getvalue() and "Traceback" in buf.getvalue()  # still useful
+    assert "failed to synthesize speech" in buf.getvalue() and "most recent call last" in buf.getvalue()  # still useful
 
 
 def test_otel_exception_message_and_status_are_scrubbed(guard):

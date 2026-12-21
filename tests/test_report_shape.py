@@ -62,3 +62,18 @@ def test_report_has_the_shared_shape(policy, tmp_path):
                        {"demo": {"run": "x"}})
     assert rep["verdict"] == "FAIL" and rep["vendor_findings"] and rep["blocked_events"]
     assert shape_errors(rep, SHAPE, top=True) == []
+
+
+def test_vendor_map_has_the_shared_shape(policy):
+    """v0.8: `phizero map --json` has the shape in spec/map-shape.yaml (phizero-dotnet checks VendorMap the same way)."""
+    from phizero import vendor_map
+
+    shape = yaml.safe_load((Path(__file__).resolve().parents[1] / "spec" / "map-shape.yaml").read_text(encoding="utf-8"))
+    led = Ledger()
+    led.add("llm", "masked", engine="cloud-llm", labels=["NAME"], session="c1")
+    led.add("tts", "routed", engine="local-piper", labels=["NAME"], session="c1")
+    led.add("tts", "rehydrated", engine="unlisted-tts", labels=["PHONE"], session="c1")
+    led.add("log", "scrubbed")
+    m = vendor_map.build(policy, led)
+    assert any(r["engine"] == "unlisted-tts" for r in m["rows"])
+    assert shape_errors(m, shape) == []

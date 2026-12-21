@@ -1,4 +1,4 @@
-"""phizero check | report | keygen"""
+"""phizero check | report | map | keygen"""
 
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ from .ledger import Ledger
 from .policy import load_policy
 from .transit import HopLock
 from .transit import check_all as transit_all
+from .vendor_map import add_parser as add_map_parser
 from .vendors import check_all as vendor_all
 
 
@@ -83,6 +84,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--hops", help="hop locks from `phizero check --json` (instead of checking again)")
     r.add_argument("--out", default="phizero-report")
     r.set_defaults(fn=_report)
+    add_map_parser(sub)
     k = sub.add_parser("keygen", help="print a new AES-256 key (base64)")
     k.set_defaults(fn=lambda a: print(generate_key()) or 0)
     args = ap.parse_args(argv)
