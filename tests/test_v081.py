@@ -57,3 +57,34 @@ def test_keep_dates_places_from_a_policy_file(tmp_path):
     p.write_text(yaml.safe_dump({"version": 1, "detection": {"keep_dates_places": True}}), encoding="utf-8")
     from phizero import load_policy
     assert load_policy(p).detection.keep_dates_places is True
+
+
+def test_readback_set_file_is_made_by_the_tool():
+    import subprocess
+    import sys
+
+    def read():
+        return (SPEC / "readback-set.yaml").read_bytes().replace(b"\r\n", b"\n")
+
+    before = read()
+    subprocess.run([sys.executable, str(SPEC.parent / "tools" / "make_readback_set.py")], check=True, capture_output=True)
+    assert read() == before  # seeded: the same file every run
+
+
+def test_readback_set_gate_on_and_off(detector):
+    from phizero import load_policy
+    from phizero.evals import readback_evals
+
+    scripts = yaml.safe_load((SPEC / "readback-set.yaml").read_text(encoding="utf-8"))
+
+    def factory():
+        return PHIGuard(load_policy(SPEC / "test-policy.yaml"), detector=detector)
+
+    on = readback_evals(factory, scripts, gate=True)
+    off = readback_evals(factory, scripts, gate=False)
+    assert on["replies"] == 200
+    assert on["leaks"] == 0
+    # The only over-blocks: a visit date with a year, which the shared date-of-birth rule labels DOB.
+    assert set(on["wrong"]) <= {f"visit-date-with-year-{i}" for i in range(1, 6)}, on["wrong"]
+    assert on["over_blocks"] <= 5
+    assert (off["leaks"], off["over_blocks"]) == (100, 0)  # without the gate every record value is read out
