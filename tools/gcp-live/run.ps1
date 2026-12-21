@@ -1,7 +1,7 @@
 # Real Google Cloud test for PHIZero (Python). Fake patients only.
 # Needs: Docker, `gcloud auth application-default login` done, Speech-to-Text and Text-to-Speech APIs on,
 # the demo models in demo\models (run demo\run.ps1 once), the Kokoro files (docs/local-tts.md) and the image:
-#   docker build -t phizero-gcp:0.7 -f tools/gcp-live/Dockerfile .
+#   docker build -t phizero-gcp:0.8 -f tools/gcp-live/Dockerfile .
 # Usage: powershell -File tools\gcp-live\run.ps1 -Work <folder> -Kokoro <dir> [-Runs gcp-guarded-1,gcp-off] [-Patients 3] [-Models <dir>] [-Stt v1|v2-stream]
 # A run name containing "off" runs with PHIZero off (1 patient, as in the demo).
 param([Parameter(Mandatory)][string]$Work, [Parameter(Mandatory)][string]$Kokoro,
@@ -9,7 +9,7 @@ param([Parameter(Mandatory)][string]$Work, [Parameter(Mandatory)][string]$Kokoro
       [int]$Patients = 3, [string]$Models = '', [ValidateSet('v1', 'v2-stream')][string]$Stt = 'v1',
       [string]$Adc = "$env:APPDATA\gcloud\application_default_credentials.json")
 $ErrorActionPreference = 'Continue'
-$img = 'phizero-gcp:0.7'
+$img = 'phizero-gcp:0.8'
 $llamaImg = 'ghcr.io/ggml-org/llama.cpp:server'
 $gguf = 'qwen3-4b-instruct-2507-q4_k_m.gguf'
 $net = 'phz-gcp'

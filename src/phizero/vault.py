@@ -163,10 +163,12 @@ class Vault:
         return [(e.token, e.value, e.label) for e in self._entries()]
 
     def rehydrate(self, text: str, allow_labels: set[str] | None = None) -> str:
-        """Put real values back. With allow_labels, only those labels come back."""
+        """Put real values back. With allow_labels, only those labels come back.
+        A SECRET (v0.8) comes back only when allow_labels names it (a tool whose allow_phi lists SECRET)."""
         def sub(m: re.Match) -> str:
             e = self._entry(m.group(0))
-            if e is None or (allow_labels is not None and e.label not in allow_labels):
+            if e is None or (allow_labels is not None and e.label not in allow_labels) \
+                    or (e.label == "SECRET" and allow_labels is None):
                 return m.group(0)
             return e.value
         return TOKEN.sub(sub, text)

@@ -15,6 +15,11 @@ ask:
   - {label: ADDRESS, regex: 'address|where do you live|postcode|zip code'}
   - {label: EMAIL, regex: 'e-?mail'}
   - {label: NAME, regex: 'who am i speaking|your (?:full )?name|spell your (?:last |first )?name'}
+  # v0.8: card details and secrets. EXPIRY only when the question names the card too ("When does the
+  # card expire?"), so "when does your prescription expire" stays. SECRET: PINs, passwords, one-time codes.
+  - {label: CARD, regex: 'card number|number on (?:the|your) card|long number on|(?:credit|debit) card number'}
+  - {label: EXPIRY, regex: '\bcard\b[^\n]{0,80}\b(?:expir|exp\b|valid (?:thru|through|until))|\b(?:expir\w*|exp)\b[^\n]{0,80}\bcard\b'}
+  - {label: SECRET, regex: '\bpin\b|passcode|password|pass ?phrase|one[- ]time (?:code|pass)|verification code|security code|\bcvv\b|\bcvc\b|\botp\b'}
 
 # Pattern finders. A find scores `score`; when one of `context` is among the 5 words before it,
 # or in the question just asked, its score rises by 0.35 (at least 0.4). Finds under
@@ -33,11 +38,13 @@ recognizers:
       - {name: member_id, score: 0.45, regex: '\b[a-z]{2,4}[- ]?\d{6,12}\b'}
   - entity: PHZ_ADDRESS
     label: ADDRESS
+    # v0.8: the words between the house number and the street type may not be am, pm, with, at, ...:
+    # "at 3 pm with Dr. Lee" is a time and a clinician, not "3 ... Dr(ive)".
     context: []
     patterns:
       - name: street
         score: 0.75
-        regex: '\b(?:\d{1,6}|(?:(?:ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)|(?:zero|oh|one|two|three|four|five|six|seven|eight|nine))(?:[\s-]+(?:(?:ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)|(?:zero|oh|one|two|three|four|five|six|seven|eight|nine))){0,4})\s+(?:[a-z'']+\s+){1,3}(?:street|st|avenue|ave|road|rd|lane|ln|drive|dr|boulevard|blvd|way|court|ct|place|pl|terrace|close|crescent|parkway|highway|square)\b\.?'
+        regex: '\b(?:\d{1,6}|(?:(?:ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)|(?:zero|oh|one|two|three|four|five|six|seven|eight|nine))(?:[\s-]+(?:(?:ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)|(?:zero|oh|one|two|three|four|five|six|seven|eight|nine))){0,4})\s+(?:(?!(?:am|pm|with|at|and|or|to|for|o''clock)\s)[a-z'']+\s+){1,3}(?:street|st|avenue|ave|road|rd|lane|ln|drive|dr|boulevard|blvd|way|court|ct|place|pl|terrace|close|crescent|parkway|highway|square)\b\.?'
   - entity: PHZ_DOB
     label: DOB
     context: [born, birth, dob, birthday]
@@ -139,10 +146,49 @@ recognizers:
         score: 0.6
         group: 1
         regex: '\b(?:(?:licen[cs]e\s+|number\s+|car\s+|vehicle\s+)?(?:plates?|plait)(?:''s)?|registration|rego|reg\b|tag(?=\s+(?:number|no\b)))(?:\s+(?:number|no\.?|mark))?(?:\s+(?:is|was|reads|says|of)|\s*[:#-])*\s+((?!(?-i:(?:so|and|is|it|in|on|at|to|or|the|my|a|an|but|if|by|we|you|he|she|ok|okay|yes|no|i|please|thanks|right)\b))(?:zero|oh|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|[a-z]{1,4}|(?=[a-z]*\d)[a-z0-9]{1,8})\b(?:(?:[\s-]+|,\s*(?!(?-i:I\b)))(?!(?-i:(?:so|and|is|it|in|on|at|to|or|the|my|a|an|but|if|by|we|you|he|she|ok|okay|yes|no|i|please|thanks|right)\b))(?:zero|oh|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|[a-z]{1,4}|(?=[a-z]*\d)[a-z0-9]{1,8})\b){0,9})'
+  # v0.8 (A2): a card number said in words or in pieces ("four one one one, one one one one ...") is a
+  # CARD, not an ID_NUMBER, when a card word is among the 5 words before it or in the question just
+  # asked. Without that word it scores under min_score and the ID_NUMBER rule above keeps it.
+  - entity: PHZ_CARD_SPOKEN
+    label: CARD
+    context: [card, visa, mastercard, amex, credit, debit]
+    patterns:
+      - {name: card_digits, score: 0.3, regex: '(?:(?:\b(?:zero|oh|one|two|three|four|five|six|seven|eight|nine)\b|\b(?:double|triple)\s+(?:zero|oh|one|two|three|four|five|six|seven|eight|nine)\b|\d)[\s,.\-]*){4,}'}
+  # v0.8 (A2): a card expiry after "expires", "exp" or "valid thru": "04/28", "April 2028", "oh four
+  # twenty eight". It scores under min_score unless a card word is near or the question was about the
+  # card, so "oh four twenty eight" in any other sentence (a time) stays.
+  - entity: PHZ_CARD_EXPIRY
+    label: EXPIRY
+    context: [card, visa, mastercard, amex, credit, debit, cvv, cvc]
+    patterns:
+      - name: expiry_after_cue
+        score: 0.3
+        group: 1
+        regex: '\b(?:expir(?:es|y|ation|ed|ing)?|exp\.?|valid\s+(?:thru|through|until|till))(?:\s+(?:date|is|was|on|of|in|at|the|end))*\s*[:-]?\s*((?:0?[1-9]|1[0-2])\s?[/-]\s?(?:20)?\d{2}\b|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+(?:(?:20)?\d{2}\b|twenty(?:[\s-]+(?:twenty|thirty))?(?:[\s-]+(?:one|two|three|four|five|six|seven|eight|nine))?)|(?:(?:zero|oh)[\s-]+)?(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)[\s,/-]+(?:twenty(?:[\s-]+(?:one|two|three|four|five|six|seven|eight|nine))?|thirty|(?:zero|oh|one|two|three|four|five|six|seven|eight|nine)[\s-]+(?:zero|oh|one|two|three|four|five|six|seven|eight|nine))\b)'
+  # v0.8 (A1, A2): secrets. After "password is", "API key:", "verification code is" the value up to the end of
+  # the sentence (at most 60 characters) is a SECRET; "my password reset email is ..." is not (a word
+  # sits between). A PIN after "PIN", also as speech-to-text writes it in money form ("PIN $4,990").
+  # API keys by their published prefixes (sk-, AKIA, ghp_, AIza, xox?-) and JSON web tokens.
+  # A SECRET is never put back into text (only a tool whose allow_phi names SECRET gets it) and never spoken.
+  - entity: PHZ_SECRET
+    label: SECRET
+    context: []
+    patterns:
+      - name: secret_after_cue
+        score: 0.85
+        group: 1
+        regex: '\b(?:password|passwd|passcode|pass\s?phrase|pin(?:\s+(?:number|code))?|security\s+code|cvv|cvc|one[\s-]time\s+(?:code|password|passcode|pin)|verification\s+code|otp|api[\s_-]?key|secret\s+key|access\s+token|auth(?:entication)?\s+token)(?:\s+(?:is|was|would\s+be|should\s+be)|\s*[:=])\s*(?:(?:it''?s|its)\s+)?((?!(?:is|was|the|a|an|on|in|at|to|for|and|or|but|not|reset|changed?|expired?|wrong|correct|right|please|still|same|written|saved|stored|somewhere|missing)\b)[^\s.!?,;][^\n.!?;]{0,59}?)(?=\s*(?:[.!?;](?:\s|\Z)|\Z|\n|,\s+(?:and|but|so|then|can|could|please)\b))'
+      - name: pin_value
+        score: 0.85
+        group: 1
+        regex: '\bpin(?:\s+(?:number|code))?(?:\s+(?:is|was))?\s*[:#-]?\s*(\$\s?\d{1,3}(?:,\d{3})+(?:\.\d{2})?|\$\s?\d{3,8}(?:\.\d{2})?|\d{4,8}\b|(?:(?:zero|oh|one|two|three|four|five|six|seven|eight|nine)\b[\s,-]*){4,8})'
+      - name: api_key_shape
+        score: 0.9
+        regex: '\b(?:sk|pk|rk)-(?:live-|test-|proj-|ant-)?[a-z0-9_-]{16,}|\b(?:sk|pk|rk)_(?:live|test)_[a-z0-9]{16,}|\bakia[0-9a-z]{16}\b|\bgh[pousr]_[a-z0-9]{36}\b|\baiza[0-9a-z_-]{35}|\bxox[abprs]-[a-z0-9-]{10,}|\beyj[a-z0-9_-]{10,}\.[a-z0-9_-]{10,}\.[a-z0-9_-]{10,}'
 
 # When two finds overlap, the higher one keeps its label.
-priority: {DOB: 9, MRN: 9, MEMBER_ID: 9, PHONE: 8, SSN: 8, ADDRESS: 7, EMAIL: 7, NAME: 6, CARD: 6, IBAN: 6,
-           PLATE: 6, ID_NUMBER: 5, AGE: 5, EMPLOYER: 5, DATE: 4, LOCATION: 3, IP: 3, URL: 2}
+priority: {DOB: 9, MRN: 9, MEMBER_ID: 9, SECRET: 10, PHONE: 8, SSN: 8, ADDRESS: 7, EMAIL: 7, NAME: 6, CARD: 6, IBAN: 6,
+           EXPIRY: 6, PLATE: 6, ID_NUMBER: 5, AGE: 5, EMPLOYER: 5, DATE: 4, LOCATION: 3, IP: 3, URL: 2}
 
 # A date the name finder found is PHI only when it is a specific date ("March 3rd", "1958"),
 # not "last week" or "tomorrow".
@@ -197,4 +243,22 @@ spelled:
 # What a cloud TTS says instead of a value when PHI may not be spoken there (tts_on_phi: block).
 neutral: {NAME: you, PHONE: the number on file, DOB: your date of birth, ADDRESS: the address on file,
           MRN: your record number, MEMBER_ID: your member ID, EMAIL: the email on file, SSN: that number,
-          DATE: that date, LOCATION: that place, AGE: your age, EMPLOYER: your workplace, PLATE: your plate number}
+          DATE: that date, LOCATION: that place, AGE: your age, EMPLOYER: your workplace, PLATE: your plate number,
+          CARD: the card on file, EXPIRY: the expiry date, SECRET: that code}
+
+# v0.8 (A3): what the voice says for token-shaped text the vault did not issue in this call ("[NAME_3]" the
+# model made up, a bare "NAME_1" with its brackets dropped, a scrub placeholder "[DOB]"). Only label names
+# from `priority` and `neutral` above (plus PHI) count, so prompt text such as "[STEP_2]" stays.
+# The value is never guessed (a bare NAME_1 is not put back even when [NAME_1] is known).
+unknown_token: that detail
+
+# v0.8 (N5): keypad (DTMF) entries sent to the model as text: LiveKit's <dtmf_inputs>...</dtmf_inputs>,
+# Pipecat's DTMFAggregator "DTMF: 1234", the phizero-dotnet phone keypad. The first group that matched is
+# masked in every turn, with the label the agent's question gives (SECRET after "your PIN?"), else ID_NUMBER.
+keypad: '<dtmf_inputs>([^<]*[0-9][^<]*)</dtmf_inputs>|\bDTMF:\s*([0-9*#][0-9*#\s,]*[0-9*#]|[0-9])'
+
+# v0.8 (N5, A1): a log or trace field whose NAME matches this is replaced whole by [SECRET] (Twilio's
+# Digits, dtmf*, LiveKit's lk.pii.dtmf_inputs, password, pin, otp, api_key). In free text,
+# `name=value`, `name: value` and `"name": "value"` with one of these names lose the value.
+secret_fields: '(?:^|[._-])(?:digits|dtmf\w*|pin|pin_?code|password|passwd|passcode|cvv|cvc|otp|api_?key|secret|access_?token)$'
+secret_field_text: '\b(digits|dtmf\w*|pin|password|passwd|passcode|cvv|cvc|otp|api_?key|access_?token)(["'']?\s*[=:]\s*["'']?)([^\s&"'',;<>]+)'

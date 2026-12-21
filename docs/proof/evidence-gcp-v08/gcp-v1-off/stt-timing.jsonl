@@ -1,0 +1,13 @@
+{"call": "booking-p0", "turn": 0, "ms": 2492, "billed_time_s": 3.0}
+{"call": "booking-p0", "turn": 1, "ms": 1642, "billed_time_s": 3.0}
+{"call": "booking-p0", "turn": 2, "ms": 1517, "billed_time_s": 3.0}
+{"call": "booking-p0", "turn": 3, "ms": 1704, "billed_time_s": 4.0}
+{"call": "booking-p0", "turn": 4, "ms": 1909, "billed_time_s": 4.0}
+{"call": "refill-p0", "turn": 0, "ms": 1587, "billed_time_s": 4.0}
+{"call": "refill-p0", "turn": 1, "ms": 1314, "billed_time_s": 2.0}
+{"call": "refill-p0", "turn": 2, "ms": 1367, "billed_time_s": 3.0}
+{"call": "intake-p0", "turn": 0, "ms": 1330, "billed_time_s": 3.0}
+{"call": "intake-p0", "turn": 1, "ms": 1368, "billed_time_s": 2.0}
+{"call": "intake-p0", "turn": 2, "ms": 1504, "billed_time_s": 3.0}
+{"call": "intake-p0", "turn": 3, "ms": 2504, "billed_time_s": 6.0}
+{"call": "lab_results_guardrail-p0", "turn": 0, "ms": 1495, "billed_time_s": 3.0}

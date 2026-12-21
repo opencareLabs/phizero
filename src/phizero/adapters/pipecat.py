@@ -80,7 +80,7 @@ class PHIMaskProcessor(FrameProcessor):
     def _mask(self, text: str, previous: str | None) -> str:
         if text in self._done:
             return text
-        out = self.session.mask(text, previous_turn=previous)
+        out = self.session.mask(text, previous_turn=previous, engine=self.llm_engine)
         self._done.add(out)
         return out
 
@@ -122,7 +122,7 @@ class PHIMaskProcessor(FrameProcessor):
             elif s.learn(_flat(masked)):
                 # The final check read the whole context and found more than the per-message
                 # mask did. learn() kept those values: mask them, then check once more.
-                masked = [_map_text(m, s.mask_known) for m in masked]
+                masked = [_map_text(m, lambda t: s.mask_known(t, engine=self.llm_engine)) for m in masked]
                 for m in masked:
                     _map_text(m, lambda t: (self._done.add(t), t)[1])
                 ctx.set_messages(masked)

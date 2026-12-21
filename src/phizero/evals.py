@@ -115,3 +115,69 @@ def fake_patients(n: int, seed: int = 7) -> list[FakePatient]:
             member_id="ZX" + "".join(str(rnd.randint(0, 9)) for _ in range(9)),
         ))
     return out
+
+
+def readback_evals(guard_factory, scripts: dict, gate: bool = True) -> dict:
+    """v0.8 (N1): run the fake-caller read-back scripts (spec/readback-evals.yaml) and count, per reply,
+    leaks (the gate should hold or shorten a value and the full value was spoken) and over-blocks (the
+    reply should pass and something was held). guard_factory() returns a new PHIGuard; `gate` turns
+    policy read_back on or off for the run. Counts only: no text leaves this function."""
+    from .guard import TOKEN
+
+    out = {"gate": gate, "scripts": 0, "replies": 0, "leaks": 0, "over_blocks": 0, "held": 0, "partial": 0,
+           "passed": 0, "wrong": []}
+    for sc in scripts["scripts"]:
+        g = guard_factory()
+        g.policy.read_back.enabled = gate
+        s = g.session(sc["id"])
+        record: dict[str, str] = {}
+        said: dict[str, str] = {}
+        out["scripts"] += 1
+        for st in sc["steps"]:
+            if "remember" in st:
+                record[st["remember"]["label"]] = s.remember(st["remember"]["label"], st["remember"]["value"])
+            elif "record" in st:
+                masked = s.tool_result(st["record"]["tool"], st["record"]["result"])
+                for v in masked.values():
+                    for m in TOKEN.finditer(str(v)):
+                        record[m.group(1)] = m.group(0)
+            elif "verify" in st:
+                s.set_verified(bool(st["verify"]))
+            elif "agent_turn" in st:
+                s.note_agent_turn(st["agent_turn"])
+            elif "caller" in st:
+                for m in TOKEN.finditer(s.mask(st["caller"])):
+                    said[m.group(1)] = m.group(0)
+            elif "agent" in st:
+                reply = _fill(st["agent"], record, said, sc["id"])
+                before = len(g.ledger.events)
+                r = s.for_tts(reply, scripts["engine"])
+                acts = {e.action for e in g.ledger.events[before:]}
+                got = "hold" if "held" in acts else "partial" if "partial" in acts else "pass"
+                want = st["expect"]
+                full = [s.vault.value_of(m.group(0)) for m in TOKEN.finditer(reply)]
+                spoken_full = any(v and v in r.text for v in full)
+                out["replies"] += 1
+                out["held" if got == "hold" else "partial" if got == "partial" else "passed"] += 1
+                if want in ("hold", "partial") and spoken_full and got == "pass":
+                    out["leaks"] += 1
+                if want == "pass" and got != "pass":
+                    out["over_blocks"] += 1
+                if got != want:
+                    out["wrong"].append(sc["id"])
+        g.end_session(sc["id"])
+    return out
+
+
+def _fill(line: str, record: dict[str, str], said: dict[str, str], script_id: str) -> str:
+    """{DOB} -> the token of the last record value with that label; {caller.DOB} -> what the caller said."""
+    import re
+
+    def one(m: re.Match) -> str:
+        key = m.group(1)
+        src, lab = (said, key[7:]) if key.startswith("caller.") else (record, key)
+        if lab not in src:
+            raise KeyError(f"{script_id}: no {key} token (the detector did not find it)")
+        return src[lab]
+
+    return re.sub(r"\{([A-Za-z_.]+)\}", one, line)

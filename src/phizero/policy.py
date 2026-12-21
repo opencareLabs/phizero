@@ -12,7 +12,8 @@ from typing import Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-Kind = Literal["stt", "tts", "llm", "tool", "log", "trace", "storage", "other"]
+# observability: error and LLM-trace services (Sentry, Langfuse, LangSmith). memory: agent memory or vector stores.
+Kind = Literal["stt", "tts", "llm", "tool", "log", "trace", "storage", "observability", "memory", "other"]
 
 # The local engine the examples and docs use for sentences that carry PHI (phizero.kokoro).
 # "local-piper" still works: name it in engines and in local_tts.
@@ -83,6 +84,44 @@ class Transcripts(_Strict):
 class Tool(_Strict):
     # PHI labels this tool may receive as real values. Everything else stays a token.
     allow_phi: list[str] = Field(default_factory=list)
+    # v0.8 (N7): arguments that name a record (patient_id, mrn). Each must be a token issued in this call,
+    # or a value a tool returned in this call; raw text the model typed (from a prompt injection, say) is blocked.
+    id_args: list[str] = Field(default_factory=list)
+
+
+class ReadBack(_Strict):
+    """v0.8 (N1): the read-back gate. Off by default. A value of one of `labels` that came from a tool
+    result or Session.remember() (the record), and that the caller did not say in this call, is not
+    spoken until the app calls Session.set_verified(). After that only its last `partial_chars`
+    letters or digits are spoken ("ending in 4 2"), or none with partial_after_verified: false.
+    Times, dates of visits and clinician names are not on the list, so they pass. ZIP is part of ADDRESS."""
+
+    enabled: bool = False
+    labels: list[str] = Field(default_factory=lambda: ["DOB", "ADDRESS", "MRN", "MEMBER_ID"])
+    partial_after_verified: bool = True
+    partial_chars: int = 2
+
+    @field_validator("partial_chars")
+    @classmethod
+    def _small(cls, v: int) -> int:
+        if not 1 <= v <= 4:
+            raise ValueError("partial_chars must be 1 to 4")
+        return v
+
+
+class Memory(_Strict):
+    """v0.8 (N3): what Session.for_memory() keeps before an agent-memory or vector-store write.
+    Labels here are written as real values (e.g. NAME, so the caller is known next call); every other
+    find is a token that stops resolving when the session ends. SECRET is never kept."""
+
+    allow_labels: list[str] = Field(default_factory=list)
+
+    @field_validator("allow_labels")
+    @classmethod
+    def _no_secret(cls, v: list[str]) -> list[str]:
+        if "SECRET" in v:
+            raise ValueError("memory.allow_labels may not list SECRET")
+        return v
 
 
 class Export(_Strict):
@@ -104,6 +143,8 @@ class Policy(_Strict):
     transcripts: Transcripts = Field(default_factory=Transcripts)
     tools: dict[str, Tool] = Field(default_factory=dict)
     export: Export = Field(default_factory=Export)
+    read_back: ReadBack = Field(default_factory=ReadBack)
+    memory: Memory = Field(default_factory=Memory)
 
     @model_validator(mode="after")
     def _default_local_tts(self) -> Policy:

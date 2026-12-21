@@ -7,6 +7,36 @@ Nothing has been published to PyPI yet.
 
 ## [Unreleased]
 
+### Added (v0.8)
+- Cards and secrets in the shared rules (`spec/rules.yaml`): `CARD` for a card number said in words next to a card
+  word or after a card question; `EXPIRY` for a card expiry only in that card window; `SECRET` for a PIN after "PIN"
+  (also in money form, "PIN $4,990"), a password, passcode, one-time or verification code up to the end of the
+  sentence, and API keys by their published prefixes. A `SECRET` is never put back by `unmask` and never spoken;
+  only a tool whose `allow_phi` lists `SECRET` gets it. 16 shared cases in `spec/cases/cards-secrets.yaml`.
+- Keypad entries: `<dtmf_inputs>...</dtmf_inputs>` (LiveKit) and `DTMF: 1234` (Pipecat's DTMFAggregator) are masked
+  in every turn. Log and trace fields named `Digits`, `dtmf*`, `password`, `pin`, `otp`, `api_key` are replaced
+  whole by `[SECRET]` (`PHIGuard.scrub_field`); `Digits=1234` in a log line loses its value.
+- Never speak a token: before the voice, token-shaped text the call did not issue becomes "that detail" and is
+  logged (`tts/unknown_token`, labels only). Only PHIZero's own label names count.
+- Read-back gate (`read_back`, off by default) and `Session.set_verified()`; call-scoped tool ID arguments
+  (`tools.<name>.id_args`); fake-caller scripts in `spec/readback-evals.yaml`, `phizero.evals.readback_evals` and
+  `tools/readback_eval.py`, counting leaks and over-blocks.
+- Memory hop: `PHIGuard.for_memory()` / `Session.for_memory()` and `memory.allow_labels`.
+- Sentry: safe `data_collection` preset and scrub hooks for sentry-sdk 3.x (`phizero.sentry`, `[sentry]` extra).
+  Spans go through `before_send_span` (sentry-sdk 3.x has no `before_send_transaction`).
+- Langfuse and LangSmith mask functions (`phizero.tracing_masks`, `[langfuse]` and `[langsmith]` extras).
+- `phizero map`: vendor, hop, BAA/DPA flag and PHI count per engine from a run; flags vendors that got PHI with no
+  BAA/DPA; "not watched" for engines PHIZero cannot see. JSON shape in `spec/map-shape.yaml`.
+- SpokenPII-ASR benchmark harness (`tools/spokenpii_bench.py`, VoiceSafeKit held-out set, MIT, pinned at f89d28f).
+- Ledger: `masked` events carry the `engine`; policy kinds `observability` and `memory`.
+- Proof tests: a TTS retry error with the sentence (livekit/agents#8716), OTel `exception.message`, a multi-step
+  tool loop where every model message holds tokens only.
+
+### Changed (v0.8)
+- Version 0.8.0 (it was 0.3.0 in `pyproject.toml` while the README said v0.7).
+- An address may not run over "am", "pm", "with", "at": "at 3 pm with Dr. Lee" is no longer an address.
+- The Google Cloud test image is `phizero-gcp:0.8`.
+
 ### Added (v0.7)
 - Numbers said in pieces: after the agent asks for a number, an ID, a date of birth or a phone, every run of 2+ digits
   (written or spoken) in the caller's answer and the turn after it is masked, and the window stays open while digit

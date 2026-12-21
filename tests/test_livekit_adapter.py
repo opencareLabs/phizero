@@ -101,8 +101,8 @@ async def test_final_check_blocks_and_asks_again(guard, monkeypatch):
     fake = FakeLLM(["never sent"])
     agent, _, _ = _agent(guard, "lk3")
     s = agent.phz_session
-    monkeypatch.setattr(s, "mask_known", lambda text, hop="llm": text)  # simulate a value mask cannot remove
-    monkeypatch.setattr(s, "mask", lambda text, previous_turn=None, hop="llm": text)
+    monkeypatch.setattr(s, "mask_known", lambda text, hop="llm", engine=None: text)  # simulate a value mask cannot remove
+    monkeypatch.setattr(s, "mask", lambda text, previous_turn=None, hop="llm", engine=None: text)
     async with AgentSession(llm=fake) as session:
         await session.start(agent)
         result = await session.run(user_input="This is Marisol Quentaro.")
@@ -249,3 +249,18 @@ async def test_text_session_without_cloud_starts(guard):
         await sess.run(user_input="Hi.")
     assert len(fake.seen) == 1
     assert "livekit:recording/blocked" not in guard.ledger.totals()
+
+
+async def test_keypad_digits_never_reach_the_llm(guard):
+    """v0.8 (N5): LiveKit's GetDtmfTask sends keyed digits as <dtmf_inputs>...</dtmf_inputs>; three
+    digits are too short for the detector, and the PIN asked for is a SECRET."""
+    fake = FakeLLM(["Please key in your PIN, then press pound.", "Thanks.", "Done."])
+    agent, _, _ = _agent(guard, "lk-dtmf")
+    async with AgentSession(llm=fake) as session:
+        await session.start(agent)
+        await session.run(user_input="I want to check my account.")
+        await session.run(user_input="<dtmf_inputs>4 9 9 0</dtmf_inputs>")
+        await session.run(user_input="<dtmf_inputs>7 3 1</dtmf_inputs>")
+    sent = "\n".join(fake.seen)
+    assert "4 9 9 0" not in sent and "7 3 1" not in sent
+    assert "[SECRET_1]" in sent and "<dtmf_inputs>" in sent

@@ -137,7 +137,7 @@ class PHIZeroAgent(Agent):
                 content = []
                 for c in it.content:
                     if isinstance(c, str):
-                        content.append(s.mask(c, previous_turn=ctx))
+                        content.append(s.mask(c, previous_turn=ctx, engine=self.phz_llm_engine))
                     elif isinstance(c, (llm.ImageContent, llm.AudioContent)):
                         dropped += 1  # an insurance card photo or raw audio is PHI too
                     else:
@@ -146,16 +146,17 @@ class PHIZeroAgent(Agent):
                 if it.role == "assistant":
                     previous = it.text_content or ""
             elif isinstance(it, llm.FunctionCallOutput):
-                it = it.model_copy(update={"output": s.mask(it.output, previous_turn="", hop=f"tool:{it.name}:result")})
+                it = it.model_copy(update={"output": s.mask(it.output, previous_turn="", hop=f"tool:{it.name}:result",
+                                                            engine=self.phz_llm_engine)})
             elif isinstance(it, llm.FunctionCall):
-                it = it.model_copy(update={"arguments": s.mask(it.arguments, previous_turn="")})
+                it = it.model_copy(update={"arguments": s.mask(it.arguments, previous_turn="", engine=self.phz_llm_engine)})
             items.append(it)
         if dropped:
             s.guard.ledger.add("llm", "blocked", engine=self.phz_llm_engine, labels=["MEDIA"] * dropped,
                                reason="image or audio part dropped", session=s.id)
         flat = "\n".join(_texts(items))
         if s.learn(flat):  # the final check found more: mask it and check again
-            items = [_mask_known_item(s, it) for it in items]
+            items = [_mask_known_item(s, it, self.phz_llm_engine) for it in items]
             try:
                 s.assert_clean("\n".join(_texts(items)), self.phz_llm_engine)
             except PHIBlocked:
@@ -248,13 +249,14 @@ def _texts(items: list) -> list[str]:
     return out
 
 
-def _mask_known_item(s: Session, it):
+def _mask_known_item(s: Session, it, engine: str | None = None):
     if isinstance(it, llm.ChatMessage):
-        return it.model_copy(update={"content": [s.mask_known(c) if isinstance(c, str) else c for c in it.content]})
+        return it.model_copy(update={"content": [s.mask_known(c, engine=engine) if isinstance(c, str) else c
+                                                 for c in it.content]})
     if isinstance(it, llm.FunctionCallOutput):
-        return it.model_copy(update={"output": s.mask_known(it.output)})
+        return it.model_copy(update={"output": s.mask_known(it.output, engine=engine)})
     if isinstance(it, llm.FunctionCall):
-        return it.model_copy(update={"arguments": s.mask_known(it.arguments)})
+        return it.model_copy(update={"arguments": s.mask_known(it.arguments, engine=engine)})
     return it
 
 

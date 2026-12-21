@@ -92,3 +92,15 @@ async def test_guard_tool(guard):
     await guard_tool(guard, "p3", "book_appointment", book)(params)
     assert seen == {"patient": "Marisol Quentaro"}  # the tool gets the real name (allowed)
     assert results == [{"confirmed_for": "[NAME_1]"}]  # the LLM gets the token back
+
+
+async def test_keypad_digits_from_the_dtmf_aggregator_are_masked(guard):
+    """v0.8 (N5): Pipecat's DTMFAggregator turns key presses into a user turn "DTMF: 482"; three
+    digits are too short for the detector, so the keypad rule masks them in any turn."""
+    msgs = [{"role": "assistant", "content": "Please key in your PIN, then press pound."},
+            {"role": "user", "content": "DTMF: 4990"},
+            {"role": "user", "content": "DTMF: 482"}]
+    out = PHIMaskProcessor(guard, "p-dtmf", llm_engine="cloud-llm").mask_messages(msgs)
+    text = str(out)
+    assert "4990" not in text and "482" not in text
+    assert out[1]["content"] == "DTMF: [SECRET_1]"
