@@ -33,7 +33,7 @@ pipecat = ["pipecat-ai>=1.18,<2"]
 livekit = ["livekit-agents>=1.9,<2"]
 otel = ["opentelemetry-sdk>=1.30,<2"]
 # Shared vault store for several copies of an app (phizero.redis_store). redis-py is MIT.
-redis = ["redis>=5,<8"]
+redis = ["redis>=5,<9"]
 # Local Kokoro TTS (phizero.kokoro). misaki without its "en" extra: that extra pulls phonemizer (GPL-3.0).
 kokoro = ["onnxruntime>=1.20,<2", "misaki>=0.9.4,<0.10", "num2words>=0.5.13,<0.6", "numpy>=1.26"]
 # v0.8: error tracking and LLM tracing presets (phizero.sentry, phizero.tracing_masks).
@@ -41,7 +41,7 @@ sentry = ["sentry-sdk>=3.1,<4"]
 langfuse = ["langfuse>=5.3,<6"]
 langsmith = ["langsmith>=0.18,<0.19"]
 dev = ["pytest>=9", "pytest-asyncio>=1.0", "pipecat-ai>=1.18,<2", "livekit-agents>=1.9,<2", "opentelemetry-sdk>=1.30,<2",
-       "onnxruntime>=1.20,<2", "misaki>=0.9.4,<0.10", "num2words>=0.5.13,<0.6", "numpy>=1.26", "redis>=5,<8",
+       "onnxruntime>=1.20,<2", "misaki>=0.9.4,<0.10", "num2words>=0.5.13,<0.6", "numpy>=1.26", "redis>=5,<9",
        "hypothesis>=6.100,<7", "sentry-sdk>=3.1,<4", "langfuse>=5.3,<6", "langsmith>=0.18,<0.19"]
 
 [project.scripts]
