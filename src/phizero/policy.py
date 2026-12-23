@@ -53,6 +53,10 @@ class Detection(_Strict):
     min_score: float = 0.35
     # Words that are never PHI in this deployment (clinic name, agent name).
     allow_words: list[str] = Field(default_factory=list)
+    # v0.8.1: keep dates and places (labels DATE and LOCATION) as they are, for a clinic whose de-identification
+    # rests on HIPAA expert determination instead of Safe Harbor. Off by default: Safe Harbor masks them.
+    # Dates of birth, street addresses, ages over 89 and every other kind are still masked.
+    keep_dates_places: bool = False
 
 
 class Vault(_Strict):

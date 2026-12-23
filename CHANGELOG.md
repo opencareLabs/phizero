@@ -7,6 +7,27 @@ Nothing has been published to PyPI yet.
 
 ## [Unreleased]
 
+### Added (v0.8.1)
+- Spoken emails ("john underscore doe at example dot com") and SSNs after "SSN", "social security" or "my social"
+  in the shared rules (`spec/rules.yaml`), with 7 cases in `spec/cases/spoken-email-ssn.yaml`. On VoiceSafeKit's
+  SpokenPII held-out set both packages now hide 108 of 108 (v0.8: Python 107, .NET 104).
+- `detection.keep_dates_places` (off by default): keeps dates and places for a clinic using HIPAA expert
+  determination; Safe Harbor stays the default. `tools/spokenpii_bench.py run --keep-dates-places`.
+- A 200-reply read-back set, about half safe to read back (`spec/readback-set.yaml`, made by
+  `tools/make_readback_set.py`), shared with the .NET package.
+- `tools/langfuse_local.py`: sends fake-patient traces to a self-hosted Langfuse in Docker and scans its API,
+  ClickHouse tables and event files.
+
+### Fixed (v0.8.1)
+- Leak scan: a software version after a version key ("scope.version": "5.3.0") and digits at the edge of a long
+  trace or span id are no longer counted as pieces of a value. Both were false hits, not leaks.
+
+### Proof (v0.8.1)
+- Rerun on v0.8.1: phone test (0 of 18; off 4 of 6), shared vault (40 of 40), tricks (12 of 12), SpokenPII
+  benchmark both ways, read-back set (0 leaks, 5 over-blocks of 100), self-hosted Langfuse (0 of 18 stored; no
+  mask 18 of 18), Azure de-id comparison on the .NET side (Azure alone 9 of 18, PHIZero 0 of 18). The Google V1
+  run is carried from v0.8.
+
 ### Added (v0.8)
 - Cards and secrets in the shared rules (`spec/rules.yaml`): `CARD` for a card number said in words next to a card
   word or after a card question; `EXPIRY` for a card expiry only in that card window; `SECRET` for a PIN after "PIN"

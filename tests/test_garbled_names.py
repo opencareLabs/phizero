@@ -39,6 +39,13 @@ def test_leak_scan_counts_number_fragments():
     assert scan_text_detail("heard: 08.", mrn) == {0: "fragment"}
     assert scan_text("at 12:08, span a6ce59, took 9.0 s", mrn) == []
     assert scan_text('{"chars": 18, "span_id": "0x2a018bf0"}', mrn) == []  # a JSON number, an ID
+    # v0.8.1 Langfuse run: SDK versions in trace metadata are not pieces; the same digits said alone still are
+    phone = [Secret("5553016613", "PHONE")]
+    assert scan_text('{"scope.version": "5.3.0", "telemetry.sdk.version": "1.45.3"}', phone) == []
+    assert scan_text_detail('{"content": "5.3.0"}', phone) == {0: "fragment"}
+    # ... nor are digits at the edge of a trace or span id; the same digits said alone still are
+    assert scan_text('{"trace_id": "530c0e5f8a2b7d41", "span_id": "9e1f2a3b4c5d6613"}', phone) == []
+    assert scan_text_detail("the code is 530", phone) == {0: "fragment"}
     # times and dates in log lines and spans are not pieces (v0.7 Pipecat rerun: "19:21:48.219" vs 555 194 8219)
     phone = [Secret("5551948219", "PHONE")]
     assert scan_text('2026-12-20 19:21:48.219 | DEBUG | x, "start_time": "2026-12-20T13:51:33.194821Z"', phone) == []
